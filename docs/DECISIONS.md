@@ -13,6 +13,7 @@ Open questions (not decided yet) live in `docs/OPEN-QUESTIONS.md`.
 
 | Date | Decision | Area | Where it lives |
 |---|---|---|---|
+| 01.12 | **Site owner is view-only on the founders' work:** he sees the founders' board, tasks, comments, meetings and history, but can't add, edit, assign, comment or delete. Admin tabs outside the founders' work stay full access for him. | Founders | admin |
 | 30.11 | **One management area, not two:** merge the admin area and the founders' tab into one area (overview, tasks, meetings, attendance, checklist, events, members etc.); no separate founders' area. The site owner sees all of it, the founders' board included (to spot problems the founders have), without being a founder or a task owner. | Founders | admin |
 | 30.11 | **Site owner keeps full admin access** without being a founder: sees everything founders see in admin, isn't on the founders' board and gets no tasks. Set by member id at launch, never by name in git. Editors with no job (not Ido, not Yair) lose the admin mark and become regular members. | Founders | admin |
 | 30.11 | **Automatic lecture tasks:** each task in the template has its own timing before the lecture and a usual owner (founders can change both in the template and per lecture). | Founders | founders tab |
