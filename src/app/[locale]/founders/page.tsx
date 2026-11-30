@@ -63,7 +63,7 @@ export default async function FoundersPage({ params }: PageProps<"/[locale]/foun
             {t("errorGeneric")}
           </p>
         ) : (
-          <TaskBoard tasks={rows} me={ctx.me} today={ctx.today} locale={locale} basePath="/founders" moveTask={moveTask} activity={recent} showTitle={false} />
+          <TaskBoard tasks={rows} me={ctx.me} today={ctx.today} locale={locale} basePath="/founders" moveTask={founder ? moveTask : undefined} readOnly={!founder} activity={recent} showTitle={false} />
         )}
 
         {founder && <FoundersPanel founders={ctx.founderRows} choices={choices.map(toChoiceRow)} addFounder={addFounder} removeFounder={removeFounder} />}

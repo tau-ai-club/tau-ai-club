@@ -75,8 +75,9 @@ export default async function FounderTaskPage({ params }: PageProps<"/[locale]/f
           comments={comments.map((c) => toCommentRow(c, ctx.names))}
           history={activity.map((a) => toHistoryRow(a, ctx.history))}
           locale={locale}
-          addComment={addComment}
+          addComment={founder ? addComment : undefined}
           deleteComment={deleteComment}
+          readOnly={!founder}
         />
       </div>
     </div>

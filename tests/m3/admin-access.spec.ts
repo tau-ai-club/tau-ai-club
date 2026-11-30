@@ -98,9 +98,11 @@ test.describe("Admin access: areas", () => {
     const board = src("src/app/[locale]/founders/page.tsx");
     expect(board).toMatch(/requireFounder\("\/founders", \{ owner: true \}\)/);
     expect(board).toMatch(/\{founder && <FoundersPanel/);
+    expect(board).toMatch(/moveTask=\{founder \? moveTask : undefined\} readOnly=\{!founder\}/);
     const task = src("src/app/[locale]/founders/[id]/page.tsx");
     expect(task).toMatch(/requireFounder\(`\/founders\/\$\{id\}`, \{ owner: true \}\)/);
     expect(task).toMatch(/\{founder && \(\s*<TaskForm/);
+    expect(task).toMatch(/addComment=\{founder \? addComment : undefined\}[\s\S]*?readOnly=\{!founder\}/);
     expect(src("src/app/[locale]/founders/new/page.tsx")).toMatch(/requireFounder\("\/founders\/new"\)/);
   });
 
