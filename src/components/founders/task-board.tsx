@@ -25,6 +25,9 @@ export const DONE_PREVIEW = 2;
  * Props are plain data plus server actions; the page (builder) loads them. `basePath` is the
  * board's route, e.g. "/founders": a task is `${basePath}/${id}`, a new one `${basePath}/new`.
  * `today` is Israel's date ("YYYY-MM-DD") from the server.
+ *
+ * `readOnly` (the site owner, DECISIONS 01.12): no new-task button, no per-column +, and each
+ * status is a plain label with no menu. Filters, the done toggle and opening a task stay.
  */
 export function TaskBoard({
   tasks: fromServer,
@@ -35,8 +38,11 @@ export function TaskBoard({
   moveTask,
   activity = [],
   showTitle = true,
+  readOnly = false,
   LinkAs,
 }: {
+  /** View only: hides every add and status control. `moveTask` is then not needed. */
+  readOnly?: boolean;
   /** False when the page already has its own h1 (the lead and the new-task button stay). */
   showTitle?: boolean;
   tasks: readonly BoardTask[];
@@ -44,7 +50,7 @@ export function TaskBoard({
   today: string;
   locale: Locale;
   basePath: string;
-  moveTask: FormAction;
+  moveTask?: FormAction;
   activity?: readonly HistoryRow[];
   LinkAs: LinkLike;
 }) {
@@ -63,6 +69,8 @@ export function TaskBoard({
   const [, startTransition] = useTransition();
 
   function move(id: string, status: TaskStatus) {
+    const post = moveTask;
+    if (readOnly || !post) return;
     const before = tasks;
     setProblem(null);
     setMoving(id);
@@ -74,7 +82,7 @@ export function TaskBoard({
       fd.set("task_id", id);
       fd.set("status", status);
       try {
-        const r = await moveTask(null, fd);
+        const r = await post(null, fd);
         if (!r?.ok) {
           setTasks(before);
           setProblem({ message: r?.message || t("moveFailed") });
@@ -102,12 +110,18 @@ export function TaskBoard({
       <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
         <div className="grid gap-1.5">
           {showTitle ? <h1 className="m-0 text-[2rem] leading-tight text-fg">{t("title")}</h1> : null}
-          <p className="m-0 max-w-[46ch] text-fg-muted">{t("lead")}</p>
+          <p className="m-0 max-w-[46ch] text-fg-muted">{t(readOnly ? "leadReadOnly" : "lead")}</p>
         </div>
-        <LinkAs href={`${basePath}/new`} className="btn btn-primary h-11 px-4" data-testid="new-task">
-          <span aria-hidden>＋</span>
-          {t("newTask")}
-        </LinkAs>
+        {readOnly ? (
+          <span className="inline-flex h-9 items-center rounded-full border border-border-strong px-3.5 text-sm text-fg-muted" data-testid="read-only">
+            {t("readOnly")}
+          </span>
+        ) : (
+          <LinkAs href={`${basePath}/new`} className="btn btn-primary h-11 px-4" data-testid="new-task">
+            <span aria-hidden>＋</span>
+            {t("newTask")}
+          </LinkAs>
+        )}
       </div>
 
       <div role="group" aria-label={t("filtersLabel")} className="flex flex-wrap items-center gap-2">
@@ -172,13 +186,15 @@ export function TaskBoard({
                   <span aria-hidden>{list.length}</span>
                   <span className="sr-only">{t("countLabel", { count: list.length })}</span>
                 </span>
-                <LinkAs
-                  href={`${basePath}/new?status=${status}`}
-                  aria-label={t("addIn", { status: t(`status_${status}`) })}
-                  className="ms-auto inline-grid size-9 place-items-center rounded-md border border-dashed border-border-strong text-lg text-fg-muted hover:border-brand-purple hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-purple"
-                >
-                  <span aria-hidden>＋</span>
-                </LinkAs>
+                {readOnly ? null : (
+                  <LinkAs
+                    href={`${basePath}/new?status=${status}`}
+                    aria-label={t("addIn", { status: t(`status_${status}`) })}
+                    className="ms-auto inline-grid size-9 place-items-center rounded-md border border-dashed border-border-strong text-lg text-fg-muted hover:border-brand-purple hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-purple"
+                  >
+                    <span aria-hidden>＋</span>
+                  </LinkAs>
+                )}
               </div>
               {visible.length === 0 ? (
                 <p className="m-0 rounded-lg border border-dashed border-border px-4 py-5 text-center text-sm text-fg-subtle">
@@ -188,7 +204,7 @@ export function TaskBoard({
                 <ul className="m-0 grid list-none gap-3 p-0">
                   {visible.map((task) => (
                     <li key={task.id}>
-                      <TaskCard task={task} href={`${basePath}/${task.id}`} today={today} locale={locale} onMove={(s) => move(task.id, s)} pending={moving === task.id} LinkAs={LinkAs} />
+                      <TaskCard task={task} href={`${basePath}/${task.id}`} today={today} locale={locale} onMove={readOnly ? undefined : (s) => move(task.id, s)} pending={moving === task.id} LinkAs={LinkAs} />
                     </li>
                   ))}
                 </ul>

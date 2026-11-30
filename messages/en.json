@@ -1108,6 +1108,8 @@
     "title": "Tasks",
     "lead": "What needs to happen, who takes it and by when. Only the founders see this board.",
     "newTask": "New task",
+    "readOnly": "View only",
+    "leadReadOnly": "The founders' board, to read only: you see everything, but can't add, change or comment.",
     "filtersLabel": "Filter tasks",
     "filterAll": "All",
     "filterMine": "Mine",
