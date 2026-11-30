@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { ShieldCheck } from "lucide-react";
+import { ShieldCheck, Users } from "lucide-react";
 import { Link } from "@/i18n/navigation";
-import { viewerIsAdmin } from "./admin-nav-action";
+import { viewerIsAdmin, viewerIsFounder } from "./admin-nav-action";
 
 /**
  * The header is cached HTML, the same for everyone, so it can't know who is signed in.
@@ -22,6 +22,7 @@ export function MemberSectionLinks({
   members,
   initiatives,
   admin,
+  founders,
   className,
   linkClassName,
 }: {
@@ -31,6 +32,8 @@ export function MemberSectionLinks({
   initiatives: string;
   /** Label of the admins' own link (DECISIONS 25.11); shown only after the server says so. */
   admin: string;
+  /** Label of the founders' tab (DECISIONS 30.11); shown only to founders, after the server says so. */
+  founders: string;
   className: string;
   linkClassName: string;
 }) {
@@ -55,6 +58,7 @@ export function MemberSectionLinks({
           {initiatives}
         </Link>
       </li>
+      <FoundersNavItem label={founders} className={linkClassName} />
       <AdminNavItem label={admin} className={linkClassName} />
     </ul>
   );
@@ -84,6 +88,35 @@ function AdminNavItem({ label, className }: { label: string; className: string }
     <li>
       <Link href="/admin" className={className} data-testid="nav-admin">
         <ShieldCheck aria-hidden className="size-4 text-brand-purple-soft" />
+        {label}
+      </Link>
+    </li>
+  );
+}
+
+/**
+ * The founders' tab (DECISIONS 30.11), for founders only: a mark set in management, not every
+ * admin. Same pattern as the admin link: the database answers, about the caller only; anything
+ * else (a member, an admin who isn't a founder, an error) shows no link. The page checks again.
+ */
+function FoundersNavItem({ label, className }: { label: string; className: string }) {
+  const [founder, setFounder] = useState(false);
+  useEffect(() => {
+    let live = true;
+    viewerIsFounder()
+      .then((yes) => {
+        if (live) setFounder(yes === true);
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, []);
+  if (!founder) return null;
+  return (
+    <li>
+      <Link href="/founders" prefetch={false} className={className} data-testid="nav-founders">
+        <Users aria-hidden className="size-4 text-brand-purple-soft" />
         {label}
       </Link>
     </li>
