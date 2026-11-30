@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { TASK_STATUSES, boardColumns, formatDue, isLate, isTaskStatus, lastKinds, sortTasks, toBoardRow, type FounderTask } from "../../src/lib/founders";
+import { TASK_STATUSES, boardColumns, formatDue, isLate, isTaskStatus, lastKinds, sortTasks, toBoardRow, toCommentRow, toFounderRow, toHistoryRow, type FounderTask } from "../../src/lib/founders";
 
 // Founders' tasks (DECISIONS 30.11). Who sees what is enforced in the database and checked by
 // scripts/rls-founders.mjs (db:check). These are the pure board rules and the source guards.
@@ -72,6 +72,21 @@ test.describe("founders' tasks", () => {
       event: { slug: "talk", title_he: "הרצאה", title_en: "Talk", starts_at: "2026-12-02T16:00:00Z" },
       last_change: { by_name: "Fay", kind: "status", at: "2026-11-01T00:00:00Z" },
     });
+  });
+
+  test("comment, founder and history rows: names, dates and labels resolved, no ids to look up", () => {
+    const people = new Map([["m1", { member_id: "m1", full_name: "Fay", photo_url: null, is_founder: true }]]);
+    const n = { people, photos: new Map<string, string>(), someone: "?" };
+    expect(toCommentRow({ id: "c", task_id: "t", author_id: "m1", body: "hi", created_at: "x" }, n)).toEqual({ id: "c", by_id: "m1", by_name: "Fay", by_photo: null, body: "hi", at: "x" });
+    expect(toFounderRow(people.get("m1")!, n, "m1")).toEqual({ id: "m1", name: "Fay", photo: null, is_me: true });
+    const h = { ...n, events: [], locale: "en" as const, statusLabel: (s: string) => `[${s}]`, anEvent: "an event" };
+    const base = { id: 1, task_id: "t", task_title: "T", actor_id: "m1", at: "x" };
+    expect(toHistoryRow({ ...base, action: "status", detail: { from: "todo", to: "done" } }, h)).toMatchObject({ by_name: "Fay", kind: "status", to: "[done]", status_to: "done" });
+    expect(toHistoryRow({ ...base, action: "due", detail: { to: "2026-12-01" } }, h).to).toBe("1 Dec");
+    expect(toHistoryRow({ ...base, action: "due", detail: { to: null } }, h).to).toBeUndefined();
+    expect(toHistoryRow({ ...base, action: "event", detail: { to: "e-gone" } }, h).to).toBe("an event");
+    expect(toHistoryRow({ ...base, action: "owners", detail: { added: ["m1"], removed: ["zz"] } }, h)).toMatchObject({ added: ["Fay"], removed: ["?"] });
+    expect(toHistoryRow({ ...base, task_id: null, action: "founder_added", detail: { member: "m1" } }, h).member).toBe("Fay");
   });
 
   test("a due date is a calendar day, whatever the viewer's time zone", () => {

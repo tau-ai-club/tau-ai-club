@@ -194,3 +194,85 @@ export function lastKinds(activity: Activity[]): Map<string, ActivityAction> {
   for (const a of activity) if (a.task_id && !out.has(a.task_id)) out.set(a.task_id, a.action);
   return out;
 }
+
+// ---- Rows for the designer's components (agreed 30.11): names, dates and labels resolved here ----
+
+export type CommentRow = { id: string; by_id: string | null; by_name: string; by_photo: string | null; body: string; at: string };
+export type FounderRow = { id: string; name: string; photo: string | null; is_me: boolean };
+export type ChoiceRow = { id: string; name: string };
+export type HistoryRow = {
+  id: number;
+  by_name: string;
+  kind: ActivityAction;
+  at: string;
+  task_id: string | null;
+  task_title: string | null;
+  /** Ready to show: a new name, a formatted date, a status label or an event title. */
+  to?: string;
+  status_to?: TaskStatus;
+  added?: string[];
+  removed?: string[];
+  member?: string;
+};
+
+type Names = { people: Map<string, FounderPerson>; photos: Map<string, string>; someone: string };
+const nameOf = (n: Names, id: unknown) => (typeof id === "string" ? (n.people.get(id)?.full_name ?? n.someone) : n.someone);
+const photoOf = (n: Names, id: string | null) => {
+  const p = id ? n.people.get(id) : undefined;
+  return p?.photo_url ? (n.photos.get(p.photo_url) ?? null) : null;
+};
+
+export const toCommentRow = (c: TaskComment, n: Names): CommentRow => ({
+  id: c.id,
+  by_id: c.author_id,
+  by_name: nameOf(n, c.author_id),
+  by_photo: photoOf(n, c.author_id),
+  body: c.body,
+  at: c.created_at,
+});
+
+export const toFounderRow = (p: FounderPerson, n: Names, meId: string): FounderRow => ({
+  id: p.member_id,
+  name: p.full_name,
+  photo: photoOf(n, p.member_id),
+  is_me: p.member_id === meId,
+});
+
+export const toChoiceRow = (c: { member_id: string; full_name: string }): ChoiceRow => ({ id: c.member_id, name: c.full_name });
+
+export function toHistoryRow(
+  a: Activity,
+  n: Names & { events: TaskEvent[]; locale: "he" | "en"; statusLabel: (s: TaskStatus) => string; anEvent: string },
+): HistoryRow {
+  const d = a.detail ?? {};
+  const row: HistoryRow = { id: a.id, by_name: nameOf(n, a.actor_id), kind: a.action, at: a.at, task_id: a.task_id, task_title: a.task_title };
+  const names = (v: unknown) => (Array.isArray(v) ? v.map((id) => nameOf(n, id)) : []);
+  switch (a.action) {
+    case "renamed":
+      if (typeof d.to === "string") row.to = d.to;
+      break;
+    case "status":
+      if (isTaskStatus(d.to)) {
+        row.status_to = d.to;
+        row.to = n.statusLabel(d.to);
+      }
+      break;
+    case "due":
+      if (typeof d.to === "string") row.to = formatDue(d.to, n.locale);
+      break;
+    case "event": {
+      const e = typeof d.to === "string" ? n.events.find((x) => x.id === d.to) : undefined;
+      if (typeof d.to === "string") row.to = e ? (n.locale === "he" ? e.title_he : e.title_en) || e.title_he || e.title_en : n.anEvent;
+      break;
+    }
+    case "owners":
+      row.added = names(d.added);
+      row.removed = names(d.removed);
+      break;
+    case "founder_added":
+    case "founder_removed":
+      row.member = nameOf(n, d.member);
+      break;
+  }
+  return row;
+}
