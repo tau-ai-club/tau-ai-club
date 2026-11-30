@@ -7,7 +7,7 @@ import { Link } from "@/i18n/navigation";
 import { raisedPanelClass } from "@/components/admin/styles";
 import { FileTiles } from "@/components/content/file-link";
 import { cn } from "@/lib/utils";
-import { requireMember } from "@/lib/auth/viewer";
+import { getAdminAccess, requireMember } from "@/lib/auth/viewer";
 import { createClient } from "@/lib/supabase/server";
 import { getEventBySlug, getSeason } from "@/lib/events";
 import { getEventContent } from "@/lib/content/data";
@@ -47,7 +47,7 @@ export default async function WorkshopPage({ params }: PageProps<"/[locale]/work
   const hebrewOnly = { label: t("hebrewOnly"), hint: t("hebrewOnlyHint") };
   const rows = WORKSHOP_SECTIONS.map((section) => ({ section, row: content?.sections.find((s) => s.section === section) }));
   const filled = rows.filter((r): r is { section: (typeof WORKSHOP_SECTIONS)[number]; row: NonNullable<typeof r.row> } => !!r.row && hasBody(r.row));
-  const editHref = contentEditPath(viewer, event.id);
+  const editHref = contentEditPath(viewer ? await getAdminAccess() : null, event.id);
   const empty = rows.filter((r) => !r.row || !hasBody(r.row)).map((r) => r.section);
 
   return (

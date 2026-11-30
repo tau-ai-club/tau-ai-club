@@ -1,7 +1,8 @@
 // Founders' tasks checks: supabase/migrations/20261130120000_founder_tasks.sql (DECISIONS 30.11).
 // Run by scripts/check-db.mjs after the other RLS checks, whose personas it reuses (scripts/rls-m2.mjs):
-// admin (an admin who is NOT a founder: an "editor"), outsider, spoofed, guest; plus fresh members
-// of its own: fay and fox (founders, not admins) and nim (a member, not a founder).
+// admin (the site owner since 20261130200000_admin_access: full admin access, NOT a founder; reads
+// the board, read-only), outsider, spoofed, guest; plus fresh members of its own: fay and fox
+// (founders, not admins), nim (a member, not a founder) and ed (role admin, no job: an editor).
 //
 // What must hold:
 //   * only founders read the founders' tables; admins who aren't founders, members, outsiders, a
@@ -19,6 +20,7 @@ const P = {
   fay: { id: "00000000-0000-4000-8000-0000000002f1", email: "fay@club.test", name: "Fay Founder" },
   fox: { id: "00000000-0000-4000-8000-0000000002f2", email: "fox@club.test", name: "Fox Founder" },
   nim: { id: "00000000-0000-4000-8000-0000000002f3", email: "nim@club.test", name: "Nim Member" },
+  ed: { id: "00000000-0000-4000-8000-0000000002f4", email: "ed@club.test", name: "Ed Editor" },
   outsider: { id: "00000000-0000-4000-8000-00000000000d", email: "outsider@gmail.test" },
   spoofed: { id: "00000000-0000-4000-8000-00000000000f", email: "fay@club.test" },
 };
@@ -48,6 +50,12 @@ export async function runFounderChecks(db, check) {
     );
     memberId[who] = r.rows[0].member_id;
   }
+  await db.query("insert into auth.users (id, email, email_confirmed_at) values ($1, $2, now())", [P.ed.id, P.ed.email]);
+  await db.query(
+    `with m as (insert into public.members (full_name, role) values ($1, 'admin') returning id)
+     insert into public.member_emails (email, member_id, is_primary) select $2, id, true from m`,
+    [P.ed.name, P.ed.email],
+  );
   const adminMember = (await db.query("select member_id from public.member_emails where email = $1", [P.admin.email])).rows[0].member_id;
   const empty = (r) => !r.error && (r.rows ?? []).length === 0;
   const denied = (r) => Boolean(r.error) || r.affected === 0;
@@ -75,7 +83,8 @@ export async function runFounderChecks(db, check) {
   check((await isFounder("admin")) === false, "founders: an admin is NOT a founder unless marked");
   check((await isFounder("nim")) === false && (await isFounder("spoofed")) === false, "founders: a member and a spoofed JWT aren't founders");
   check(Boolean((await as("guest", "select public.is_founder()")).error), "founders: guests can't even ask");
-  check(empty(await as("admin", "select member_id from public.founders")), "founders: an admin who isn't a founder can't see who the founders are");
+  check(empty(await as("ed", "select member_id from public.founders")), "founders: an editor (admin role, no job) can't see who the founders are");
+  check((await as("admin", "select member_id from public.founders")).rows?.length === 2, "founders: the site owner reads who the founders are (read-only)");
   const addedLog = await as("fay", "select actor_id, detail from public.founder_activity where action = 'founder_added'");
   check(addedLog.rows?.length === 1 && addedLog.rows[0].actor_id === memberId.fay && addedLog.rows[0].detail.member === memberId.fox, "founders: the addition is in the founders' history, with who did it");
 
@@ -139,14 +148,19 @@ export async function runFounderChecks(db, check) {
   check(Boolean((await create("fay", "   ", [memberId.fay])).error), "founders: a task needs a name");
   check(Boolean((await create("fay", "x", [memberId.fay], null, "00000000-0000-4000-8000-000000000999")).error), "founders: the event must exist");
 
-  for (const who of ["admin", "nim", "outsider", "spoofed", "guest"]) {
+  for (const who of ["admin", "ed", "nim", "outsider", "spoofed", "guest"]) {
     check(Boolean((await create(who, "spam", [memberId.fay])).error), `founders: ${who} can't add a task`);
     check(Boolean((await as(who, "select public.founder_set_status($1, 'done')", [t1])).error), `founders: ${who} can't move a task`);
     check(Boolean((await as(who, "select public.founder_update_task($1, 'x', $2::uuid[], null, null)", [t1, [memberId.fay]])).error), `founders: ${who} can't edit a task`);
     check(Boolean((await as(who, "select public.founder_delete_task($1)", [t1])).error), `founders: ${who} can't delete a task`);
     check(Boolean((await as(who, "select public.founder_add_comment($1, 'hi')", [t1])).error), `founders: ${who} can't comment`);
+    if (who === "admin") continue; // the site owner reads names (below)
     check(Boolean((await as(who, "select * from public.founder_people()")).error), `founders: ${who} can't read the founders' names`);
   }
+  const ownerPeople = await as("admin", "select full_name from public.founder_people()");
+  check(!ownerPeople.error && (ownerPeople.rows ?? []).some((r) => r.full_name === "Fay Founder"), `founders: the site owner reads the founders' names (${ownerPeople.error ?? "ok"})`);
+  check(Boolean((await as("admin", "select * from public.founder_member_choices()")).error), "founders: the site owner can't list members to make founders");
+  check(Boolean((await as("admin", "select public.founder_set_founder($1, true)", [adminMember])).error), "founders: the site owner can't make themself a founder");
 
   const st = await as("fox", "select public.founder_set_status($1, 'doing')", [t1]);
   check(!st.error, `founders: the other founder moves it to in progress (${st.error ?? "ok"})`);
@@ -186,9 +200,17 @@ export async function runFounderChecks(db, check) {
   check(!(await as("fay", "select public.founder_delete_comment($1)", [cid])).error, "founders: the author deletes their own comment");
 
   // ---- reads: founders only ------------------------------------------------------------------
-  for (const who of ["admin", "nim", "outsider", "spoofed", "guest"]) {
+  const ownerSees = (await as("fay", "select public.founder_add_comment($1, 'x2') as id", [t1])).rows?.[0]?.id;
+  for (const tbl of TABLES) {
+    const r = await as("admin", `select * from public.${tbl}`);
+    check(!r.error && r.rows.length > 0, `founders: the site owner reads ${tbl} (${r.error ?? r.rows.length + " rows"})`);
+  }
+  check(denied(await as("admin", "update public.founder_tasks set status = 'done' where id = $1", [t1])), "founders: the site owner can't change a task directly");
+  check(denied(await as("admin", "delete from public.founder_task_comments")), "founders: nor delete comments");
+  check(Boolean((await as("admin", "select public.founder_delete_comment($1)", [ownerSees])).error), "founders: nor through the RPC");
+  await as("fay", "select public.founder_delete_comment($1)", [ownerSees]);
+  for (const who of ["ed", "nim", "outsider", "spoofed", "guest"]) {
     for (const tbl of TABLES) {
-      if (who === "admin" && tbl === "founders") continue; // admins read the marks (checked above)
       const r = await as(who, `select * from public.${tbl}`);
       check(empty(r) || Boolean(r.error), `founders: ${who} reads nothing from ${tbl} (${r.error ? "error" : r.rows.length + " rows"})`);
     }

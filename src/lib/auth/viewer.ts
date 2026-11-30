@@ -5,6 +5,9 @@ import { notFound } from "next/navigation";
 import { getLocale } from "next-intl/server";
 import { redirect } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { allows, NO_ACCESS, type AdminAccess, type AdminArea } from "@/lib/auth/access";
+
+export type { AdminAccess, AdminArea };
 
 export type MemberRole = "member" | "admin";
 
@@ -62,21 +65,42 @@ export async function requireMember(path: string) {
   return redirect({ href: "/members-only", locale });
 }
 
-/** Admin guard for Server Components. Members who aren't admins get a 404. */
-export async function requireAdmin(path: string) {
+/** What the viewer may see in admin, from the database (see ./access), once per request. */
+export const getAdminAccess = cache(async (): Promise<AdminAccess> => {
+  const viewer = await getViewer();
+  if (viewer.kind !== "member") return NO_ACCESS;
+  const supabase = await createClient();
+  if (!supabase) return NO_ACCESS;
+  const { data, error } = await supabase.rpc("my_admin_access");
+  const row = (Array.isArray(data) ? data[0] : null) as Record<string, unknown> | null;
+  if (error || !row) return NO_ACCESS;
+  return {
+    full: row.full_access === true,
+    material: row.material === true,
+    pair: row.pair === true,
+    founder: row.founder === true,
+    board: row.board === true,
+  };
+});
+
+/**
+ * Admin guard for Server Components. Default: full access (founders and the site owner). Content
+ * pages pass "material", pAIr pages "pair". Anyone else gets a 404, the same as a non-admin.
+ */
+export async function requireAdmin(path: string, area: AdminArea = "full") {
   const viewer = await requireMember(path);
-  if (viewer.member.role !== "admin") notFound();
+  if (!allows(await getAdminAccess(), area)) notFound();
   return viewer;
 }
 
 /**
- * Admin guard for Server Actions (each action is its own public endpoint).
+ * Admin guard for Server Actions (each action is its own public endpoint), by area as requireAdmin.
  * Returns the cookie-aware client; RLS re-checks every query in the database.
  */
-export async function adminClient() {
+export async function adminClient(area: AdminArea = "full") {
   const viewer = await getViewer();
   const supabase = await createClient();
-  if (viewer.kind !== "member" || viewer.member.role !== "admin" || !supabase) {
+  if (viewer.kind !== "member" || !supabase || !allows(await getAdminAccess(), area)) {
     throw new Error("Admins only");
   }
   return supabase;
@@ -85,12 +109,12 @@ export async function adminClient() {
 /**
  * Founders' tab guard for Server Components (DECISIONS 30.11). A founder is marked in management;
  * it isn't every admin. Anyone else gets a 404, as for the admin pages. RLS checks again.
+ * With `{ owner: true }` the site owner passes too (the board and a task, read-only for them).
  */
-export async function requireFounder(path: string) {
+export async function requireFounder(path: string, opts: { owner?: boolean } = {}) {
   const viewer = await requireMember(path);
-  const supabase = await createClient();
-  const { data, error } = supabase ? await supabase.rpc("is_founder") : { data: false, error: null };
-  if (error || data !== true) notFound();
+  const access = await getAdminAccess();
+  if (!(opts.owner ? access.board : access.founder)) notFound();
   return viewer;
 }
 

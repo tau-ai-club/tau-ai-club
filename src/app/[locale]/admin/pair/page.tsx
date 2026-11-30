@@ -22,7 +22,7 @@ export default async function AdminPairPage({ params }: PageProps<"/[locale]/adm
   const { locale: l } = await params;
   const locale = l as Locale;
   setRequestLocale(locale);
-  await requireAdmin("/admin/pair");
+  await requireAdmin("/admin/pair", "pair");
   const t = await getTranslations("pair");
   const supabase = await createClient();
   const cohort = supabase ? await currentCohort(supabase) : null;

@@ -4,7 +4,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { routing, type Locale } from "@/i18n/routing";
 import { authEnabled } from "@/lib/supabase/config";
-import { requireMember } from "@/lib/auth/viewer";
+import { getAdminAccess, requireMember } from "@/lib/auth/viewer";
 import { InitiativeForm } from "@/components/initiatives/initiative-form";
 import { MembersEyebrow } from "@/components/members/members-eyebrow";
 import { proposeInitiative } from "../actions";
@@ -23,9 +23,9 @@ export default async function NewInitiativePage({ params }: PageProps<"/[locale]
   const locale = lc as Locale;
   setRequestLocale(locale);
   if (!authEnabled()) notFound();
-  const viewer = await requireMember("/initiatives/new");
+  await requireMember("/initiatives/new");
   const t = await getTranslations("initiatives");
-  const isAdmin = viewer.member.role === "admin";
+  const isAdmin = (await getAdminAccess()).full;
   return (
     <div className="relative isolate">
       <div className="mx-auto grid max-w-3xl gap-8 px-4 pt-10 pb-20 sm:px-8 lg:pt-14">

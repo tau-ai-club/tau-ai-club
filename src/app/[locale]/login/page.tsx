@@ -3,7 +3,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { KeyRound, Mail, MailCheck, UserRoundCheck } from "lucide-react";
 import { Link, redirect } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
-import { getViewer } from "@/lib/auth/viewer";
+import { getAdminAccess, getViewer } from "@/lib/auth/viewer";
 import { safeNext } from "@/lib/auth/next-path";
 import { AuthAlert, AuthPanel, SignedInAs, SignOutButton } from "@/components/auth/auth-buttons";
 import { hintClass, inputClass, labelClass } from "@/components/admin/styles";
@@ -20,6 +20,12 @@ function Steps({ on }: { on: 1 | 2 | 3 }) {
       ))}
     </span>
   );
+}
+
+/** Any admin access (DECISIONS 30.11): full, or an editor's own job; /admin sends them on. */
+async function viewerHasAdminAccess() {
+  const a = await getAdminAccess();
+  return a.full || a.material || a.pair;
 }
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/login">): Promise<Metadata> {
@@ -79,8 +85,8 @@ export default async function LoginPage({ params, searchParams }: PageProps<"/[l
           <Link href={next} className="btn btn-primary w-full sm:w-fit">
             {t("continue")}
           </Link>
-          {viewer.member.role === "admin" && (
-            <Link href="/admin/members" className="btn btn-ghost">
+          {(await viewerHasAdminAccess()) && (
+            <Link href="/admin" className="btn btn-ghost">
               {nav("admin")}
             </Link>
           )}

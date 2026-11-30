@@ -1,7 +1,6 @@
 "use server";
 
-import { getViewer } from "@/lib/auth/viewer";
-import { createClient } from "@/lib/supabase/server";
+import { getAdminAccess } from "@/lib/auth/viewer";
 import { authEnabled } from "@/lib/supabase/config";
 
 /**
@@ -13,8 +12,9 @@ import { authEnabled } from "@/lib/supabase/config";
  */
 export async function viewerIsAdmin(): Promise<boolean> {
   if (!authEnabled()) return false;
-  const viewer = await getViewer();
-  return viewer.kind === "member" && viewer.member.role === "admin";
+  // Any admin access (DECISIONS 30.11): full, or an editor's own job. The role alone isn't enough.
+  const a = await getAdminAccess();
+  return a.full || a.material || a.pair;
 }
 
 /**
@@ -24,10 +24,6 @@ export async function viewerIsAdmin(): Promise<boolean> {
  */
 export async function viewerIsFounder(): Promise<boolean> {
   if (!authEnabled()) return false;
-  const viewer = await getViewer();
-  if (viewer.kind !== "member") return false;
-  const supabase = await createClient();
-  if (!supabase) return false;
-  const { data, error } = await supabase.rpc("is_founder");
-  return !error && data === true;
+  // Founders, and the site owner (reads the board, DECISIONS 30.11).
+  return (await getAdminAccess()).board;
 }

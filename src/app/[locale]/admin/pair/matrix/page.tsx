@@ -22,7 +22,7 @@ export default async function AdminPairMatrixPage({ params }: PageProps<"/[local
   const { locale: l } = await params;
   const locale = l as Locale;
   setRequestLocale(locale);
-  await requireAdmin("/admin/pair/matrix");
+  await requireAdmin("/admin/pair/matrix", "pair");
   const t = await getTranslations("pair");
   const supabase = await createClient();
   const data = supabase ? await getPairAdminData(supabase) : null;

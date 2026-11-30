@@ -1,0 +1,112 @@
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import path from "node:path";
+import { expect, test } from "@playwright/test";
+import { allows, type AdminAccess, type AdminArea } from "../../src/lib/auth/access";
+
+// Who may do what in admin (DECISIONS 30.11, the top rows): founders and the site owner everything,
+// an editor only their own job (lecture material or pAIr), an editor with no job nothing. The
+// database side for every role is in scripts/rls-admin-access.mjs and scripts/rls-founders.mjs
+// (pnpm db:check). These check the app keeps its side: each page and action asks for its area.
+
+const root = path.join(__dirname, "..", "..");
+const src = (p: string) => readFileSync(path.join(root, p), "utf8");
+const MIGRATION = "supabase/migrations/20261130200000_admin_access.sql";
+const ADMIN = "src/app/[locale]/admin";
+const files = (dir: string): string[] =>
+  readdirSync(path.join(root, dir)).flatMap((f) => {
+    const p = `${dir}/${f}`;
+    return statSync(path.join(root, p)).isDirectory() ? files(p) : /\.tsx?$/.test(f) ? [p] : [];
+  });
+
+const A = (full: boolean, material: boolean, pair: boolean): AdminAccess => ({ full, material, pair, founder: false, board: false });
+const AREAS: AdminArea[] = ["full", "material", "pair", "any"];
+
+test.describe("Admin access: areas", () => {
+  test.skip(({ isMobile }) => isMobile, "pure check: desktop project only");
+
+  test("allows(): full sees everything, a job only its own, nobody else anything", () => {
+    expect(AREAS.map((a) => allows(A(true, true, true), a))).toEqual([true, true, true, true]);
+    expect(AREAS.map((a) => allows(A(false, true, false), a))).toEqual([false, true, false, true]);
+    expect(AREAS.map((a) => allows(A(false, false, true), a))).toEqual([false, false, true, true]);
+    expect(AREAS.map((a) => allows(A(false, false, false), a))).toEqual([false, false, false, false]);
+  });
+
+  test("the migration: full = founder or owner, jobs by member id, pAIr RPCs per job, no owner API", () => {
+    const sql = src(MIGRATION);
+    expect(sql).toMatch(/create or replace function public\.is_admin\(\)[\s\S]*?select public\.is_founder\(\) or public\.is_site_owner\(\)/);
+    expect(sql).toMatch(/revoke all on public\.site_owners, public\.admin_jobs from public, anon, authenticated;/);
+    expect(sql).not.toMatch(/grant [^;]*on public\.site_owners/);
+    expect(sql).toMatch(/grant select on public\.admin_jobs to authenticated;/);
+    expect(sql).not.toMatch(/grant (insert|update|delete)[^;]*admin_jobs/);
+    // The six admin_pair_* RPCs now check the pAIr job, and none checks plain admin any more.
+    const pair = sql.slice(sql.indexOf("create or replace function public.admin_pair_open_round"), sql.indexOf("-- The founders' board"));
+    expect((pair.match(/perform public\.assert_admin_job\('pair'\);/g) ?? []).length).toBe(6);
+    expect(pair).not.toMatch(/assert_admin\(\)/);
+    // Material: content, files and the bucket.
+    for (const t of ["event_content", "event_files"]) {
+      expect(sql).toMatch(new RegExp(`on public\\.${t} for all to authenticated\\s+using \\(\\(select public\\.has_admin_job\\('material'\\)\\)\\)`));
+    }
+    expect((sql.match(/bucket_id = 'event-files' and \(select public\.has_admin_job\('material'\)\)/g) ?? []).length).toBe(5);
+    // Nothing else is re-opened to a job.
+    const reopened = new Set([...sql.matchAll(/on (?:public|storage)\.(\w+)\s+for (?:select|insert|update|delete|all)/g)].map((m) => m[1]));
+    expect(reopened).toEqual(
+      new Set(["admin_jobs", "events", "event_content", "event_files", "objects", "pair_rounds", "pair_round_people", "pair_groups", "pair_group_members", "pair_confirms", "members", "attendance", "founders", "founder_tasks", "founder_task_owners", "founder_task_comments", "founder_activity"]),
+    );
+    // What pAIr reads of members and attendance is read only.
+    expect(sql).toMatch(/on public\.members for select to authenticated\s+using \(status = 'active' and \(select public\.has_admin_job\('pair'\)\)\)/);
+    expect(sql).toMatch(/on public\.attendance for select to authenticated\s+using \(\(select public\.has_admin_job\('pair'\)\)\)/);
+    // The owner only reads the board: no board write is redefined here (they stay assert_founder).
+    expect(sql).not.toMatch(/function public\.founder_(create_task|update_task|set_status|delete_task|add_comment|delete_comment|set_founder)/);
+  });
+
+  test("viewer: one database call decides; requireAdmin and adminClient default to full access", () => {
+    const v = src("src/lib/auth/viewer.ts");
+    expect(v).toMatch(/rpc\("my_admin_access"\)/);
+    expect(v).toMatch(/export async function requireAdmin\(path: string, area: AdminArea = "full"\)/);
+    expect(v).toMatch(/export async function adminClient\(area: AdminArea = "full"\)/);
+    expect(v).not.toMatch(/role !== "admin"/);
+  });
+
+  test("every admin page and action asks for its area: material, pAIr, or full (the default)", () => {
+    for (const f of files(ADMIN)) {
+      const rel = f.slice(ADMIN.length + 1);
+      if (rel === "layout.tsx") continue;
+      const s = src(f);
+      const want = rel.startsWith("content/") ? '"material"' : rel.startsWith("pair/") ? '"pair"' : null;
+      const guards = [...s.matchAll(/await (?:requireAdmin|adminClient)\(([^)]*)\)/g)];
+      expect(guards.length, rel).toBeGreaterThan(0);
+      for (const g of guards) {
+        const args = g[1];
+        if (rel === "page.tsx") expect(args, rel).toBe('"/admin", "any"');
+        else if (want) expect(args.endsWith(want), `${rel}: ${g[0]}`).toBe(true);
+        else expect(/"(material|pair|any)"/.test(args), `${rel}: ${g[0]} must be full access`).toBe(false);
+      }
+    }
+  });
+
+  test("the admin home sends an editor to their own job; the layout shows only their tabs", () => {
+    const home = src(`${ADMIN}/page.tsx`);
+    expect(home).toMatch(/if \(!access\.full\) redirect\(\{ href: access\.material \? "\/admin\/content" : "\/admin\/pair", locale \}\);/);
+    const layout = src(`${ADMIN}/layout.tsx`);
+    expect(layout).toMatch(/\.filter\(\(tab\) => access\[tab\.area\]\)/);
+    expect(layout).toMatch(/href: "\/admin\/pair"[^}]*area: "pair"/);
+    expect(layout).toMatch(/href: "\/admin\/content"[^}]*area: "material"/);
+    expect((layout.match(/area: "full"/g) ?? []).length).toBe(7);
+  });
+
+  test("the founders' board: the owner reads it; only founders get the form, the founders list and /new", () => {
+    const board = src("src/app/[locale]/founders/page.tsx");
+    expect(board).toMatch(/requireFounder\("\/founders", \{ owner: true \}\)/);
+    expect(board).toMatch(/\{founder && <FoundersPanel/);
+    const task = src("src/app/[locale]/founders/[id]/page.tsx");
+    expect(task).toMatch(/requireFounder\(`\/founders\/\$\{id\}`, \{ owner: true \}\)/);
+    expect(task).toMatch(/\{founder && \(\s*<TaskForm/);
+    expect(src("src/app/[locale]/founders/new/page.tsx")).toMatch(/requireFounder\("\/founders\/new"\)/);
+  });
+
+  test("no viewer role checks left in the app: the role alone grants nothing", () => {
+    for (const dir of ["src/app", "src/components", "src/lib"]) {
+      for (const f of files(dir)) expect(src(f), f).not.toMatch(/member\??\.role (===|!==) "admin"/);
+    }
+  });
+});

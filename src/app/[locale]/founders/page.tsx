@@ -4,7 +4,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { routing, type Locale } from "@/i18n/routing";
 import { authEnabled } from "@/lib/supabase/config";
-import { requireFounder } from "@/lib/auth/viewer";
+import { getAdminAccess, requireFounder } from "@/lib/auth/viewer";
 import { createClient } from "@/lib/supabase/server";
 import { getActivity, getMemberChoices, getTasks, lastKinds, toBoardRow, toChoiceRow, toHistoryRow } from "@/lib/founders";
 import { FoundersPanel, TaskBoard } from "@/components/founders";
@@ -30,7 +30,10 @@ export default async function FoundersPage({ params }: PageProps<"/[locale]/foun
   const locale = lc as Locale;
   setRequestLocale(locale);
   if (!authEnabled()) notFound();
-  const viewer = await requireFounder("/founders");
+  // The site owner opens the board too, read-only (DECISIONS 30.11): every write is a founders-only
+  // RPC, and the founders' list (adding and removing founders) isn't shown to them.
+  const viewer = await requireFounder("/founders", { owner: true });
+  const { founder } = await getAdminAccess();
 
   const supabase = await createClient();
   if (!supabase) notFound();
@@ -38,7 +41,7 @@ export default async function FoundersPage({ params }: PageProps<"/[locale]/foun
     loadFoundersContext(supabase, locale, viewer.member.id),
     getTasks(supabase),
     getActivity(supabase, { limit: 300 }),
-    getMemberChoices(supabase),
+    founder ? getMemberChoices(supabase) : Promise.resolve([]),
     getTranslations("foundersBoard"),
   ]);
   const { t } = ctx;
@@ -63,7 +66,7 @@ export default async function FoundersPage({ params }: PageProps<"/[locale]/foun
           <TaskBoard tasks={rows} me={ctx.me} today={ctx.today} locale={locale} basePath="/founders" moveTask={moveTask} activity={recent} showTitle={false} />
         )}
 
-        <FoundersPanel founders={ctx.founderRows} choices={choices.map(toChoiceRow)} addFounder={addFounder} removeFounder={removeFounder} />
+        {founder && <FoundersPanel founders={ctx.founderRows} choices={choices.map(toChoiceRow)} addFounder={addFounder} removeFounder={removeFounder} />}
       </div>
     </div>
   );

@@ -6,7 +6,7 @@ import { ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
 import { routing, type Locale } from "@/i18n/routing";
 import { Link } from "@/i18n/navigation";
 import { authEnabled } from "@/lib/supabase/config";
-import { requireMember } from "@/lib/auth/viewer";
+import { getAdminAccess, requireMember } from "@/lib/auth/viewer";
 import { createClient } from "@/lib/supabase/server";
 import { signPhotos } from "@/lib/members/photos";
 import { NAMES_VISIBLE_TO_ALL_MEMBERS, getInitiative, getInitiativePeople, israelToday } from "@/lib/initiatives";
@@ -54,7 +54,7 @@ export default async function InitiativePage({ params }: PageProps<"/[locale]/in
   const t = await getTranslations("initiatives");
   const me = viewer.member.id;
   const isLead = initiative.lead_id === me;
-  const seesNames = isLead || viewer.member.role === "admin" || NAMES_VISIBLE_TO_ALL_MEMBERS;
+  const seesNames = isLead || (await getAdminAccess()).full || NAMES_VISIBLE_TO_ALL_MEMBERS;
   const people = seesNames && initiative.status === "published" ? await getInitiativePeople(supabase, id) : null;
   const photos = await signPhotos(supabase, [initiative.lead_photo, ...(people ?? []).map((p) => p.photo_url)]);
   const photoOf = (url: string | null) => (url ? (photos.get(url) ?? null) : null);

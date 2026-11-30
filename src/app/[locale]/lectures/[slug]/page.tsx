@@ -17,7 +17,7 @@ import { Tag } from "@/components/events/event-bits";
 import { AdminEditBar, Eyebrow, MembersOnlyMark, MembersSoon, SpeakerList } from "@/components/content/content-bits";
 import { contentEditPath } from "@/lib/content/admin-edit";
 import { authEnabled } from "@/lib/supabase/config";
-import { requireMember } from "@/lib/auth/viewer";
+import { getAdminAccess, requireMember } from "@/lib/auth/viewer";
 import { SectionBlock } from "@/components/content/section-block";
 import { MembersContent } from "@/components/content/members-content";
 import { BidiText } from "@/components/events/bidi-text";
@@ -82,7 +82,7 @@ export default async function LecturePage({ params }: PageProps<"/[locale]/lectu
   const title = loc(event, "title", l) ?? slug;
   const blurb = sections[slug]?.blurb;
   const Back = l === "he" ? ArrowRight : ArrowLeft;
-  const editHref = contentEditPath(viewer, event.id);
+  const editHref = contentEditPath(viewer ? await getAdminAccess() : null, event.id);
   const membersOrder = LECTURE_SECTIONS.filter((s) => s !== "blurb");
 
   return (

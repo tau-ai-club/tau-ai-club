@@ -103,7 +103,8 @@ test.describe("founders' tasks", () => {
     }
     expect(src("src/app/[locale]/founders/[id]/page.tsx")).toMatch(/return \{ title: t\("metaTitle"\)/);
     const viewer = src("src/lib/auth/viewer.ts");
-    expect(viewer).toMatch(/export async function requireFounder[\s\S]*?rpc\("is_founder"\)[\s\S]*?notFound\(\)/);
+    expect(viewer).toMatch(/export async function requireFounder[\s\S]*?await getAdminAccess\(\)[\s\S]*?notFound\(\)/);
+    expect(viewer).toMatch(/rpc\("my_admin_access"\)/);
   });
 
   test("actions: each checks the caller is a founder and writes only through the logged RPCs", () => {
@@ -124,7 +125,7 @@ test.describe("founders' tasks", () => {
   test("the header's link: asked of the database, only about the caller; not every admin", () => {
     const action = src("src/components/site/admin-nav-action.ts");
     expect(action).toMatch(/export async function viewerIsFounder\(\): Promise<boolean>/);
-    expect(action).toMatch(/rpc\("is_founder"\)/);
+    expect(action).toMatch(/return \(await getAdminAccess\(\)\)\.board;/);
     const nav = src("src/components/site/member-nav.tsx");
     expect(nav).toMatch(/if \(!founder\) return null;/);
     expect(nav).toMatch(/setFounder\(yes === true\)/);

@@ -66,7 +66,7 @@ test.describe("event material kinds", () => {
     const a = src("src/app/[locale]/admin/content/actions.ts");
     const fn = a.slice(a.indexOf("export async function setFileCategory"));
     const body = fn.slice(0, fn.indexOf("\n}\n"));
-    expect(body).toMatch(/await adminClient\(\)/);
+    expect(body).toMatch(/await adminClient\("material"\)/);
     expect(body).toMatch(/!isMaterialKind\(material\)/);
     expect(body).toMatch(/materialMismatch\(material, fileFormat\(row\.path\)\)/);
     expect(body).toMatch(/\.update\(\{ category: material \}\)\.eq\("id", id\)\.eq\("kind", "pdf"\)/);

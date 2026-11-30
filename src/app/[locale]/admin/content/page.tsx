@@ -27,7 +27,7 @@ export default async function AdminContentPage({ params }: PageProps<"/[locale]/
   const { locale: lc } = await params;
   const l = lc as Locale;
   setRequestLocale(l);
-  await requireAdmin("/admin/content");
+  await requireAdmin("/admin/content", "material");
   const [t, supabase] = await Promise.all([getTranslations("content"), createClient()]);
 
   const { data } = supabase
