@@ -34,8 +34,11 @@ export function TaskBoard({
   basePath,
   moveTask,
   activity = [],
+  showTitle = true,
   LinkAs,
 }: {
+  /** False when the page already has its own h1 (the lead and the new-task button stay). */
+  showTitle?: boolean;
   tasks: readonly BoardTask[];
   me: Founder;
   today: string;
@@ -98,7 +101,7 @@ export function TaskBoard({
     <div className="grid grid-cols-[minmax(0,1fr)] gap-5" data-testid="task-board">
       <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
         <div className="grid gap-1.5">
-          <h1 className="m-0 text-[2rem] leading-tight text-fg">{t("title")}</h1>
+          {showTitle ? <h1 className="m-0 text-[2rem] leading-tight text-fg">{t("title")}</h1> : null}
           <p className="m-0 max-w-[46ch] text-fg-muted">{t("lead")}</p>
         </div>
         <LinkAs href={`${basePath}/new`} className="btn btn-primary h-11 px-4" data-testid="new-task">
