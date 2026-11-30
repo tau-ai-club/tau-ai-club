@@ -14,6 +14,7 @@ export async function SiteHeader() {
   const tc = await getTranslations("content");
   const ti = await getTranslations("initiatives");
   const td = await getTranslations("directory");
+  const tf = await getTranslations("founders");
   const authOn = authEnabled();
   // Same HTML for everyone (public pages stay cacheable).
   // Members area on: Lectures and Workshops are members-only, so guests don't see them in the
@@ -26,6 +27,7 @@ export async function SiteHeader() {
         members={td("nav")}
         initiatives={ti("nav")}
         admin={t("admin")}
+        founders={tf("nav")}
         className={className}
         linkClassName={navLinkClass}
       />

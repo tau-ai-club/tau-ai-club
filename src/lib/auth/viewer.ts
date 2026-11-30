@@ -81,3 +81,25 @@ export async function adminClient() {
   }
   return supabase;
 }
+
+/**
+ * Founders' tab guard for Server Components (DECISIONS 30.11). A founder is marked in management;
+ * it isn't every admin. Anyone else gets a 404, as for the admin pages. RLS checks again.
+ */
+export async function requireFounder(path: string) {
+  const viewer = await requireMember(path);
+  const supabase = await createClient();
+  const { data, error } = supabase ? await supabase.rpc("is_founder") : { data: false, error: null };
+  if (error || data !== true) notFound();
+  return viewer;
+}
+
+/** Founders' guard for Server Actions; every RPC checks again in the database. */
+export async function founderClient() {
+  const viewer = await getViewer();
+  const supabase = await createClient();
+  if (viewer.kind !== "member" || !supabase) throw new Error("Founders only");
+  const { data, error } = await supabase.rpc("is_founder");
+  if (error || data !== true) throw new Error("Founders only");
+  return { supabase, viewer };
+}
