@@ -63,7 +63,7 @@ test.describe("direct uploads (PDF and PowerPoint, up to 25 MB)", () => {
 
   test("start: admin only, checks name, size and kind before issuing a URL for a fresh staged object", () => {
     const body = fn("startDirectUpload");
-    expect(body).toMatch(/await adminClient\(\)/);
+    expect(body).toMatch(/await adminClient\("material"\)/);
     expect(body).toMatch(/!isDirectFormat\(ext\)/);
     expect(body).toMatch(/size > MAX_DIRECT_BYTES/);
     expect(body).toMatch(/materialMismatch\(material, ext\)/);
@@ -76,7 +76,7 @@ test.describe("direct uploads (PDF and PowerPoint, up to 25 MB)", () => {
 
   test("finish: admin only, only our staged paths, real size and bytes checked, staged object always removed", () => {
     const body = fn("finishDirectUpload");
-    expect(body).toMatch(/await adminClient\(\)/);
+    expect(body).toMatch(/await adminClient\("material"\)/);
     expect(body).toMatch(/const ext = stagedFormat\(staged\);/);
     expect(body).toMatch(/fileFormat\(name\) !== ext/);
     expect(body).toMatch(/blob\.size > MAX_DIRECT_BYTES/);

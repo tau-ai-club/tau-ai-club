@@ -80,7 +80,7 @@ test.describe("attendance: before and after uploads", () => {
     expect(src("src/components/admin/attendance/session-uploads.tsx")).toContain("counts={uploadCounts(s.info)}");
     expect(src("src/components/admin/attendance/attendance-panel.tsx")).toContain("counts={uploadCounts(info)}");
     expect(src("src/app/[locale]/admin/page.tsx")).toContain("counts={uploadCounts(o.next.info)}");
-    expect(src("src/app/[locale]/admin/page.tsx")).toMatch(/await requireAdmin\("\/admin"\)/);
+    expect(src("src/app/[locale]/admin/page.tsx")).toMatch(/await requireAdmin\("\/admin", "any"\)/);
   });
 
   test("the new texts exist in both languages", () => {

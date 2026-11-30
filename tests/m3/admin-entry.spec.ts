@@ -49,7 +49,7 @@ test.describe("admin entry", () => {
     const action = src("src/components/site/admin-nav-action.ts");
     expect(action).toMatch(/^"use server";/);
     expect(action).toMatch(/if \(!authEnabled\(\)\) return false;/);
-    expect(action).toMatch(/const viewer = await getViewer\(\);\s*return viewer\.kind === "member" && viewer\.member\.role === "admin";/);
+    expect(action).toMatch(/const a = await getAdminAccess\(\);\s*return a\.full \|\| a\.material \|\| a\.pair;/);
     // Takes no input, returns only a boolean.
     expect(action).toMatch(/export async function viewerIsAdmin\(\): Promise<boolean>/);
     const nav = src("src/components/site/member-nav.tsx");
@@ -57,6 +57,6 @@ test.describe("admin entry", () => {
     expect(nav).toMatch(/setAdmin\(yes === true\)/);
     expect(nav).toMatch(/if \(!admin\) return null;/);
     // The admin home guards itself, like every admin page.
-    expect(src("src/app/[locale]/admin/page.tsx")).toMatch(/await requireAdmin\("\/admin"\);/);
+    expect(src("src/app/[locale]/admin/page.tsx")).toMatch(/await requireAdmin\("\/admin", "any"\);/);
   });
 });

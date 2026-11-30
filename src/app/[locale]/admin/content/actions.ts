@@ -20,7 +20,7 @@ function refresh(eventId: string) {
 
 /** Create or update one section of an event (Markdown he/en, audience, draft/published). */
 export async function saveSection(_: ActionState, fd: FormData): Promise<ActionState> {
-  const supabase = await adminClient();
+  const supabase = await adminClient("material");
   const t = await getTranslations("content");
   const viewer = await getViewer();
 
@@ -62,7 +62,7 @@ export async function saveSection(_: ActionState, fd: FormData): Promise<ActionS
  * members open it through /api/lessons/<id>, inside a sandbox (src/lib/content/lesson.ts).
  */
 export async function uploadEventFile(_: ActionState, fd: FormData): Promise<ActionState> {
-  const supabase = await adminClient();
+  const supabase = await adminClient("material");
   const t = await getTranslations("content");
 
   const eventId = str(fd, "event_id");
@@ -143,7 +143,7 @@ export type DirectStart = { ok: true; url: string; staged: string; contentType: 
  * says they're uploading, then issues a one-time signed upload URL for a fresh staged object.
  */
 export async function startDirectUpload(input: { event_id: string; name: string; size: number; material: string }): Promise<DirectStart> {
-  const supabase = await adminClient();
+  const supabase = await adminClient("material");
   const t = await getTranslations("content");
   const ext = fileFormat(String(input?.name ?? ""));
   if (!UUID.test(String(input?.event_id)) || !isDirectFormat(ext) || !/\.(pdf|pptx)$/i.test(String(input.name))) return { ok: false, message: t("fileErrorType") };
@@ -171,7 +171,7 @@ export async function startDirectUpload(input: { event_id: string; name: string;
  * object is removed whatever happens.
  */
 export async function finishDirectUpload(input: { event_id: string; staged: string; name: string; title: string; material: string }): Promise<ActionState> {
-  const supabase = await adminClient();
+  const supabase = await adminClient("material");
   const t = await getTranslations("content");
   const staged = String(input?.staged ?? "");
   const ext = stagedFormat(staged);
@@ -198,7 +198,7 @@ export async function finishDirectUpload(input: { event_id: string; staged: stri
 }
 
 export async function setFileStatus(_: ActionState, fd: FormData): Promise<ActionState> {
-  const supabase = await adminClient();
+  const supabase = await adminClient("material");
   const t = await getTranslations("content");
   const id = str(fd, "id");
   const eventId = str(fd, "event_id");
@@ -214,7 +214,7 @@ export async function setFileStatus(_: ActionState, fd: FormData): Promise<Actio
 
 /** Change a file's kind from the files list, without uploading it again. A pick that doesn't fit the file is refused with a message. */
 export async function setFileCategory(_: ActionState, fd: FormData): Promise<ActionState> {
-  const supabase = await adminClient();
+  const supabase = await adminClient("material");
   const t = await getTranslations("content");
   const id = str(fd, "id");
   const eventId = str(fd, "event_id");
@@ -232,7 +232,7 @@ export async function setFileCategory(_: ActionState, fd: FormData): Promise<Act
 }
 
 export async function deleteEventFile(_: ActionState, fd: FormData): Promise<ActionState> {
-  const supabase = await adminClient();
+  const supabase = await adminClient("material");
   const t = await getTranslations("content");
   const id = str(fd, "id");
   const eventId = str(fd, "event_id");

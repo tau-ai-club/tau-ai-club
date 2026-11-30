@@ -12,7 +12,7 @@ const refresh = () => revalidatePath("/[locale]/admin/pair", "layout");
 
 /** Start pairing for a meetup: the round opens with everyone registered on Luma. */
 export async function openRound(_: ActionState, fd: FormData): Promise<ActionState> {
-  const supabase = await adminClient();
+  const supabase = await adminClient("pair");
   const t = await getTranslations("pair");
   const eventId = str(fd, "event_id");
   if (!UUID.test(eventId)) return { ok: false, message: t("errorGeneric") };
@@ -26,7 +26,7 @@ export async function openRound(_: ActionState, fd: FormData): Promise<ActionSta
 
 /** Who is coming: the ticked boxes replace the list (and clear a draft's conversations). */
 export async function savePeople(_: ActionState, fd: FormData): Promise<ActionState> {
-  const supabase = await adminClient();
+  const supabase = await adminClient("pair");
   const t = await getTranslations("pair");
   const roundId = str(fd, "round_id");
   const ids = fd.getAll("member").map(String).filter((id) => UUID.test(id));
@@ -39,7 +39,7 @@ export async function savePeople(_: ActionState, fd: FormData): Promise<ActionSt
 
 /** pAIr's "create matching": new conversations that avoid pairs who already met. */
 export async function generateGroups(_: ActionState, fd: FormData): Promise<ActionState> {
-  const supabase = await adminClient();
+  const supabase = await adminClient("pair");
   const t = await getTranslations("pair");
   const roundId = str(fd, "round_id");
   if (!UUID.test(roundId)) return { ok: false, message: t("errorGeneric") };
@@ -59,7 +59,7 @@ export async function generateGroups(_: ActionState, fd: FormData): Promise<Acti
 
 /** Lock and publish to members, or take back to a draft (hides it, clears confirmations). */
 export async function publishRound(_: ActionState, fd: FormData): Promise<ActionState> {
-  const supabase = await adminClient();
+  const supabase = await adminClient("pair");
   const t = await getTranslations("pair");
   const roundId = str(fd, "round_id");
   const on = str(fd, "publish") === "1";
@@ -73,7 +73,7 @@ export async function publishRound(_: ActionState, fd: FormData): Promise<Action
 
 /** An admin's mark on one conversation: met, missed, or back to the members' confirmations. */
 export async function markGroup(_: ActionState, fd: FormData): Promise<ActionState> {
-  const supabase = await adminClient();
+  const supabase = await adminClient("pair");
   const t = await getTranslations("pair");
   const groupId = str(fd, "group_id");
   const raw = str(fd, "mark");
@@ -86,7 +86,7 @@ export async function markGroup(_: ActionState, fd: FormData): Promise<ActionSta
 }
 
 export async function deleteRound(_: ActionState, fd: FormData): Promise<ActionState> {
-  const supabase = await adminClient();
+  const supabase = await adminClient("pair");
   const t = await getTranslations("pair");
   const roundId = str(fd, "round_id");
   if (!UUID.test(roundId)) return { ok: false, message: t("errorGeneric") };

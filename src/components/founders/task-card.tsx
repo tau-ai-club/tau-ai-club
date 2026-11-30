@@ -5,7 +5,7 @@ import { formatShortDate } from "@/lib/event-format";
 import type { Locale } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
 import { lastChangeLine } from "./history";
-import { MetaGlyph } from "./icons";
+import { MetaGlyph, StatusIcon } from "./icons";
 import { isLate, shortDay } from "./logic";
 import { Owners } from "./owner-bits";
 import { StatusMenu } from "./status-menu";
@@ -15,6 +15,7 @@ import type { BoardTask, LinkLike, TaskStatus } from "./types";
  * One task on the board: name (the link to the task), the optional event chip, a meta row
  * (owners, due date, comments), and a footer with who changed what last and the status button.
  * Late is said in words ("באיחור") and marked by a red start edge, not by colour alone.
+ * With no `onMove` (view only) the status is a plain label, not a menu.
  */
 export function TaskCard({
   task,
@@ -29,7 +30,7 @@ export function TaskCard({
   href: string;
   today: string;
   locale: Locale;
-  onMove: (s: TaskStatus) => void;
+  onMove?: (s: TaskStatus) => void;
   pending?: boolean;
   LinkAs: LinkLike;
 }) {
@@ -112,7 +113,14 @@ export function TaskCard({
 
       <div className="flex items-center justify-between gap-3 border-t border-border pt-2.5">
         <span className="min-w-0 truncate text-xs text-fg-faint">{task.last_change ? lastChangeLine(task.last_change, t, locale) : null}</span>
-        <StatusMenu status={task.status} taskTitle={task.title} onPick={onMove} disabled={pending} />
+        {onMove ? (
+          <StatusMenu status={task.status} taskTitle={task.title} onPick={onMove} disabled={pending} />
+        ) : (
+          <span className="inline-flex h-9 shrink-0 items-center gap-1.5 text-[0.8125rem] font-semibold text-fg" data-testid="status-label">
+            <StatusIcon status={task.status} className="size-3.5" />
+            {t(`status_${task.status}`)}
+          </span>
+        )}
       </div>
     </article>
   );

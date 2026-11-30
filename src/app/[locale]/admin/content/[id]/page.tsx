@@ -19,7 +19,7 @@ export default async function AdminContentEditPage({ params }: PageProps<"/[loca
   const { locale: lc, id } = await params;
   const l = lc as Locale;
   setRequestLocale(l);
-  await requireAdmin(`/admin/content/${id}`);
+  await requireAdmin(`/admin/content/${id}`, "material");
   if (!UUID.test(id)) notFound();
   const [t, supabase] = await Promise.all([getTranslations("content"), createClient()]);
   if (!supabase) notFound();

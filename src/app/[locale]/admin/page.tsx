@@ -3,7 +3,8 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { AlertCircle, ArrowLeft, ArrowRight, CalendarClock, CircleCheck, UsersRound } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
-import { requireAdmin } from "@/lib/auth/viewer";
+import { getAdminAccess, requireAdmin } from "@/lib/auth/viewer";
+import { redirect } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getAdminOverview, type Attention } from "@/lib/admin/overview";
 import { formatShortDate, loc } from "@/lib/event-format";
@@ -30,7 +31,10 @@ export default async function AdminHome({ params }: PageProps<"/[locale]/admin">
   const { locale: l } = await params;
   const locale = l as Locale;
   setRequestLocale(locale);
-  await requireAdmin("/admin");
+  await requireAdmin("/admin", "any");
+  // The overview is for full access (founders and the site owner). An editor goes to their own job.
+  const access = await getAdminAccess();
+  if (!access.full) redirect({ href: access.material ? "/admin/content" : "/admin/pair", locale });
   const t = await getTranslations("admin");
   const supabase = await createClient();
   const o = supabase ? await getAdminOverview(supabase) : null;

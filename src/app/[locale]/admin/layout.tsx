@@ -1,19 +1,22 @@
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
-import { getViewer } from "@/lib/auth/viewer";
+import { getAdminAccess, getViewer } from "@/lib/auth/viewer";
 import { AdminTabs } from "@/components/admin/admin-tabs";
 import { SignOutButton } from "@/components/auth/auth-buttons";
 
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 /**
- * Admin area chrome. The guard lives in each page (requireAdmin with its own path, so
- * sign-in returns to the right page); RLS checks every query. Non-admins never see
- * the chrome: their page redirects or 404s.
+ * Admin area chrome. The guard lives in each page (requireAdmin with its own path and area, so
+ * sign-in returns to the right page); RLS checks every query. People without admin access never
+ * see the chrome: their page redirects or 404s. An editor sees only their own job's tab
+ * (DECISIONS 30.11): material (content) or pAIr. Founders and the site owner see every tab.
  */
 export default async function AdminLayout({ children }: LayoutProps<"/[locale]/admin">) {
   const viewer = await getViewer();
-  if (viewer.kind !== "member" || viewer.member.role !== "admin") return children;
+  if (viewer.kind !== "member") return children;
+  const access = await getAdminAccess();
+  if (!access.full && !access.material && !access.pair) return children;
   const [t, tc, locale] = await Promise.all([getTranslations("admin"), getTranslations("content"), getLocale()]);
   return (
     <div className="mx-auto grid max-w-site grid-cols-[minmax(0,1fr)] gap-8 px-4 pt-8 pb-20 sm:px-8 lg:pt-10">
@@ -30,16 +33,18 @@ export default async function AdminLayout({ children }: LayoutProps<"/[locale]/a
         <AdminTabs
           label={t("navLabel")}
           tabs={[
-            { href: "/admin", label: t("overviewTab"), exact: true },
-            { href: "/admin/events", label: t("eventsTab") },
-            { href: "/admin/venues", label: t("venuesTab") },
-            { href: "/admin/speaker-profiles", label: t("speakerProfilesTab") },
-            { href: "/admin/members", label: t("membersTab") },
-            { href: "/admin/attendance", label: t("attendanceTab") },
-            { href: "/admin/pair", label: t("pairTab") },
-            { href: "/admin/initiatives", label: t("initiativesTab") },
-            { href: "/admin/content", label: tc("adminTab") },
-          ]}
+            { href: "/admin", label: t("overviewTab"), exact: true, area: "full" as const },
+            { href: "/admin/events", label: t("eventsTab"), area: "full" as const },
+            { href: "/admin/venues", label: t("venuesTab"), area: "full" as const },
+            { href: "/admin/speaker-profiles", label: t("speakerProfilesTab"), area: "full" as const },
+            { href: "/admin/members", label: t("membersTab"), area: "full" as const },
+            { href: "/admin/attendance", label: t("attendanceTab"), area: "full" as const },
+            { href: "/admin/pair", label: t("pairTab"), area: "pair" as const },
+            { href: "/admin/initiatives", label: t("initiativesTab"), area: "full" as const },
+            { href: "/admin/content", label: tc("adminTab"), area: "material" as const },
+          ]
+            .filter((tab) => access[tab.area])
+            .map(({ href, label, exact }) => ({ href, label, exact }))}
         />
       </div>
       {children}

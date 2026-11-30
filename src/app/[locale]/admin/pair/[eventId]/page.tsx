@@ -28,7 +28,7 @@ export default async function AdminPairRoundPage({ params }: PageProps<"/[locale
   const { locale: l, eventId } = await params;
   const locale = l as Locale;
   setRequestLocale(locale);
-  await requireAdmin(`/admin/pair/${eventId}`);
+  await requireAdmin(`/admin/pair/${eventId}`, "pair");
   if (!UUID.test(eventId)) notFound();
   const [t, tp] = await Promise.all([getTranslations("pair"), getTranslations("profile")]);
   const supabase = await createClient();

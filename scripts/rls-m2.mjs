@@ -69,8 +69,11 @@ export async function runM2Checks(db, check) {
     ]);
   }
   await db.exec(`
-    with a as (insert into public.members (full_name, role) values ('Ada Admin', 'admin') returning id)
-      insert into public.member_emails (email, member_id, is_primary) select 'admin@club.test', id, true from a;
+    -- Since 20261130200000_admin_access the role alone grants nothing: full admin access is a founder
+    -- or the site owner. "admin" is the site owner (full access, not a founder) in every check file.
+    with a as (insert into public.members (full_name, role) values ('Ada Admin', 'admin') returning id),
+         e as (insert into public.member_emails (email, member_id, is_primary) select 'admin@club.test', id, true from a)
+      insert into public.site_owners (member_id) select id from a;
     with m as (insert into public.members (full_name) values ('יונתן חבר') returning id)
       insert into public.member_emails (email, member_id, is_primary) select 'Member@Club.TEST', id, true from m;
     with m as (insert into public.members (full_name) values ('Second Member') returning id)

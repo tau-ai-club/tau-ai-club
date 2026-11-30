@@ -6,7 +6,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { routing, type Locale } from "@/i18n/routing";
 import { Link } from "@/i18n/navigation";
 import { authEnabled } from "@/lib/supabase/config";
-import { requireFounder } from "@/lib/auth/viewer";
+import { getAdminAccess, requireFounder } from "@/lib/auth/viewer";
 import { createClient } from "@/lib/supabase/server";
 import { getActivity, getComments, getTask, lastKinds, toBoardRow, toCommentRow, toHistoryRow } from "@/lib/founders";
 import { TaskForm, TaskThread } from "@/components/founders";
@@ -28,7 +28,9 @@ export default async function FounderTaskPage({ params }: PageProps<"/[locale]/f
   const locale = lc as Locale;
   setRequestLocale(locale);
   if (!authEnabled()) notFound();
-  const viewer = await requireFounder(`/founders/${id}`);
+  // The site owner reads a task too (its comments and history), but doesn't get the edit form.
+  const viewer = await requireFounder(`/founders/${id}`, { owner: true });
+  const { founder } = await getAdminAccess();
   const supabase = await createClient();
   if (!supabase) notFound();
   const task = await getTask(supabase, id);
@@ -52,27 +54,30 @@ export default async function FounderTaskPage({ params }: PageProps<"/[locale]/f
         <h1 className="text-[clamp(1.75rem,6vw,2.5rem)] leading-[1.1] font-extrabold break-words text-fg" data-testid="task-title">
           {task.title}
         </h1>
-        <TaskForm
-          task={row}
-          eventId={task.event_id}
-          founders={ctx.founders}
-          me={ctx.me}
-          events={ctx.events}
-          today={ctx.today}
-          locale={locale}
-          basePath="/founders"
-          action={updateTask}
-          deleteAction={deleteTask}
-          lastSaved={row.last_change ? { by_name: row.last_change.by_name, at: row.last_change.at } : null}
-        />
+        {founder && (
+          <TaskForm
+            task={row}
+            eventId={task.event_id}
+            founders={ctx.founders}
+            me={ctx.me}
+            events={ctx.events}
+            today={ctx.today}
+            locale={locale}
+            basePath="/founders"
+            action={updateTask}
+            deleteAction={deleteTask}
+            lastSaved={row.last_change ? { by_name: row.last_change.by_name, at: row.last_change.at } : null}
+          />
+        )}
         <TaskThread
           taskId={task.id}
           meId={viewer.member.id}
           comments={comments.map((c) => toCommentRow(c, ctx.names))}
           history={activity.map((a) => toHistoryRow(a, ctx.history))}
           locale={locale}
-          addComment={addComment}
+          addComment={founder ? addComment : undefined}
           deleteComment={deleteComment}
+          readOnly={!founder}
         />
       </div>
     </div>
