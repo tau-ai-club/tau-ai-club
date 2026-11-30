@@ -13,6 +13,7 @@ Open questions (not decided yet) live in `docs/OPEN-QUESTIONS.md`.
 
 | Date | Decision | Area | Where it lives |
 |---|---|---|---|
+| 30.11 | **Only founders create, edit or delete events** (title, date, place, speaker). Editors keep everything else on events: summaries and files, pAIr, attendance upload. Enforced in the database too, not only by hiding buttons. | Founders | admin events |
 | 30.11 | **Tracking rules:** the 6-session minimum applies to every member regardless of join date (6 is a setting). Checklist 'after' steps turn red the day after the lecture if not done; 'not needed' is a recorded manual mark. | Founders | founders tab |
 | 30.11 | **Lecture checklist, final steps:** 1 Luma registrants before (owner TBD), 2 pAIr game set up (Yair), 3 lecture material up (a founder picked per lecture), 4 summary up (Ido), 5 updated attendance after (owner TBD). Owners editable per lecture; each step ticks itself from the data. | Founders | founders tab |
 | 30.11 | **Members see their own attendance warning** (replaces 'members see no warning'): in the personal area's 'my attendance', X of 6 plus sessions left, and a friendly warning when close or unable to reach 6. Only their own numbers; founders still see everyone. | Attendance | personal area |
