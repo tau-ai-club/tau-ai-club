@@ -13,6 +13,7 @@ Open questions (not decided yet) live in `docs/OPEN-QUESTIONS.md`.
 
 | Date | Decision | Area | Where it lives |
 |---|---|---|---|
+| 30.11 | **Lecture checklist, final steps:** 1 Luma registrants before (owner TBD), 2 pAIr game set up (Yair), 3 lecture material up (a founder picked per lecture), 4 summary up (Ido), 5 updated attendance after (owner TBD). Owners editable per lecture; each step ticks itself from the data. | Founders | founders tab |
 | 30.11 | **Members see their own attendance warning** (replaces 'members see no warning'): in the personal area's 'my attendance', X of 6 plus sessions left, and a friendly warning when close or unable to reach 6. Only their own numbers; founders still see everyone. | Attendance | personal area |
 | 30.11 | **Attendance minimum and lecture checklist (mocks first), founders only.** Each member must attend at least 6 sessions a season; founders see who can't reach 6 / is close (members see no warning). Per lecture a checklist: pAIr game set up (round with Luma people), professional material up, summaries up, Luma attendance up; each step has an owner set in advance (e.g. Yair, Ido) and ticks itself from the data with who/when. | Founders | founders tab |
 | 30.11 | **Founders' board look approved** (designer mocks founders-tasks-30-11: board, task screen with owner chips, 'me' preselected). Build. Next in mocks only: an attendance tracker for the 6-session minimum and a per-lecture checklist (Luma before, material, summaries, Luma after) in ניהול. | Founders / Admin | founders tab, /admin |
