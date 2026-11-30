@@ -110,7 +110,10 @@ export async function runFounderChecks(db, check) {
   } finally {
     await db.exec("reset role");
   }
-  check(/only a founder/.test(other ?? ""), "founders: any other role is checked too (an allow-list, not a deny-list)");
+  check(/permission denied for table member_emails/.test(other ?? ""), "founders: any other role is checked too (an allow-list, not a deny-list)");
+  // F1: the refusal reads like any permission error, never names a founder or a reason.
+  const refusal = await as("admin", "insert into public.member_emails (email, member_id) values ('probe@gmail.test', $1)", [memberId.fay]);
+  check(/^permission denied for table member_emails$/.test(refusal.error ?? "") && !/founder/i.test(refusal.error ?? ""), `founders: the refusal is generic (${refusal.error})`);
   const nimAlt = await as("admin", "insert into public.member_emails (email, member_id) values ('nim.alt@gmail.test', $1)", [memberId.nim]);
   check(!nimAlt.error, `founders: admins still manage everyone else's emails (${nimAlt.error ?? "ok"})`);
   await as("admin", "delete from public.member_emails where email = 'nim.alt@gmail.test'");
@@ -126,6 +129,10 @@ export async function runFounderChecks(db, check) {
   check(row?.title === "לסגור חדר להרצאה" && row?.status === "todo" && row?.due_on === "2026-12-01" && row?.created_by === memberId.fay, "founders: the other founder sees it: trimmed name, to do, due date, who added it");
   check((await as("fox", "select member_id from public.founder_task_owners where task_id = $1", [t1])).rows?.length === 2, "founders: owners de-duplicated (two)");
 
+  const inCol = await as("fay", "select public.founder_create_task('בעמודה', $1::uuid[], null, null, 'doing') as id", [[memberId.fay]]);
+  const inColRow = (await as("fay", "select status::text from public.founder_tasks where id = $1", [inCol.rows?.[0]?.id])).rows?.[0];
+  check(!inCol.error && inColRow?.status === "doing", `founders: "new" in a column starts in that status (${inCol.error ?? inColRow?.status})`);
+  await as("fay", "select public.founder_delete_task($1)", [inCol.rows?.[0]?.id]);
   check(Boolean((await create("fay", "x", [])).error), "founders: a task needs at least one owner");
   check(Boolean((await create("fay", "x", [memberId.nim])).error), "founders: a non-founder can't be an owner");
   check(Boolean((await create("fay", "x", [adminMember])).error), "founders: an admin who isn't a founder can't be an owner");
@@ -195,7 +202,7 @@ export async function runFounderChecks(db, check) {
   const t2 = (await create("fox", "להזמין פיצות", [memberId.fox])).rows?.[0]?.id;
   check(!(await as("fay", "select public.founder_delete_task($1)", [t2])).error, "founders: any founder deletes any task");
   check(empty(await as("fay", "select id from public.founder_tasks where id = $1", [t2])), "founders: the deleted task is gone");
-  const del = (await as("fay", "select task_id, task_title, actor_id from public.founder_activity where action = 'deleted'")).rows ?? [];
+  const del = (await as("fay", "select task_id, task_title, actor_id from public.founder_activity where action = 'deleted' and task_title = 'להזמין פיצות'")).rows ?? [];
   check(del.length === 1 && del[0].task_id === null && del[0].task_title === "להזמין פיצות" && del[0].actor_id === memberId.fay, "founders: the history keeps who deleted what");
 
   // ---- unmarking: founders only; no access, no ownerships, logged; the last one stays --------

@@ -192,7 +192,8 @@ create or replace function public.founder_create_task(
   p_title text,
   p_owner_ids uuid[],
   p_due date default null,
-  p_event uuid default null
+  p_event uuid default null,
+  p_status public.founder_task_status default 'todo'
 )
 returns uuid
 language plpgsql
@@ -215,12 +216,13 @@ begin
     raise exception 'too many new tasks today' using errcode = '54000';
   end if;
 
-  insert into public.founder_tasks (title, due_on, event_id, created_by, updated_by)
-  values (v_title, p_due, p_event, v_me, v_me)
+  -- "New" in a column starts in that column's status.
+  insert into public.founder_tasks (title, status, due_on, event_id, created_by, updated_by)
+  values (v_title, coalesce(p_status, 'todo'), p_due, p_event, v_me, v_me)
   returning id into v_id;
   insert into public.founder_task_owners (task_id, member_id) select v_id, x from unnest(v_owners) x;
   insert into public.founder_activity (task_id, task_title, actor_id, action, detail)
-  values (v_id, v_title, v_me, 'created', jsonb_build_object('owners', to_jsonb(v_owners)));
+  values (v_id, v_title, v_me, 'created', jsonb_build_object('owners', to_jsonb(v_owners), 'status', coalesce(p_status, 'todo')));
   return v_id;
 end;
 $$;
@@ -499,7 +501,7 @@ create trigger founders_keep_one
 -- Through the API (roles anon / authenticated), only a founder may remove a founder's member row or
 -- change the emails a founder signs in with. Otherwise an admin who isn't a founder could add their
 -- own address to a founder's row and sign in as them, or drop a founder by removing the member.
--- It also covers a founder's members.status (today 'active' only; a second value would let an admin
+-- F3 (tau-security): it also covers a founder's members.status (today 'active' only; a second value would let an admin
 -- lock a founder out, since current_member_id() requires 'active'; tau-security F3).
 -- Only SQL run as the owner, supabase_admin or the service role (the launch set-up) passes without
 -- the check: an allow-list, so a future API role is checked too (tau-security F2). The role GUC is
@@ -528,7 +530,10 @@ begin
     v_ids := array[old.member_id, new.member_id];
   end if;
   if exists (select 1 from public.founders f where f.member_id = any (v_ids)) then
-    raise exception 'only a founder can change a founder''s membership or sign-in emails' using errcode = '42501';
+    -- A generic refusal, worded like any permission error (tau-security F1): it names no founder
+    -- and no reason. An editor can still tell refused from allowed for a given member. That is
+    -- accepted (the manager, 30.11): who the founders are isn't secret, only their board is.
+    raise exception 'permission denied for table %', tg_table_name using errcode = '42501';
   end if;
   return coalesce(new, old);
 end;
@@ -546,7 +551,7 @@ create trigger member_emails_protect_founders
 revoke all on function
   public.is_founder(), public.assert_founder(),
   public.founder_owner_ids(uuid[]), public.founder_check_event(uuid),
-  public.founder_create_task(text, uuid[], date, uuid),
+  public.founder_create_task(text, uuid[], date, uuid, public.founder_task_status),
   public.founder_update_task(uuid, text, uuid[], date, uuid),
   public.founder_set_status(uuid, public.founder_task_status),
   public.founder_delete_task(uuid),
@@ -559,7 +564,7 @@ revoke all on function
 -- is_founder() only says whether the CALLER is a founder (the header's link and the page guard).
 grant execute on function
   public.is_founder(),
-  public.founder_create_task(text, uuid[], date, uuid),
+  public.founder_create_task(text, uuid[], date, uuid, public.founder_task_status),
   public.founder_update_task(uuid, text, uuid[], date, uuid),
   public.founder_set_status(uuid, public.founder_task_status),
   public.founder_delete_task(uuid),

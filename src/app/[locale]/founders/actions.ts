@@ -47,13 +47,20 @@ export async function createTask(_: ActionState, fd: FormData): Promise<ActionSt
   if (!title) return { ok: false, message: t("errorTitle") };
   const list = owners(fd);
   if (!list.length) return { ok: false, message: t("errorOwners") };
+  const status = str(fd, "status");
   const { error } = await supabase.rpc("founder_create_task", {
     p_title: title,
     p_owner_ids: list,
     p_due: dateOrNull(str(fd, "due_on")),
     p_event: uuidOrNull(str(fd, "event_id")),
+    // "New" in a column starts there (the form sends the column's status).
+    p_status: isTaskStatus(status) ? status : "todo",
   });
-  return error ? fail(error) : done("added");
+  if (error) return fail(error);
+  // From the "new task" page, back to the board, where the card now is.
+  revalidatePath("/[locale]/founders", "page");
+  redirect({ href: "/founders", locale: await getLocale() });
+  return done("added");
 }
 
 export async function updateTask(_: ActionState, fd: FormData): Promise<ActionState> {
