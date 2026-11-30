@@ -13,6 +13,7 @@ Open questions (not decided yet) live in `docs/OPEN-QUESTIONS.md`.
 
 | Date | Decision | Area | Where it lives |
 |---|---|---|---|
+| 30.11 | **Each editor sees only their own job** (narrows the rule below): pAIr is for Yair and the founders only; lecture material (summaries, files, HTML lessons) is for Ido and the founders only. An editor with no job sees nothing in admin. Who holds each job is set per person (by member id), not hard-coded names. | Founders | admin |
 | 30.11 | **Editors vs founders, the rule** (widens the events row below): editors (admins who aren't founders) keep only lecture material (summaries and files) and pAIr. Everything else in admin is founders only: events, places, speakers and speaker profiles, members (add, remove, emails), attendance, initiative review, plus the founders' tab. Editors don't see those tabs; enforced in the database too. | Founders | admin |
 | 30.11 | **Only founders create, edit or delete events** (title, date, place, speaker). Editors keep everything else on events: summaries and files, pAIr, attendance upload. Enforced in the database too, not only by hiding buttons. | Founders | admin events |
 | 30.11 | **Tracking rules:** the 6-session minimum applies to every member regardless of join date (6 is a setting). Checklist 'after' steps turn red the day after the lecture if not done; 'not needed' is a recorded manual mark. | Founders | founders tab |
