@@ -232,6 +232,45 @@ for (const locale of ["he", "en"] as const) {
     expect(await noSidewaysScroll(page)).toBe(true);
   });
 
+  test(`${locale}: view only (the site owner, DECISIONS 01.12): no add, status, comment or delete controls`, async ({ page }) => {
+    const he_ = locale === "he";
+    const html = wrap(
+      locale,
+      createElement(
+        "div",
+        { style: { display: "grid", gap: "1.5rem" } },
+        createElement(TaskBoard, { tasks: TASKS, me: maya, today: TODAY, locale, basePath: "/founders", activity: FEED, readOnly: true, LinkAs: "a" }),
+        createElement(TaskThread, {
+          taskId: "t3",
+          meId: maya.id,
+          locale,
+          readOnly: true,
+          deleteComment: ok,
+          comments: [{ id: "c3", by_id: maya.id, by_name: "מאיה", by_photo: null, body: "אני עוברת עליה הערב.", at: at(0) }],
+          history: [],
+        }),
+      ),
+    );
+    await place(page, locale, html);
+    const board = page.getByTestId("task-board");
+    await expect(board.getByTestId("read-only")).toHaveText(he_ ? "צפייה בלבד" : "View only");
+    await expect(board.getByTestId("new-task")).toHaveCount(0);
+    await expect(board.locator('a[href*="/new"]')).toHaveCount(0);
+    await expect(board.getByTestId("status-button")).toHaveCount(0);
+    // Every visible card still says its status, in words.
+    const cards = board.getByTestId("task-card");
+    await expect(board.getByTestId("status-label")).toHaveCount(await cards.count());
+    await expect(cards.first().getByTestId("status-label")).toHaveText(he_ ? "לעשות" : "To do");
+    // Reading stays: filters and opening a task.
+    await expect(board.getByRole("button", { name: he_ ? "הכול" : "All" })).toBeVisible();
+    await expect(cards.first().getByRole("link")).toHaveAttribute("href", /^\/founders\/t\d$/);
+    const thread = page.getByTestId("task-thread");
+    await expect(thread.getByRole("listitem")).toHaveCount(1);
+    await expect(thread.locator("form")).toHaveCount(0);
+    await expect(thread.locator("textarea")).toHaveCount(0);
+    expect(await noSidewaysScroll(page)).toBe(true);
+  });
+
   test(`${locale}: the founders list: me marked, remove hidden for the last one, add from the members`, async ({ page }) => {
     const he_ = locale === "he";
     const rows = F.map((f) => ({ id: f.id, name: f.name, photo: null, is_me: f.id === maya.id }));

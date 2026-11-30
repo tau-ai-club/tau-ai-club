@@ -13,7 +13,8 @@ import type { CommentRow, FormAction, HistoryRow } from "./types";
  * An opened task's comments and history (mock: notes/founders-tasks-30-11, task-he-*.png).
  * addComment gets `task_id` and `body`; deleteComment gets `comment_id` and `task_id` (shown only
  * on your own comments; the database allows only the author anyway). Bodies are plain text,
- * shown with their line breaks.
+ * shown with their line breaks. `readOnly` (the site owner, DECISIONS 01.12) hides the comment
+ * form and delete; comments and history stay.
  */
 export function TaskThread({
   taskId,
@@ -23,13 +24,16 @@ export function TaskThread({
   locale,
   addComment,
   deleteComment,
+  readOnly = false,
 }: {
+  /** View only: no comment form, no delete. `addComment` is then not needed. */
+  readOnly?: boolean;
   taskId: string;
   meId: string;
   comments: readonly CommentRow[];
   history: readonly HistoryRow[];
   locale: Locale;
-  addComment: FormAction;
+  addComment?: FormAction;
   deleteComment?: FormAction;
 }) {
   const t = useTranslations("foundersBoard");
@@ -55,7 +59,7 @@ export function TaskThread({
                   <time dateTime={c.at} className="text-xs text-fg-faint">
                     {whenLabel(c.at, locale)}
                   </time>
-                  {deleteComment && c.by_id === meId ? (
+                  {!readOnly && deleteComment && c.by_id === meId ? (
                     <ActionForm action={deleteComment} confirmText={t("deleteCommentConfirm")} className="ms-auto">
                       <input type="hidden" name="comment_id" value={c.id} />
                       <input type="hidden" name="task_id" value={taskId} />
@@ -72,27 +76,29 @@ export function TaskThread({
         </ol>
       )}
 
-      <ActionForm action={addComment} resetOnSuccess stayOpen className="grid gap-2 border-t border-border pt-4">
-        <input type="hidden" name="task_id" value={taskId} />
-        <label htmlFor="new-comment" className="text-sm font-semibold text-fg">
-          {t("newComment")}
-        </label>
-        <textarea
-          id="new-comment"
-          name="body"
-          required
-          maxLength={2000}
-          rows={3}
-          placeholder={t("commentPlaceholder")}
-          className="min-h-22 w-full resize-y rounded-md border border-border-strong bg-bg px-3 py-2 text-base text-fg placeholder:text-fg-faint focus-visible:border-brand-purple focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-purple"
-        />
-        <div className="flex items-center justify-between gap-3">
-          <span className="text-[0.8125rem] text-fg-subtle">{t("onlyFounders")}</span>
-          <button type="submit" className="btn btn-ghost h-10 px-4">
-            {t("send")}
-          </button>
-        </div>
-      </ActionForm>
+      {readOnly || !addComment ? null : (
+        <ActionForm action={addComment} resetOnSuccess stayOpen className="grid gap-2 border-t border-border pt-4">
+          <input type="hidden" name="task_id" value={taskId} />
+          <label htmlFor="new-comment" className="text-sm font-semibold text-fg">
+            {t("newComment")}
+          </label>
+          <textarea
+            id="new-comment"
+            name="body"
+            required
+            maxLength={2000}
+            rows={3}
+            placeholder={t("commentPlaceholder")}
+            className="min-h-22 w-full resize-y rounded-md border border-border-strong bg-bg px-3 py-2 text-base text-fg placeholder:text-fg-faint focus-visible:border-brand-purple focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-purple"
+          />
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-[0.8125rem] text-fg-subtle">{t("onlyFounders")}</span>
+            <button type="submit" className="btn btn-ghost h-10 px-4">
+              {t("send")}
+            </button>
+          </div>
+        </ActionForm>
+      )}
 
       {history.length ? (
         <details className="group border-t border-border pt-3.5">

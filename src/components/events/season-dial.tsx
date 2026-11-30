@@ -58,6 +58,14 @@ const round2 = (n: number) => Math.round(n * 100) / 100;
 const norm = (deg: number) => ((((deg + 180) % 360) + 360) % 360) - 180;
 
 /**
+ * Reduced motion, checked when it's used: motion's useReducedMotion() is read once and doesn't
+ * follow a change of the setting, so the live media query also counts.
+ */
+function reducedNow(hook: boolean | null) {
+  return !!hook || (typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true);
+}
+
+/**
  * The season dial (user's pick, 2026-11-13). The whole season sits on one ring;
  * you rotate it by dragging around the ring, the fixed pointer at the top picks
  * the day, and releasing snaps to the nearest meetup. Clockwise = forward in
@@ -126,7 +134,12 @@ export function SeasonDial({ events, startDay, endDay, nowDay, nextIndex, dayLab
       selRef.current = i;
       setSel(i);
       if (opts.spin !== false) {
-        animate(rot, -angleOf(events[i].day), reduce ? { duration: 0 } : { type: "spring", bounce: 0, duration: 0.6 });
+        const to = -angleOf(events[i].day);
+        // Reduced motion: set the angle now (animate() with duration 0 lands a frame later).
+        if (reducedNow(reduce)) {
+          rot.stop();
+          rot.set(to);
+        } else animate(rot, to, { type: "spring", bounce: 0, duration: 0.6 });
       }
       if (opts.focus) linkRefs.current[i]?.focus({ preventScroll: true });
     },
@@ -179,7 +192,7 @@ export function SeasonDial({ events, startDay, endDay, nowDay, nextIndex, dayLab
     drag.current = null;
     suppressClick.current = d.moved;
     if (!d.moved) return; // a tap: the node's click handler takes it from here
-    const projected = clampRot(rot.get() + (reduce ? 0 : d.vel * 180));
+    const projected = clampRot(rot.get() + (reducedNow(reduce) ? 0 : d.vel * 180));
     choose(nearest(projected));
     window.setTimeout(() => (suppressClick.current = false), 0);
   };
