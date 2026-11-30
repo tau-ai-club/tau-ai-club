@@ -13,7 +13,7 @@ import { STATUSES, type TaskStatus } from "./types";
  * picks, Escape (or Tab, or a tap outside) closes and gives focus back to the button.
  */
 export function StatusMenu({ status, taskTitle, onPick, disabled }: { status: TaskStatus; taskTitle: string; onPick: (s: TaskStatus) => void; disabled?: boolean }) {
-  const t = useTranslations("founders");
+  const t = useTranslations("foundersBoard");
   const [open, setOpen] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);

@@ -13,8 +13,12 @@ export function addDays(day: string, n: number): string {
   return d.toISOString().slice(0, 10);
 }
 
-/** Late: not done, and the due day has passed (due today is not late yet). */
-export const isLate = (t: Pick<BoardTask, "status" | "due_on">, today: string) => t.status !== "done" && !!t.due_on && t.due_on < today;
+/**
+ * Late: not done, and the due day has passed (due today is not late yet). The page's precomputed
+ * `late` wins, except after a move to done on the board.
+ */
+export const isLate = (t: Pick<BoardTask, "status" | "due_on" | "late">, today: string) =>
+  t.status !== "done" && (typeof t.late === "boolean" ? t.late : !!t.due_on && t.due_on < today);
 
 /** "2026-12-02" → "02.12" (the site's short date; a day, so no time zone). */
 export const shortDay = (day: string) => `${day.slice(8, 10)}.${day.slice(5, 7)}`;

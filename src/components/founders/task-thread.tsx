@@ -1,43 +1,38 @@
 "use client";
 
-import { useActionState, useRef } from "react";
 import { useTranslations } from "next-intl";
 import type { Locale } from "@/i18n/routing";
-import { cn } from "@/lib/utils";
+import { ActionForm } from "@/components/admin/action-form";
+import { historyWhat } from "./history";
 import { MetaGlyph } from "./icons";
 import { whenLabel } from "./logic";
-import { OwnerSquare } from "./task-bits";
-import type { ActionResult, Founder, TaskChange, TaskComment } from "./types";
+import { OwnerSquare } from "./owner-bits";
+import type { CommentRow, FormAction, HistoryRow } from "./types";
 
 /**
  * An opened task's comments and history (mock: notes/founders-tasks-30-11, task-he-*.png).
- * `commentAction` (the builder's) gets FormData with `task_id` and `body`; it answers
- * `{ error }` or nothing, and the page re-renders with the new comment. Comment bodies are
- * plain text (no HTML), shown with their line breaks.
+ * addComment gets `task_id` and `body`; deleteComment gets `comment_id` and `task_id` (shown only
+ * on your own comments; the database allows only the author anyway). Bodies are plain text,
+ * shown with their line breaks.
  */
 export function TaskThread({
   taskId,
+  meId,
   comments,
-  changes,
-  founders,
+  history,
   locale,
-  commentAction,
+  addComment,
+  deleteComment,
 }: {
   taskId: string;
-  comments: readonly TaskComment[];
-  changes: readonly TaskChange[];
-  founders: readonly Founder[];
+  meId: string;
+  comments: readonly CommentRow[];
+  history: readonly HistoryRow[];
   locale: Locale;
-  commentAction: (prev: ActionResult, data: FormData) => Promise<ActionResult>;
+  addComment: FormAction;
+  deleteComment?: FormAction;
 }) {
-  const t = useTranslations("founders");
-  const form = useRef<HTMLFormElement>(null);
-  const [state, action, sending] = useActionState(async (prev: ActionResult, data: FormData) => {
-    const r = await commentAction(prev, data);
-    if (!r || !r.error) form.current?.reset();
-    return r;
-  }, undefined);
-  const byName = (name: string): Founder => founders.find((f) => f.name === name) ?? { id: name, name };
+  const t = useTranslations("foundersBoard");
 
   return (
     <section aria-labelledby="thread-h" className="grid gap-5 rounded-lg border border-border-strong bg-bg-raised p-5 shadow-[var(--highlight-top)] sm:p-6" data-testid="task-thread">
@@ -53,13 +48,22 @@ export function TaskThread({
         <ol className="m-0 grid list-none gap-4 p-0">
           {comments.map((c) => (
             <li key={c.id} className="grid grid-cols-[auto_minmax(0,1fr)] gap-2.5">
-              <OwnerSquare founder={byName(c.by_name)} />
+              <OwnerSquare founder={{ id: c.by_id ?? c.by_name, name: c.by_name, photo: c.by_photo }} />
               <div>
                 <div className="flex flex-wrap items-baseline gap-x-2.5 text-sm">
                   <b className="text-fg">{c.by_name}</b>
                   <time dateTime={c.at} className="text-xs text-fg-faint">
                     {whenLabel(c.at, locale)}
                   </time>
+                  {deleteComment && c.by_id === meId ? (
+                    <ActionForm action={deleteComment} confirmText={t("deleteCommentConfirm")} className="ms-auto">
+                      <input type="hidden" name="comment_id" value={c.id} />
+                      <input type="hidden" name="task_id" value={taskId} />
+                      <button type="submit" className="text-xs text-fg-subtle underline-offset-2 hover:text-destructive hover:underline">
+                        {t("deleteComment")}
+                      </button>
+                    </ActionForm>
+                  ) : null}
                 </div>
                 <p className="m-0 mt-1 leading-relaxed whitespace-pre-line text-fg-muted [overflow-wrap:anywhere]">{c.body}</p>
               </div>
@@ -68,7 +72,7 @@ export function TaskThread({
         </ol>
       )}
 
-      <form ref={form} action={action} className="grid gap-2 border-t border-border pt-4">
+      <ActionForm action={addComment} resetOnSuccess stayOpen className="grid gap-2 border-t border-border pt-4">
         <input type="hidden" name="task_id" value={taskId} />
         <label htmlFor="new-comment" className="text-sm font-semibold text-fg">
           {t("newComment")}
@@ -77,40 +81,38 @@ export function TaskThread({
           id="new-comment"
           name="body"
           required
-          maxLength={4000}
+          maxLength={2000}
           rows={3}
           placeholder={t("commentPlaceholder")}
           className="min-h-22 w-full resize-y rounded-md border border-border-strong bg-bg px-3 py-2 text-base text-fg placeholder:text-fg-faint focus-visible:border-brand-purple focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-purple"
         />
-        {state && state.error ? (
-          <p role="alert" className="m-0 text-sm text-destructive">
-            {t(state.error as "errorSave")}
-          </p>
-        ) : null}
         <div className="flex items-center justify-between gap-3">
           <span className="text-[0.8125rem] text-fg-subtle">{t("onlyFounders")}</span>
-          <button type="submit" disabled={sending} className="btn btn-ghost h-10 px-4">
+          <button type="submit" className="btn btn-ghost h-10 px-4">
             {t("send")}
           </button>
         </div>
-      </form>
+      </ActionForm>
 
-      {changes.length ? (
+      {history.length ? (
         <details className="group border-t border-border pt-3.5">
           <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-semibold text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-purple">
             {t("history")}
             <span className="font-mono text-[0.8125rem] font-normal text-fg-subtle">
-              <span aria-hidden className="inline-block transition-transform group-open:rotate-180">▾</span> {changes.length}
+              <span aria-hidden className="inline-block transition-transform group-open:rotate-180">
+                ▾
+              </span>{" "}
+              {history.length}
             </span>
           </summary>
           <ul className="m-0 mt-3 grid list-none gap-2 p-0 text-[0.8125rem] text-fg-subtle">
-            {changes.map((c, i) => (
-              <li key={i} className={cn("flex justify-between gap-3")}>
-                <span>
-                  {c.kind === "status" && c.to ? t("change_status", { status: t(`status_${c.to}`) }) : t(`change_${c.kind}`)} · {c.by_name}
+            {history.map((h) => (
+              <li key={h.id} className="flex justify-between gap-3">
+                <span className="min-w-0 [overflow-wrap:anywhere]">
+                  {historyWhat(h, t)} · {h.by_name}
                 </span>
-                <time dateTime={c.at} className="shrink-0">
-                  {whenLabel(c.at, locale)}
+                <time dateTime={h.at} className="shrink-0">
+                  {whenLabel(h.at, locale)}
                 </time>
               </li>
             ))}

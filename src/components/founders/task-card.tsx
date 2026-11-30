@@ -4,10 +4,11 @@ import { useTranslations } from "next-intl";
 import { formatShortDate } from "@/lib/event-format";
 import type { Locale } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
+import { lastChangeLine } from "./history";
 import { MetaGlyph } from "./icons";
-import { isLate, shortDay, whenLabel } from "./logic";
+import { isLate, shortDay } from "./logic";
+import { Owners } from "./owner-bits";
 import { StatusMenu } from "./status-menu";
-import { Owners } from "./task-bits";
 import type { BoardTask, LinkLike, TaskStatus } from "./types";
 
 /**
@@ -32,11 +33,10 @@ export function TaskCard({
   pending?: boolean;
   LinkAs: LinkLike;
 }) {
-  const t = useTranslations("founders");
+  const t = useTranslations("foundersBoard");
   const late = isLate(task, today);
   const done = task.status === "done";
   const ev = task.event;
-  const change = task.last_change;
 
   return (
     <article
@@ -67,7 +67,7 @@ export function TaskCard({
           <MetaGlyph icon="event" />
           <span className="sr-only">{t("event")}: </span>
           <span className="truncate">
-            {locale === "en" ? ev.title_en : ev.title_he} ·{" "}
+            {(locale === "en" ? ev.title_en : ev.title_he) || ev.title_he || ev.title_en} ·{" "}
             <bdi dir="ltr" className="font-mono">
               {formatShortDate(ev.starts_at, locale)}
             </bdi>
@@ -111,15 +111,7 @@ export function TaskCard({
       </div>
 
       <div className="flex items-center justify-between gap-3 border-t border-border pt-2.5">
-        <span className="min-w-0 truncate text-xs text-fg-faint">
-          {change
-            ? t("changeLine", {
-                what: change.kind === "status" && change.to ? t("change_status", { status: t(`status_${change.to}`) }) : t(`change_${change.kind}`),
-                name: change.by_name,
-                when: whenLabel(change.at, locale),
-              })
-            : null}
-        </span>
+        <span className="min-w-0 truncate text-xs text-fg-faint">{task.last_change ? lastChangeLine(task.last_change, t, locale) : null}</span>
         <StatusMenu status={task.status} taskTitle={task.title} onPick={onMove} disabled={pending} />
       </div>
     </article>

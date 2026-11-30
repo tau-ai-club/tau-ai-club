@@ -7,8 +7,9 @@ import he from "../../messages/he.json";
 import { TaskBoard } from "../../src/components/founders/task-board";
 import { TaskForm } from "../../src/components/founders/task-form";
 import { TaskThread } from "../../src/components/founders/task-thread";
+import { FoundersPanel } from "../../src/components/founders/founders-panel";
 import { addDays, filterTasks, isLate, sortColumn, whenLabel } from "../../src/components/founders/logic";
-import type { BoardTask, Founder } from "../../src/components/founders/types";
+import type { BoardTask, Founder, FormAction, HistoryRow } from "../../src/components/founders/types";
 
 // The founders' task board (DECISIONS 30.11). The board needs a signed-in founder, which this
 // suite has no Supabase for, so the components are rendered on their own (server HTML, the
@@ -29,7 +30,7 @@ const EV = { id: "e3", slug: "zero-to-hero-3", title_he: "Zero to Hero 3", title
 const at = (d: number) => new Date(NOW.getTime() - d * 86_400_000).toISOString();
 
 const TASKS: BoardTask[] = [
-  { id: "t1", title: "לבדוק הצעת חסות", status: "todo", owners: [itai], due_on: null, comment_count: 1, last_change: { by_name: "מאיה", kind: "comment", at: at(7) } },
+  { id: "t1", title: "לבדוק הצעת חסות", status: "todo", owners: [itai], due_on: null, comment_count: 1, last_change: { by_name: "מאיה", kind: "renamed", at: at(7) } },
   { id: "t2", title: "לסגור חדר לאירוע הסיום", status: "todo", owners: [maya], due_on: "2026-11-28", comment_count: 5, last_change: { by_name: "נועה", kind: "due", at: at(1) } },
   { id: "t3", title: "לנסח פוסט לאינסטגרם על הערב הקודם", status: "todo", owners: [dan], due_on: "2026-12-02", comment_count: 0, event: EV, last_change: { by_name: "דניאל", kind: "created", at: at(0) } },
   { id: "t4", title: "רשימת משתתפים לערב הפתיחה של הסמסטר", status: "doing", owners: [noa, maya, dan], due_on: "2026-11-29", comment_count: 7, last_change: { by_name: "מאיה", kind: "status", to: "doing", at: at(1) } },
@@ -45,7 +46,13 @@ function wrap(locale: "he" | "en", node: ReactNode) {
   const Provider = NextIntlClientProvider as unknown as FC<Record<string, unknown>>;
   return renderToStaticMarkup(createElement(Provider, { locale, messages: locale === "he" ? he : en, timeZone: "Asia/Jerusalem", now: NOW }, node));
 }
-const noop = async () => undefined;
+const ok: FormAction = async () => ({ ok: true, message: "" });
+const FEED: HistoryRow[] = [
+  { id: 3, by_name: "מאיה", kind: "status", at: at(0), task_id: "t4", task_title: "רשימת משתתפים לערב הפתיחה של הסמסטר", status_to: "doing" },
+  { id: 2, by_name: "נועה", kind: "owners", at: at(1), task_id: "t2", task_title: "לסגור חדר לאירוע הסיום", added: ["מאיה"] },
+  { id: 1, by_name: "דניאל", kind: "deleted", at: at(2), task_id: null, task_title: "משימה ישנה" },
+  { id: 0, by_name: "נועה", kind: "founder_added", at: at(3), task_id: null, task_title: null, member: "דניאל" },
+];
 
 async function place(page: Page, locale: "he" | "en", html: string) {
   await page.route("**/*", (r) => (r.request().resourceType() === "script" ? r.abort() : r.continue()));
@@ -85,7 +92,7 @@ test.describe("logic", () => {
 for (const locale of ["he", "en"] as const) {
   test(`${locale}: the board: three columns (stacked on a phone), cards that say what they are, no sideways scroll`, async ({ page }, info) => {
     const he_ = locale === "he";
-    await place(page, locale, wrap(locale, createElement(TaskBoard, { tasks: TASKS, me: maya, today: TODAY, locale, basePath: "/founders", onMove: noop, LinkAs: "a" })));
+    await place(page, locale, wrap(locale, createElement(TaskBoard, { tasks: TASKS, me: maya, today: TODAY, locale, basePath: "/founders", moveTask: ok, activity: FEED, LinkAs: "a" })));
     const board = page.getByTestId("task-board");
     const cols = ["todo", "doing", "done"].map((s) => board.getByTestId(`column-${s}`));
 
@@ -130,6 +137,13 @@ for (const locale of ["he", "en"] as const) {
       else expect(boxes[0]!.x).toBeLessThan(boxes[2]!.x);
       await expect(board.getByRole("navigation", { name: he_ ? "קפיצה לעמודה" : "Jump to a column" })).toBeHidden();
     }
+    // Recent activity: a line per change, a link to the task unless it was deleted.
+    const feed = board.getByTestId("activity-feed");
+    await expect(feed.getByRole("listitem")).toHaveCount(4);
+    await expect(feed.getByRole("listitem").first()).toContainText(he_ ? "הועברה לבעבודה · מאיה" : "Moved to In progress · מאיה");
+    await expect(feed.getByRole("link")).toHaveCount(2);
+    await expect(feed.getByRole("listitem").nth(1)).toContainText(he_ ? "נוספו: מאיה" : "Added: מאיה");
+    await expect(feed.getByRole("listitem").nth(3)).toContainText(he_ ? "דניאל הצטרף/ה למייסדים" : "דניאל joined the founders");
     // A long name with no spaces stays inside its card.
     const long = cols[1].getByTestId("task-card").nth(1);
     await shot(page, `board-${locale}`, page.viewportSize()!.width);
@@ -146,7 +160,7 @@ for (const locale of ["he", "en"] as const) {
     const he_ = locale === "he";
     const html = wrap(
       locale,
-      createElement(TaskForm, { founders: F, me: maya, events: [EV], today: TODAY, locale, basePath: "/founders", initialStatus: "doing", action: async () => undefined, LinkAs: "a" }),
+      createElement(TaskForm, { founders: F, me: maya, events: [EV], today: TODAY, locale, basePath: "/founders", initialStatus: "doing", action: ok, LinkAs: "a" }),
     );
     await place(page, locale, html);
     const form = page.getByTestId("task-form");
@@ -174,19 +188,21 @@ for (const locale of ["he", "en"] as const) {
       createElement(
         "div",
         { style: { display: "grid", gap: "1.5rem" } },
-        createElement(TaskForm, { task, founders: F, me: maya, events: [EV], today: TODAY, locale, basePath: "/founders", action: async () => undefined, deleteAction: async () => undefined, lastSaved: task.last_change, LinkAs: "a" }),
+        createElement(TaskForm, { task, founders: F, me: maya, events: [EV], today: TODAY, locale, basePath: "/founders", action: ok, deleteAction: ok, lastSaved: task.last_change, LinkAs: "a" }),
         createElement(TaskThread, {
           taskId: task.id,
-          founders: F,
+          meId: maya.id,
           locale,
-          commentAction: async () => undefined,
+          addComment: ok,
+          deleteComment: ok,
           comments: [
-            { id: "c1", by_name: "איתי", body: "יש לנו 6 תמונות טובות מהערב.", at: at(1) },
-            { id: "c2", by_name: "דניאל", body: "כתבתי טיוטה.\nצריך מישהו שיעבור עליה.", at: at(0) },
+            { id: "c1", by_id: itai.id, by_name: "איתי", by_photo: null, body: "יש לנו 6 תמונות טובות מהערב.", at: at(1) },
+            { id: "c2", by_id: dan.id, by_name: "דניאל", by_photo: null, body: "כתבתי טיוטה.\nצריך מישהו שיעבור עליה.", at: at(0) },
+            { id: "c3", by_id: maya.id, by_name: "מאיה", by_photo: null, body: "אני עוברת עליה הערב.", at: at(0) },
           ],
-          changes: [
-            { by_name: "דניאל", kind: "status", to: "doing", at: at(0) },
-            { by_name: "דניאל", kind: "created", at: at(2) },
+          history: [
+            { id: 2, by_name: "דניאל", kind: "status", at: at(0), task_id: task.id, task_title: task.title, status_to: "doing" },
+            { id: 1, by_name: "דניאל", kind: "created", at: at(2), task_id: task.id, task_title: task.title },
           ],
         }),
       ),
@@ -196,13 +212,58 @@ for (const locale of ["he", "en"] as const) {
     // Editing keeps the task's owners: me (מאיה) isn't one here, דניאל is.
     await expect(owners.first()).not.toBeChecked();
     await expect(page.getByRole("checkbox", { name: /דניאל/ })).toBeChecked();
-    await expect(page.getByRole("button", { name: he_ ? "מחיקה" : "Delete" })).toBeVisible();
+    const form = page.getByTestId("task-form");
+    await expect(form.getByRole("button", { name: he_ ? "מחיקה" : "Delete" })).toBeVisible();
+    // Editing posts task_id (not id), and delete goes back to the board.
+    await expect(form.locator('input[name="task_id"]')).toHaveCount(2);
+    await expect(form.locator('input[name="back"]')).toHaveValue("1");
     const thread = page.getByTestId("task-thread");
-    await expect(thread.getByRole("listitem")).toHaveCount(2);
+    await expect(thread.getByRole("listitem")).toHaveCount(3);
+    // Only my own comment can be deleted.
+    await expect(thread.getByRole("button", { name: he_ ? "מחיקה" : "Delete" })).toHaveCount(1);
+    await expect(thread.getByRole("listitem").nth(2).getByRole("button", { name: he_ ? "מחיקה" : "Delete" })).toBeVisible();
+    await expect(thread.getByLabel(he_ ? "תגובה חדשה" : "New comment")).toHaveAttribute("maxlength", "2000");
+    await thread.locator("summary").click();
+    await expect(thread.locator("details li").first()).toContainText(he_ ? "הועברה לבעבודה · דניאל" : "Moved to In progress · דניאל");
     await expect(thread).toContainText(he_ ? "רק המייסדים רואים" : "Only the founders see this");
     await expect(thread.getByLabel(he_ ? "תגובה חדשה" : "New comment")).toBeVisible();
     await expect(thread.locator("summary")).toContainText(he_ ? "היסטוריה" : "History");
     await shot(page, `task-${locale}`, page.viewportSize()!.width);
+    expect(await noSidewaysScroll(page)).toBe(true);
+  });
+
+  test(`${locale}: the founders list: me marked, remove hidden for the last one, add from the members`, async ({ page }) => {
+    const he_ = locale === "he";
+    const rows = F.map((f) => ({ id: f.id, name: f.name, photo: null, is_me: f.id === maya.id }));
+    const choices = [
+      { id: "m-yael", name: "יעל" },
+      { id: "m-omer", name: "עומר" },
+    ];
+    await place(
+      page,
+      locale,
+      wrap(
+        locale,
+        createElement(
+          "div",
+          { style: { display: "grid", gap: "1.5rem" } },
+          createElement(FoundersPanel, { founders: rows, choices, addFounder: ok, removeFounder: ok }),
+          createElement("div", { "data-testid": "last" }, createElement(FoundersPanel, { founders: rows.slice(2, 3), choices: [], addFounder: ok, removeFounder: ok })),
+        ),
+      ),
+    );
+    const panel = page.getByTestId("founders-panel").first();
+    await expect(panel.getByRole("listitem")).toHaveCount(4);
+    await expect(panel).toContainText(he_ ? "מאיה (אני)" : "מאיה (me)");
+    await expect(panel.getByRole("button", { name: he_ ? "להסיר את דניאל מהמייסדים" : "Remove דניאל from the founders" })).toBeVisible();
+    await expect(panel.locator('input[name="member_id"][value="f-dan"]')).toHaveCount(1);
+    await expect(panel.getByRole("combobox", { name: he_ ? "חבר/ה מהמחזור" : "Member of the cohort" }).locator("option")).toHaveCount(3);
+    // The last founder: no remove button, and the reason in words; nobody left to add.
+    const last = page.getByTestId("last");
+    await expect(last.getByRole("button")).toHaveCount(0);
+    await expect(last).toContainText(he_ ? "אי אפשר להסיר את האחרון/ה" : "the last one can't be removed");
+    await expect(last).toContainText(he_ ? "כל החברים כבר מייסדים" : "Every member is already a founder");
+    await shot(page, `founders-${locale}`, page.viewportSize()!.width);
     expect(await noSidewaysScroll(page)).toBe(true);
   });
 }

@@ -3,11 +3,13 @@
 import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import type { Locale } from "@/i18n/routing";
+import { StalePageNotice, isStalePage } from "@/components/admin/stale-page";
 import { cn } from "@/lib/utils";
+import { ActivityFeed } from "./history";
 import { StatusIcon } from "./icons";
 import { filterTasks, isLate, sortColumn, type BoardFilter } from "./logic";
 import { TaskCard } from "./task-card";
-import { STATUSES, type ActionResult, type BoardTask, type Founder, type LinkLike, type TaskStatus } from "./types";
+import { STATUSES, type BoardTask, type Founder, type FormAction, type HistoryRow, type LinkLike, type TaskStatus } from "./types";
 
 /** How many done tasks show before "N more done". */
 export const DONE_PREVIEW = 2;
@@ -17,13 +19,12 @@ export const DONE_PREVIEW = 2;
  *
  * Three columns side by side from 1024px; on narrower screens they stack, and a sticky bar of the
  * three counts jumps to each. Filters: all, mine, late. Status changes go through each card's
- * button (no drag needed): the board moves the card at once, calls `onMove` (a server action), and
- * puts it back with a message if that fails.
+ * button (no drag needed): the board moves the card at once, posts `moveTask` (task_id, status),
+ * and puts it back with the action's message if that fails. Below: the recent activity feed.
  *
  * Props are plain data plus server actions; the page (builder) loads them. `basePath` is the
  * board's route, e.g. "/founders": a task is `${basePath}/${id}`, a new one `${basePath}/new`.
- * `today` is Israel's date ("YYYY-MM-DD") from the server, so lateness never depends on the
- * viewer's clock.
+ * `today` is Israel's date ("YYYY-MM-DD") from the server.
  */
 export function TaskBoard({
   tasks: fromServer,
@@ -31,7 +32,8 @@ export function TaskBoard({
   today,
   locale,
   basePath,
-  onMove,
+  moveTask,
+  activity = [],
   LinkAs,
 }: {
   tasks: readonly BoardTask[];
@@ -39,10 +41,11 @@ export function TaskBoard({
   today: string;
   locale: Locale;
   basePath: string;
-  onMove: (id: string, status: TaskStatus) => Promise<ActionResult>;
+  moveTask: FormAction;
+  activity?: readonly HistoryRow[];
   LinkAs: LinkLike;
 }) {
-  const t = useTranslations("founders");
+  const t = useTranslations("foundersBoard");
   const [tasks, setTasks] = useState(fromServer);
   // A fresh server render (after any action) replaces the local copy.
   const [seen, setSeen] = useState(fromServer);
@@ -52,28 +55,30 @@ export function TaskBoard({
   }
   const [filter, setFilter] = useState<BoardFilter>("all");
   const [allDone, setAllDone] = useState(false);
-  const [error, setError] = useState(false);
+  const [problem, setProblem] = useState<{ message: string; stale?: boolean } | null>(null);
   const [moving, setMoving] = useState<string | null>(null);
   const [, startTransition] = useTransition();
 
   function move(id: string, status: TaskStatus) {
     const before = tasks;
-    setError(false);
+    setProblem(null);
     setMoving(id);
     setTasks((list) =>
-      list.map((x) => (x.id === id ? { ...x, status, last_change: { by_name: me.name, kind: "status", at: new Date().toISOString(), to: status } } : x)),
+      list.map((x) => (x.id === id ? { ...x, status, late: status === "done" ? false : x.late, last_change: { by_name: me.name, kind: "status", at: new Date().toISOString(), to: status } } : x)),
     );
     startTransition(async () => {
-      let failed = false;
+      const fd = new FormData();
+      fd.set("task_id", id);
+      fd.set("status", status);
       try {
-        const r = await onMove(id, status);
-        failed = !!(r && r.error);
-      } catch {
-        failed = true;
-      }
-      if (failed) {
+        const r = await moveTask(null, fd);
+        if (!r?.ok) {
+          setTasks(before);
+          setProblem({ message: r?.message || t("moveFailed") });
+        }
+      } catch (e) {
         setTasks(before);
-        setError(true);
+        setProblem(isStalePage(e) ? { message: "", stale: true } : { message: t("moveFailed") });
       }
       setMoving(null);
     });
@@ -93,7 +98,6 @@ export function TaskBoard({
     <div className="grid grid-cols-[minmax(0,1fr)] gap-5" data-testid="task-board">
       <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
         <div className="grid gap-1.5">
-          <p className={locale === "he" ? "eyebrow-he m-0" : "eyebrow-pixel m-0 text-[0.6875rem]"}>{t("eyebrow")}</p>
           <h1 className="m-0 text-[2rem] leading-tight text-fg">{t("title")}</h1>
           <p className="m-0 max-w-[46ch] text-fg-muted">{t("lead")}</p>
         </div>
@@ -122,9 +126,10 @@ export function TaskBoard({
         ))}
       </div>
 
-      {error ? (
+      {problem?.stale ? <StalePageNotice /> : null}
+      {problem && !problem.stale ? (
         <p role="alert" className="m-0 rounded-md border border-destructive/50 px-3 py-2 text-sm text-destructive">
-          {t("moveFailed")}
+          {problem.message}
         </p>
       ) : null}
 
@@ -199,6 +204,8 @@ export function TaskBoard({
           );
         })}
       </div>
+
+      <ActivityFeed rows={activity} locale={locale} basePath={basePath} LinkAs={LinkAs} />
     </div>
   );
 }

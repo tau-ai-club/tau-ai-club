@@ -1,14 +1,15 @@
 "use client";
 
-import { useActionState, useRef, useState } from "react";
+import { useState } from "react";
 import { useTranslations } from "next-intl";
 import type { Locale } from "@/i18n/routing";
+import { ActionForm } from "@/components/admin/action-form";
 import { formatShortDate } from "@/lib/event-format";
 import { cn } from "@/lib/utils";
 import { StatusIcon } from "./icons";
 import { addDays, whenLabel } from "./logic";
-import { OwnerSquare } from "./task-bits";
-import { STATUSES, type ActionResult, type BoardTask, type Founder, type LinkLike, type TaskChange, type TaskEventRef, type TaskStatus } from "./types";
+import { OwnerSquare } from "./owner-bits";
+import { STATUSES, type BoardTask, type EventChoice, type Founder, type FormAction, type LinkLike, type TaskStatus } from "./types";
 
 const field = "grid gap-2";
 const label = "text-sm font-semibold text-fg";
@@ -21,15 +22,15 @@ const choice =
 /**
  * New task / edit task (mock: notes/founders-tasks-30-11, task-*.png).
  *
- * A plain form posted to a server action (`action`, the builder's): it gets FormData with
- * `title`, `owners` (one entry per picked founder id), `status`, `due_on` ("YYYY-MM-DD" or ""),
- * `event_id` ("" for none) and, when editing, `id`. Owners are real checkboxes and status real
- * radios, so it works with the keyboard and a screen reader as is. "Me" is always the first owner
- * and is picked on a new task. The action answers `{ error: "errorTitle" | "errorOwners" |
- * "errorSave" }` (a key in the founders messages) or redirects.
+ * Posts the builder's createTask / updateTask (an ActionForm: the action's message shows as is,
+ * and an out-of-date page says so). Fields: `title`, `owners` (one entry per picked founder id),
+ * `status`, `due_on` ("YYYY-MM-DD" or ""), `event_id` ("" for none), and `task_id` when editing.
+ * Owners are real checkboxes and status real radios. "Me" is always the first owner and is picked
+ * on a new task. Delete posts `task_id` and `back=1` to deleteTask, after a confirmation.
  */
 export function TaskForm({
   task,
+  eventId,
   founders,
   me,
   events,
@@ -43,28 +44,26 @@ export function TaskForm({
   LinkAs,
 }: {
   task?: BoardTask | null;
+  /** The task's linked event id (BoardTask carries only what the card shows). */
+  eventId?: string | null;
   founders: readonly Founder[];
   me: Founder;
-  events: readonly TaskEventRef[];
+  events: readonly EventChoice[];
   today: string;
   locale: Locale;
   basePath: string;
   initialStatus?: TaskStatus;
-  action: (prev: ActionResult, data: FormData) => Promise<ActionResult>;
-  deleteAction?: (data: FormData) => Promise<void>;
-  lastSaved?: TaskChange | null;
+  action: FormAction;
+  deleteAction?: FormAction;
+  lastSaved?: { by_name: string; at: string } | null;
   LinkAs: LinkLike;
 }) {
-  const t = useTranslations("founders");
-  const [state, formAction, saving] = useActionState(action, undefined);
+  const t = useTranslations("foundersBoard");
   const [due, setDue] = useState(task?.due_on ?? "");
-  const [confirming, setConfirming] = useState(false);
-  const dueRef = useRef<HTMLInputElement>(null);
   const editing = !!task;
   const picked = new Set(task ? task.owners.map((o) => o.id) : [me.id]);
   // Me first, then the others in their given order.
   const people = [me, ...founders.filter((f) => f.id !== me.id)];
-  const error = state && state.error ? state.error : null;
 
   const quick: [string, string][] = [
     [t("dueToday"), today],
@@ -75,8 +74,8 @@ export function TaskForm({
 
   return (
     <section aria-label={t("detailsLabel")} className="grid gap-6 rounded-lg border border-border-strong bg-bg-raised p-5 shadow-[var(--highlight-top)] sm:p-6" data-testid="task-form">
-      <form action={formAction} className="grid gap-6">
-        {task ? <input type="hidden" name="id" value={task.id} /> : null}
+      <ActionForm action={action} className="grid gap-6" stayOpen>
+        {task ? <input type="hidden" name="task_id" value={task.id} /> : null}
 
         <div className={field}>
           <label htmlFor="task-title" className={label}>
@@ -90,7 +89,6 @@ export function TaskForm({
             defaultValue={task?.title ?? ""}
             placeholder={t("titlePlaceholder")}
             autoFocus={!editing}
-            aria-invalid={error === "errorTitle" || undefined}
             className={cn(input, "text-lg font-semibold")}
           />
         </div>
@@ -139,7 +137,7 @@ export function TaskForm({
             <label htmlFor="task-due" className={label}>
               {t("fieldDue")}
             </label>
-            <input ref={dueRef} id="task-due" type="date" name="due_on" value={due} onChange={(e) => setDue(e.target.value)} className={cn(input, "font-mono")} />
+            <input id="task-due" type="date" name="due_on" value={due} onChange={(e) => setDue(e.target.value)} className={cn(input, "font-mono")} />
             <div className="flex flex-wrap gap-1.5">
               {quick.map(([text, value]) => (
                 <button
@@ -158,11 +156,11 @@ export function TaskForm({
             <label htmlFor="task-event" className={label}>
               {t("fieldEvent")} <span className="font-normal text-fg-subtle">{t("optional")}</span>
             </label>
-            <select id="task-event" name="event_id" defaultValue={task?.event?.id ?? ""} className={input}>
+            <select id="task-event" name="event_id" defaultValue={eventId ?? ""} className={input}>
               <option value="">{t("noEvent")}</option>
               {events.map((e) => (
                 <option key={e.id} value={e.id}>
-                  {formatShortDate(e.starts_at, locale)} · {locale === "en" ? e.title_en : e.title_he}
+                  {formatShortDate(e.starts_at, locale)} · {(locale === "en" ? e.title_en : e.title_he) || e.title_he || e.title_en}
                 </option>
               ))}
             </select>
@@ -170,15 +168,9 @@ export function TaskForm({
           </div>
         </div>
 
-        {error ? (
-          <p role="alert" className="m-0 rounded-md border border-destructive/50 px-3 py-2 text-sm text-destructive">
-            {t(error as "errorSave")}
-          </p>
-        ) : null}
-
         <div className="flex flex-wrap items-center gap-3">
-          <button type="submit" disabled={saving} className="btn btn-primary h-11 flex-[1_1_100%] px-5 sm:flex-none">
-            {saving ? t("saving") : editing ? t("save") : t("add")}
+          <button type="submit" className="btn btn-primary h-11 flex-[1_1_100%] px-5 sm:flex-none">
+            {editing ? t("save") : t("add")}
           </button>
           {editing && lastSaved ? (
             <span className="text-[0.8125rem] text-fg-subtle">{t("savedBy", { name: lastSaved.by_name, when: whenLabel(lastSaved.at, locale) })}</span>
@@ -189,29 +181,16 @@ export function TaskForm({
             </LinkAs>
           ) : null}
         </div>
-      </form>
+      </ActionForm>
 
       {editing && deleteAction ? (
-        <form action={deleteAction} className="flex flex-wrap items-center gap-3 border-t border-border pt-4">
-          <input type="hidden" name="id" value={task.id} />
-          {confirming ? (
-            <>
-              <p role="alert" className="m-0 text-sm text-fg">
-                {t("deleteConfirm")}
-              </p>
-              <button type="submit" className="btn btn-ghost h-10 border-destructive/60 px-4 text-destructive">
-                {t("deleteYes")}
-              </button>
-              <button type="button" onClick={() => setConfirming(false)} className="btn btn-ghost h-10 px-4">
-                {t("cancel")}
-              </button>
-            </>
-          ) : (
-            <button type="button" onClick={() => setConfirming(true)} className="btn btn-ghost h-10 px-4 text-destructive hover:border-destructive/60">
-              {t("delete")}
-            </button>
-          )}
-        </form>
+        <ActionForm action={deleteAction} confirmText={t("deleteConfirm")} className="flex flex-wrap items-center gap-3 border-t border-border pt-4">
+          <input type="hidden" name="task_id" value={task.id} />
+          <input type="hidden" name="back" value="1" />
+          <button type="submit" className="btn btn-ghost h-10 px-4 text-destructive hover:border-destructive/60">
+            {t("delete")}
+          </button>
+        </ActionForm>
       ) : null}
     </section>
   );
