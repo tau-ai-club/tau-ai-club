@@ -499,7 +499,11 @@ create trigger founders_keep_one
 -- Through the API (roles anon / authenticated), only a founder may remove a founder's member row or
 -- change the emails a founder signs in with. Otherwise an admin who isn't a founder could add their
 -- own address to a founder's row and sign in as them, or drop a founder by removing the member.
--- SQL run as the owner or the service role (the launch set-up) isn't an API caller and passes.
+-- It also covers a founder's members.status (today 'active' only; a second value would let an admin
+-- lock a founder out, since current_member_id() requires 'active'; tau-security F3).
+-- Only SQL run as the owner, supabase_admin or the service role (the launch set-up) passes without
+-- the check: an allow-list, so a future API role is checked too (tau-security F2). The role GUC is
+-- what PostgREST sets with SET LOCAL ROLE; SECURITY DEFINER changes the user, not this setting.
 create or replace function public.protect_founder_identity()
 returns trigger
 language plpgsql
@@ -507,7 +511,8 @@ security definer
 set search_path = ''
 as $$
 declare
-  v_api boolean := coalesce(nullif(current_setting('role', true), ''), 'none') in ('anon', 'authenticated');
+  v_api boolean := coalesce(nullif(current_setting('role', true), ''), 'none')
+                     not in ('none', 'postgres', 'supabase_admin', 'service_role');
   v_ids uuid[];
 begin
   if not v_api or public.is_founder() then
@@ -529,7 +534,7 @@ begin
 end;
 $$;
 create trigger members_protect_founders
-  before delete on public.members
+  before delete or update of status on public.members
   for each row execute function public.protect_founder_identity();
 create trigger member_emails_protect_founders
   before insert or update or delete on public.member_emails

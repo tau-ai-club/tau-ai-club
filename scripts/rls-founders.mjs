@@ -85,7 +85,32 @@ export async function runFounderChecks(db, check) {
   check(Boolean((await as("admin", "update public.member_emails set member_id = $1 where email = $2", [memberId.fay, P.nim.email])).error), "founders: an admin can't move another address onto a founder");
   check(Boolean((await as("admin", "delete from public.member_emails where member_id = $1", [memberId.fox])).error), "founders: an admin can't remove a founder's emails");
   check(Boolean((await as("admin", "delete from public.members where id = $1", [memberId.fox])).error), "founders: an admin can't remove a founder from the club (and so from the founders)");
+  check(Boolean((await as("admin", "update public.members set status = 'active' where id = $1", [memberId.fox])).error), "founders: an admin can't change a founder's status (tau-security F3)");
+  check(!(await as("admin", "update public.members set full_name = 'Fox Founder' where id = $1", [memberId.fox])).error, "founders: other admin edits to a founder's row still work (the name)");
   check((await isFounder("fox")) === true, "founders: fox is still a founder after those attempts");
+  // The allow-list (tau-security F2): the service role (launch SQL) passes; any other API role doesn't.
+  await db.exec("set role service_role");
+  let svc = null;
+  try {
+    await db.query("insert into public.member_emails (email, member_id) values ('fox.alt@gmail.test', $1)", [memberId.fox]);
+    await db.query("delete from public.member_emails where email = 'fox.alt@gmail.test'");
+  } catch (e) {
+    svc = e.message;
+  } finally {
+    await db.exec("reset role");
+  }
+  check(svc === null, `founders: the service role (launch set-up) may change a founder's emails (${svc ?? "ok"})`);
+  await db.exec("create role some_future_api_role nologin; grant insert on public.member_emails to some_future_api_role");
+  await db.exec("set role some_future_api_role");
+  let other = null;
+  try {
+    await db.query("insert into public.member_emails (email, member_id) values ('fox.alt2@gmail.test', $1)", [memberId.fox]);
+  } catch (e) {
+    other = e.message;
+  } finally {
+    await db.exec("reset role");
+  }
+  check(/only a founder/.test(other ?? ""), "founders: any other role is checked too (an allow-list, not a deny-list)");
   const nimAlt = await as("admin", "insert into public.member_emails (email, member_id) values ('nim.alt@gmail.test', $1)", [memberId.nim]);
   check(!nimAlt.error, `founders: admins still manage everyone else's emails (${nimAlt.error ?? "ok"})`);
   await as("admin", "delete from public.member_emails where email = 'nim.alt@gmail.test'");
