@@ -21,6 +21,7 @@ import { runInitiativeChecks } from "./rls-initiatives.mjs";
 import { runPairChecks } from "./rls-pair.mjs";
 import { runFounderChecks } from "./rls-founders.mjs";
 import { runAdminAccessChecks } from "./rls-admin-access.mjs";
+import { runChecklistChecks } from "./rls-checklist.mjs";
 
 const root = new URL("..", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1");
 const migrationsDir = join(root, "supabase", "migrations");
@@ -327,6 +328,7 @@ await runInitiativeChecks(db, check);
 await runPairChecks(db, check);
 await runFounderChecks(db, check);
 await runAdminAccessChecks(db, check);
+await runChecklistChecks(db, check);
 
 console.log(failures ? `\n${failures} check(s) failed` : "\nAll checks passed");
 // QA's independent members-launch suite (its own PGlite instance), so db:check fails when it does.
