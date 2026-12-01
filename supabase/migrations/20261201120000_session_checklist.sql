@@ -17,7 +17,8 @@
 --     writes to it; then event_checklists gets a row and event_checklist_steps a copy. With no row in
 --     event_checklists the app shows the default (so an emptied list stays empty).
 --   * checklist_save_event changes one session; checklist_save_template changes the default for
---     sessions that don't have their own list. "This session and the default" = the app calls both.
+--     sessions that don't have their own list. "This session and the default" =
+--     checklist_save_event(..., p_also_default => true): both in one transaction.
 --   * Before the default changes, every session that has already started and has no list of its own
 --     gets one, so a past session's list never changes afterwards.
 --
@@ -336,7 +337,11 @@ $$;
 -- Replace one session's list in one step: the array order is the new order; a step with a known id
 -- keeps its marks, auto_key and link to the default; a step with id null is new (no auto_key); a step
 -- left out is removed. Ids may be the session's or, before its first save, the default's.
-create or replace function public.checklist_save_event(p_event uuid, p_steps jsonb)
+-- p_also_default = true ("this session and the default", in the same transaction): the default list
+-- becomes this session's list (same steps, order, names and owners; steps added here are added to the
+-- default and linked; default steps left out are removed from it). Sessions that already started get
+-- their own copy first, as with checklist_save_template.
+create or replace function public.checklist_save_event(p_event uuid, p_steps jsonb, p_also_default boolean default false)
 returns void
 language plpgsql
 volatile
@@ -371,6 +376,27 @@ begin
     v_kept := v_kept || v_id;
   end loop;
   delete from public.event_checklist_steps s where s.event_id = p_event and s.id <> all (v_kept);
+
+  if not coalesce(p_also_default, false) then return; end if;
+  perform public.checklist_freeze_past(v_me);
+  -- Steps of this session with no default step yet get one, and are linked to it.
+  for r in
+    select s.id, s.position, s.phase, s.title_he, s.title_en, s.auto_key, s.owner_id
+    from public.event_checklist_steps s where s.event_id = p_event and s.template_step_id is null
+    order by s.position
+  loop
+    insert into public.checklist_template_steps (position, phase, title_he, title_en, auto_key, default_owner, updated_by)
+    values (r.position, r.phase, r.title_he, r.title_en, r.auto_key, r.owner_id, v_me)
+    returning id into v_id;
+    update public.event_checklist_steps s set template_step_id = v_id where s.id = r.id;
+  end loop;
+  update public.checklist_template_steps t set
+    position = s.position, phase = s.phase, title_he = s.title_he, title_en = s.title_en,
+    default_owner = s.owner_id, updated_by = v_me, updated_at = now()
+  from public.event_checklist_steps s
+  where s.event_id = p_event and s.template_step_id = t.id;
+  delete from public.checklist_template_steps t
+  where not exists (select 1 from public.event_checklist_steps s where s.event_id = p_event and s.template_step_id = t.id);
 end;
 $$;
 
@@ -469,7 +495,7 @@ revoke all on function
   public.checklist_event_step(uuid, uuid),
   public.checklist_people(),
   public.checklist_mark(uuid, uuid, uuid, text),
-  public.checklist_save_event(uuid, jsonb), public.checklist_save_template(jsonb),
+  public.checklist_save_event(uuid, jsonb, boolean), public.checklist_save_template(jsonb),
   public.checklist_reset_event(uuid),
   public.set_my_guide_progress(text, text)
   from public, anon, authenticated;
@@ -479,7 +505,7 @@ grant execute on function
   public.checklist_can_read(),
   public.checklist_people(),
   public.checklist_mark(uuid, uuid, uuid, text),
-  public.checklist_save_event(uuid, jsonb), public.checklist_save_template(jsonb),
+  public.checklist_save_event(uuid, jsonb, boolean), public.checklist_save_template(jsonb),
   public.checklist_reset_event(uuid),
   public.set_my_guide_progress(text, text)
   to authenticated;
