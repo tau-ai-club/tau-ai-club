@@ -187,6 +187,24 @@ export async function runChecklistChecks(db, check) {
   check(ok(await saveTemplate("fay", asInput(t2, "default_owner").filter((s) => s.title_en !== "Thank the speaker"))), L("a founder removes a default step"));
   check((await template()).length === 5 && (await view(future)).rows.length === 5, L("future sessions lose it"));
 
+  // ---- p_also_default: this session and the default, in one transaction ---------------------------
+  const pastBefore2 = (await view(past)).rows.map((r) => r.title_he).join();
+  const both = asInput((await view(next)).rows);
+  both.shift();
+  both.push({ id: null, title_he: "לשלוח תודה", title_en: "Send thanks", phase: "after", owner_id: ids.fox });
+  const bad = [...both, { id: null, title_he: "x", phase: "before", owner_id: ids.nim }];
+  const tplBefore = (await template()).map((r) => r.id).join();
+  check(err(await as("fay", "select public.checklist_save_event($1, $2::jsonb, true)", [next, JSON.stringify(bad)])), L("a refused 'session and default' save..."));
+  check((await template()).map((r) => r.id).join() === tplBefore && (await view(next)).rows.length === base.length, L("...changes neither the session nor the default"));
+  const sb = await as("fay", "select public.checklist_save_event($1, $2::jsonb, true)", [next, JSON.stringify(both)]);
+  check(ok(sb), L(`a founder saves a session and the default together (${sb.error ?? "ok"})`));
+  const nv = (await view(next)).rows;
+  const t3 = await template();
+  check(t3.length === nv.length && t3.every((t, i) => t.title_he === nv[i].title_he && t.id === nv[i].template_step_id), L("the default now matches the session, step for step, linked"));
+  check(t3.some((t) => t.title_en === "Send thanks" && t.default_owner === ids.fox && t.auto_key === null), L("a step added here is added to the default, with its owner"));
+  check((await view(future)).rows.map((r) => r.title_he).join() === nv.map((r) => r.title_he).join(), L("future sessions follow it"));
+  check((await view(past)).rows.map((r) => r.title_he).join() === pastBefore2, L("a session that already started keeps its list"));
+
   // Reset: back to the default.
   check(ok(await as("fox", "select public.checklist_reset_event($1)", [later])), L("a founder resets a session to the default"));
   check(!(await view(later)).own, L("it follows the default again"));
