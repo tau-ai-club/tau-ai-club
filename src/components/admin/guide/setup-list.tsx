@@ -73,23 +73,37 @@ export function SetupList({ done, locale, hide }: { done: GuideItem[]; locale: s
         {GUIDE_ITEMS.map((item) => {
           const isDone = done.includes(item);
           const current = item === next;
+          // Phone: one row each (square, title); only the current item adds its line and its call to
+          // action. From sm up, cards. "לעשות עכשיו" is on the current item only, at every width; the
+          // other open items are tappable as a whole (designer, 01.12).
           return (
             <li
               key={item}
-              className={cn("grid content-start gap-2 rounded-lg border bg-bg-deep p-4", current ? "border-brand-purple" : "border-border-strong")}
+              className={cn(
+                "relative grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-1 rounded-lg border bg-bg-deep px-3 py-2.5 sm:grid-cols-[minmax(0,1fr)] sm:content-start sm:items-start sm:gap-2 sm:p-4",
+                current ? "border-brand-purple" : "border-border-strong",
+                !isDone && !current && "hover:border-brand-purple/60",
+              )}
               data-testid="setup-item"
               data-done={isDone || undefined}
+              data-current={current || undefined}
             >
               <span aria-hidden className={cn("inline-grid size-6 place-items-center rounded-[3px] border-2 border-brand-purple text-xs text-fg", isDone && "bg-brand-purple")}>
                 {isDone ? "✓" : ""}
               </span>
               <p className={cn("m-0 font-bold", isDone ? "text-fg-muted line-through" : "text-fg")}>
-                {t(`item.${item}.title`)}
+                {!isDone && !current ? (
+                  <Link href={GUIDE_HREF[item]} className="after:absolute after:inset-0 after:rounded-lg" data-testid="setup-open">
+                    {t(`item.${item}.title`)}
+                  </Link>
+                ) : (
+                  t(`item.${item}.title`)
+                )}
                 {isDone && <span className="sr-only"> ({t("itemDone")})</span>}
               </p>
-              <p className="m-0 text-sm text-fg-muted">{t(`item.${item}.body`)}</p>
-              {!isDone && (
-                <Link href={GUIDE_HREF[item]} className={cn("inline-flex min-h-11 w-fit items-center gap-1.5 text-sm font-semibold", current ? "text-brand-purple-soft" : "text-fg-muted")} data-testid="setup-do">
+              <p className={cn("col-start-2 m-0 text-sm text-fg-muted sm:col-start-1", !current && "hidden sm:block")}>{t(`item.${item}.body`)}</p>
+              {current && (
+                <Link href={GUIDE_HREF[item]} className="col-start-2 inline-flex min-h-11 w-fit items-center gap-1.5 text-sm font-semibold text-brand-purple-soft sm:col-start-1" data-testid="setup-do">
                   {t("doNow")}
                   <Arrow aria-hidden className="size-4" />
                 </Link>

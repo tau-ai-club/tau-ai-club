@@ -453,7 +453,7 @@ export function ChecklistScreen(p: Props) {
               <button type="button" onClick={cancelEdit} className="btn btn-ghost h-11 px-4">
                 {t("cancel")}
               </button>
-              <button type="button" onClick={openSave} disabled={changes.length === 0 || pending} className="btn btn-primary h-11 px-4" data-testid="save-steps">
+              <button type="button" onClick={openSave} disabled={changes.length === 0 || pending} className="btn btn-primary h-11 px-4 disabled:cursor-not-allowed disabled:opacity-50" data-testid="save-steps">
                 {t("saveEllipsis")}
               </button>
             </span>
@@ -507,7 +507,7 @@ export function ChecklistScreen(p: Props) {
       </dialog>
 
       {toast && (
-        <div role="status" className="fixed inset-x-4 bottom-4 z-50 mx-auto flex w-fit max-w-[calc(100%-2rem)] flex-wrap items-center gap-3 rounded-lg border border-brand-purple/60 bg-bg-raised px-4 py-3 text-sm text-fg shadow-lg" data-testid="toast">
+        <div role="status" className="sticky bottom-6 z-40 flex w-fit max-w-full flex-wrap justify-self-center items-center gap-3 rounded-lg border border-brand-purple/60 bg-bg-raised px-4 py-3 text-sm text-fg shadow-lg" data-testid="toast">
           <span>{toast.text}</span>
           {toast.undo && (
             <button type="button" onClick={toast.undo} className="text-brand-purple-soft underline-offset-4 hover:underline" data-testid="toast-undo">
