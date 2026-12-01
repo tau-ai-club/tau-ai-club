@@ -1,11 +1,14 @@
 // The management area's home, idea 4 "squares" (DECISIONS 01.12). Reads only, with the viewer's own
 // client, from tables the shipped permissions already open to full access (founders and the site
-// owner): founder_tasks (the board), events, attendance, members, initiatives. RLS decides what
+// owner): founder_tasks (the board), events, attendance, members, initiatives, and the checklist
+// (./checklist, founders and the owner only). RLS decides what
 // comes back; there is no new query shape the admin overview doesn't already make.
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { currentCohort, getSeasonUploads, type SeasonEvent } from "@/lib/attendance/data";
 import { getTasks, type FounderTask } from "@/lib/founders";
+import { getNow } from "@/lib/events";
+import { buildChecklists, type SessionChecklist } from "./checklist";
 import { standing, type MemberSquare, type Standing } from "./home-rules";
 
 export * from "./home-rules";
@@ -16,6 +19,9 @@ export type PendingInitiative = { id: string; title_he: string | null; title_en:
 export type ManageHomeData = {
   tasks: FounderTask[] | null;
   next: SeasonEvent | null;
+  /** The next session's checklist (DECISIONS 01.12), and the last one's while it still has late steps. */
+  nextChecklist: SessionChecklist | null;
+  lastChecklist: SessionChecklist | null;
   members: MemberSquare[];
   /** Sessions of the season not over yet (the next one included). */
   left: number;
@@ -39,6 +45,11 @@ export async function getManageHome(supabase: SupabaseClient): Promise<ManageHom
     : { data: [], error: null };
   const came = new Map<string, number>();
   for (const r of (att.data ?? []) as { member_id: string }[]) came.set(r.member_id, (came.get(r.member_id) ?? 0) + 1);
+  const next = sessions.find((s) => s.next) ?? null;
+  const last = sessions.filter((s) => s.phase === "after").at(-1) ?? null;
+  const cl = await buildChecklists(supabase, [last, next].filter((s) => s !== null), getNow().toISOString());
+  const checklistOf = (s: typeof next) => (s ? (cl.sessions.find((c) => c.session.event.id === s.event.id) ?? null) : null);
+  const lastChecklist = checklistOf(last);
   const members = ((mem.data ?? []) as { id: string; full_name: string | null }[])
     .map((m) => {
       const attended = came.get(m.id) ?? 0;
@@ -48,10 +59,12 @@ export async function getManageHome(supabase: SupabaseClient): Promise<ManageHom
 
   return {
     tasks,
-    next: sessions.find((s) => s.next)?.event ?? null,
+    next: next?.event ?? null,
+    nextChecklist: checklistOf(next),
+    lastChecklist: lastChecklist && lastChecklist.late > 0 ? lastChecklist : null,
     members,
     left,
     initiatives: (ini.data ?? []) as PendingInitiative[],
-    error: Boolean(tasks === null || uploads?.error || mem.error || ini.error || att.error),
+    error: Boolean(cl.error || tasks === null || uploads?.error || mem.error || ini.error || att.error),
   };
 }

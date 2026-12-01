@@ -125,7 +125,7 @@ test.describe("founders' tasks", () => {
   test("no separate founders link: the board is the management area's home (DECISIONS 01.12)", () => {
     expect(src("src/components/site/admin-nav-action.ts")).not.toMatch(/viewerIsFounder/);
     expect(src("src/components/site/member-nav.tsx")).not.toMatch(/href="\/founders"|nav-founders/);
-    expect(src("src/app/[locale]/admin/menu.ts")).toMatch(/\{ href: "\/admin\/tasks", key: "tasksTab", area: "board" \}/);
+    expect(src("src/app/[locale]/admin/menu.ts")).toMatch(/\{ href: "\/admin\/tasks", key: "tasksTab", area: "board"(, quick: true)? \}/);
   });
 
   test("migration: RLS on, reads for founders only, no write grants, every write an RPC", () => {

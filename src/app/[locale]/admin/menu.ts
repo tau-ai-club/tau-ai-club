@@ -9,6 +9,8 @@ export type ManagePart = {
   exact?: boolean;
   also?: string;
   ns?: "content";
+  /** In the phone's quick row (approved mock: סקירה, משימות, צ׳קליסט מפגש, נוכחות). */
+  quick?: boolean;
 };
 
 /**
@@ -22,15 +24,17 @@ export const MANAGE_GROUPS: { key: string; parts: ManagePart[] }[] = [
     key: "groupFounders",
     parts: [
       // The home (idea 4, "squares"), then the founders board and its task pages.
-      { href: "/admin", key: "overviewTab", area: "board", exact: true },
-      { href: "/admin/tasks", key: "tasksTab", area: "board" },
+      { href: "/admin", key: "overviewTab", area: "board", exact: true, quick: true },
+      { href: "/admin/tasks", key: "tasksTab", area: "board", quick: true },
       { href: "/admin/overview", key: "trackingTab", area: "full" },
     ],
   },
   {
     key: "groupSessions",
     parts: [
-      { href: "/admin/attendance", key: "attendanceTab", area: "full" },
+      // The pre-session checklist (DECISIONS 01.12): founders tick and edit it, the owner reads it.
+      { href: "/admin/checklist", key: "checklistTab", area: "board", quick: true },
+      { href: "/admin/attendance", key: "attendanceTab", area: "full", quick: true },
       { href: "/admin/events", key: "eventsTab", area: "full" },
       { href: "/admin/venues", key: "venuesTab", area: "full" },
       { href: "/admin/speaker-profiles", key: "speakerProfilesTab", area: "full" },

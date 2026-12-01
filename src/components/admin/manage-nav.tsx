@@ -12,6 +12,8 @@ export type ManageNavItem = {
   exact?: boolean;
   /** Also current under this path (the home's Tasks item covers /admin/tasks/…). */
   also?: string;
+  /** In the phone's quick row. */
+  quick?: boolean;
 };
 export type ManageNavGroup = { label: string; items: ManageNavItem[] };
 
@@ -37,6 +39,7 @@ export function ManageNav({
   more,
   sheetBody,
   close,
+  guide,
 }: {
   label: string;
   groups: ManageNavGroup[];
@@ -46,6 +49,8 @@ export function ManageNav({
   more: string;
   sheetBody: string;
   close: string;
+  /** "מדריך" (founders): at the foot of the side menu, and next to the phone's row. */
+  guide?: React.ReactNode;
 }) {
   const pathname = usePathname();
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -65,9 +70,11 @@ export function ManageNav({
     );
   }
 
-  const row = all.slice(0, quick);
-  const hasMore = all.length > row.length;
-  const currentInMore = hasMore && all.slice(quick).some((it) => isCurrent(pathname, it));
+  const marked = all.filter((it) => it.quick);
+  const row = (marked.length ? marked : all).slice(0, quick);
+  const rest = all.filter((it) => !row.includes(it));
+  const hasMore = rest.length > 0;
+  const currentInMore = hasMore && rest.some((it) => isCurrent(pathname, it));
 
   return (
     <>
@@ -86,10 +93,12 @@ export function ManageNav({
               </ul>
             </div>
           ))}
+          {guide && <div className="rounded-md border border-dashed border-brand-purple/50 px-3 py-2.5 text-[0.9375rem]">{guide}</div>}
         </div>
       </nav>
 
       {/* Phone and tablet: the most used parts, then "More". */}
+      {guide && <div className="-mb-3 flex justify-end text-sm lg:hidden">{guide}</div>}
       <div className="relative -mx-4 sm:mx-0 lg:hidden" data-testid="manage-row">
         <nav aria-label={label} className="overflow-x-auto px-4 [scrollbar-width:none] sm:px-0">
           <ul className="flex min-w-max gap-1 border-b border-border pe-8 sm:pe-0">

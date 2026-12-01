@@ -9,6 +9,12 @@ import { getFounderPeople, isLate, type FounderTask } from "@/lib/founders";
 import { israelToday } from "@/lib/initiatives";
 import { loc } from "@/lib/event-format";
 import { getManageHome, lateTasks, lectureSquares, myOpenTasks, type LectureSquare } from "@/lib/admin/home";
+import { getGuide, type GuideItem } from "@/lib/admin/guide";
+import { SetupList } from "@/components/admin/guide/setup-list";
+import { GuideHint } from "@/components/admin/guide/guide-hint";
+import { finishGuideItem, hideGuide } from "./guide-actions";
+import { CHECKLIST_PATH, getChecklistPeople, type StepView } from "@/lib/admin/checklist";
+import { StepSquare, STATE_KEY } from "@/components/admin/checklist/step-square";
 import { AdminHeader } from "@/components/admin/admin-header";
 import { panelClass, panelTitle } from "@/components/admin/styles";
 import { MyTiles, type Tile } from "@/components/admin/home/my-tiles";
@@ -23,14 +29,13 @@ import { TASKS_PATH } from "./tasks/board";
 const ddmm = (day: string) => `${day.slice(8, 10)}.${day.slice(5, 7)}`;
 const israelDay = (iso: string) => new Intl.DateTimeFormat("en-CA", { timeZone: TIME_ZONE }).format(new Date(iso));
 const daysBetween = (a: string, b: string) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86_400_000);
-const israelHour = () => Number(new Intl.DateTimeFormat("en-GB", { timeZone: TIME_ZONE, hour: "2-digit", hourCycle: "h23" }).format(new Date()));
-
 const SQUARE: Record<"done" | "doing" | "todo" | "late", string> = {
   done: "bg-brand-purple",
   doing: "bg-brand-purple-deep",
   todo: "bg-border-strong",
   late: "bg-destructive",
 };
+const israelHour = () => Number(new Intl.DateTimeFormat("en-GB", { timeZone: TIME_ZONE, hour: "2-digit", hourCycle: "h23" }).format(new Date()));
 
 /**
  * The management area's home, idea 4 "squares" (DECISIONS 01.12; mock notes/founders-area-30-11/
@@ -39,13 +44,18 @@ const SQUARE: Record<"done" | "doing" | "todo" | "late", string> = {
  * square per member against the rule of 6, and the initiatives waiting. The page has checked
  * access.board (founders and the owner); every read goes through RLS.
  */
-export async function ManageHome({ locale, meId, firstName }: { locale: Locale; meId: string; firstName: string }) {
+export async function ManageHome({ locale, meId, firstName, guide }: { locale: Locale; meId: string; firstName: string; guide: GuideItem | null }) {
   const { founder } = await getAdminAccess();
   const supabase = await createClient();
-  const [t, tb, ta, tf] = await Promise.all([getTranslations("manageHome"), getTranslations("foundersBoard"), getTranslations("admin"), getTranslations("founders")]);
+  const [t, tb, ta, tf, tc] = await Promise.all([getTranslations("manageHome"), getTranslations("foundersBoard"), getTranslations("admin"), getTranslations("founders"), getTranslations("checklist")]);
   if (!supabase) return <AdminHeader title={ta("eyebrow")} alert={ta("errorGeneric")} />;
-  const [data, people] = await Promise.all([getManageHome(supabase), getFounderPeople(supabase)]);
-  const name = new Map(people.map((p) => [p.member_id, String(p.full_name ?? "").trim()]));
+  const [data, people, stepPeople, setup] = await Promise.all([
+    getManageHome(supabase),
+    getFounderPeople(supabase),
+    getChecklistPeople(supabase),
+    founder ? getGuide(supabase) : null,
+  ]);
+  const name = new Map([...stepPeople, ...people].map((p) => [p.member_id, String(p.full_name ?? "").trim()]));
   const today = israelToday();
   const tasks = data.tasks ?? [];
   const Arrow = locale === "he" ? ArrowLeft : ArrowRight;
@@ -71,13 +81,16 @@ export async function ManageHome({ locale, meId, firstName }: { locale: Locale; 
   const open = tasks.filter((x) => x.status !== "done");
   const tiles: Tile[] = mine.slice(0, 4).map((x) => ({ id: x.id, title: x.title, status: x.status, late: isLate(x, today), when: when(x) }));
 
-  // The next lecture: a square per task linked to it.
+  // The next lecture: a square per checklist step (DECISIONS 01.12).
   const next = data.next;
-  const squares: LectureSquare[] = next ? lectureSquares(tasks, next.id, today) : [];
-  const red = squares.filter((s) => s.late);
-  const doneCount = squares.filter((s) => s.status === "done").length;
+  const steps = data.nextChecklist?.steps ?? [];
+  const stepTitle = (s: StepView) => loc(s, "title", locale) ?? "";
+  const red = steps.filter((s) => s.state === "late");
   const days = next ? Math.max(0, daysBetween(today, israelDay(next.starts_at))) : 0;
-  const squareLabel = (s: LectureSquare) => t(s.late ? "squareLate" : s.status === "done" ? "squareDone" : s.status === "doing" ? "squareDoing" : "squareTodo");
+  const last = data.lastChecklist;
+  // And the tasks linked to it, a square each.
+  const taskSquares: LectureSquare[] = next ? lectureSquares(tasks, next.id, today) : [];
+  const taskLabel = (s: LectureSquare) => t(s.late ? "squareLate" : s.status === "done" ? "squareDone" : s.status === "doing" ? "squareDoing" : "squareTodo");
   const owners = (ids: string[]) => ids.map((id) => name.get(id) || tf("someone")).join(", ");
 
   return (
@@ -99,6 +112,10 @@ export async function ManageHome({ locale, meId, firstName }: { locale: Locale; 
           )
         }
       />
+
+      {/* The setup list (DECISIONS 01.12, option B): founders only, until hidden. */}
+      {founder && guide && <GuideHint item={guide} finish={finishGuideItem} />}
+      {setup && !setup.hidden && <SetupList done={setup.done} locale={locale} hide={hideGuide} />}
 
       {/* Top: my tasks (a founder) or where it's stuck (the site owner). */}
       <section aria-labelledby="home-top" className="grid gap-4">
@@ -169,37 +186,65 @@ export async function ManageHome({ locale, meId, firstName }: { locale: Locale; 
                 </bdi>{" "}
                 <BidiText text={loc(next, "title", locale) ?? next.slug} />
               </p>
-              {squares.length ? (
-                <>
-                  <ul aria-label={t("lectureList")} className="flex flex-wrap gap-1.5" data-testid="lecture-squares">
-                    {squares.map((s) => (
-                      <li key={s.id} title={`${s.title}: ${squareLabel(s)}`} className={cn("size-8 rounded-[3px]", SQUARE[s.late ? "late" : s.status])} data-state={s.late ? "late" : s.status}>
+              {taskSquares.length > 0 && (
+                <div className="grid gap-1.5">
+                  <p className="m-0 text-sm text-fg-muted">{t("tasksRow")}</p>
+                  <ul aria-label={t("lectureTasks")} className="m-0 flex list-none flex-wrap gap-1.5 p-0" data-testid="lecture-tasks">
+                    {taskSquares.map((s) => (
+                      <li key={s.id} title={`${s.title}: ${taskLabel(s)}`} className={cn("size-8 rounded-[3px]", SQUARE[s.late ? "late" : s.status])} data-state={s.late ? "late" : s.status}>
                         <span className="sr-only">
-                          {s.title}: {squareLabel(s)}
+                          {s.title}: {taskLabel(s)}
                         </span>
                       </li>
                     ))}
                   </ul>
+                </div>
+              )}
+              {steps.length ? (
+                <div className="grid gap-1.5">
+                  <p className="m-0 text-sm text-fg-muted">{t("checklistRow")}</p>
+                  <ul aria-label={t("lectureList")} className="m-0 flex list-none flex-wrap gap-1.5 p-0" data-testid="lecture-squares">
+                    {steps.map((s, i) => (
+                      <li key={s.id ?? s.templateId ?? i} data-state={s.state}>
+                        <StepSquare state={s.state} phase={s.phase} label={`${stepTitle(s)}: ${tc(STATE_KEY[s.state])}`} className="size-8" />
+                      </li>
+                    ))}
+                  </ul>
                   <p className="m-0 text-sm text-fg-muted">
-                    {t("lectureDone", { done: doneCount, total: squares.length })}
+                    {t("lectureDone", { done: data.nextChecklist?.closed ?? 0, total: steps.length })}
+                    {steps.some((s) => s.phase === "after" && s.state === "open") && ` · ${t("dashedAfter")}`}
                     {red.length > 0 && (
                       <>
                         {" · "}
-                        <span className="text-destructive">{t("lectureRed", { list: red.map((s) => `${s.title} (${owners(s.owners)})`).join(", ") })}</span>
+                        <span className="text-destructive">
+                          {t("lectureRed", { list: red.map((s) => (s.ownerId ? `${stepTitle(s)} (${owners([s.ownerId])})` : stepTitle(s))).join(", ") })}
+                        </span>
                       </>
                     )}
                   </p>
-                </>
+                </div>
               ) : (
-                <p className="m-0 text-sm text-fg-muted">{t("noLectureTasks")}</p>
+                <p className="m-0 text-sm text-fg-muted">{t("noLectureSteps")}</p>
               )}
-              <Link href={`/admin/events/${next.id}`} className={more}>
-                {t("toLecture")}
+              <Link href={`${CHECKLIST_PATH}/${next.id}`} className={more} data-testid="to-checklist">
+                {t("toChecklist")}
                 <Arrow aria-hidden className="size-4" />
               </Link>
             </>
           ) : (
             <p className="m-0 text-fg-muted">{t("noNext")}</p>
+          )}
+          {last && (
+            <Link
+              href={`${CHECKLIST_PATH}/${last.session.event.id}`}
+              className="grid gap-1 rounded-md border border-destructive/60 bg-bg-deep/60 p-3 text-sm hover:border-destructive"
+              data-testid="last-late"
+            >
+              <span className="font-semibold text-destructive">{t("lastLate", { n: last.late })}</span>
+              <span className="text-fg-muted">
+                <BidiText text={loc(last.session.event, "title", locale) ?? ""} />
+              </span>
+            </Link>
           )}
         </section>
 

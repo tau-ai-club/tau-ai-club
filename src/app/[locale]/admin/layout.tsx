@@ -3,6 +3,8 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { getAdminAccess, getViewer } from "@/lib/auth/viewer";
 import { ManageNav, type ManageNavGroup } from "@/components/admin/manage-nav";
 import { SignOutButton } from "@/components/auth/auth-buttons";
+import { GuideReopen } from "@/components/admin/guide/guide-reopen";
+import { reopenGuide } from "./guide-actions";
 import { MANAGE_GROUPS } from "./menu";
 
 export const metadata: Metadata = { robots: { index: false, follow: false } };
@@ -24,7 +26,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/[locale]/a
     label: t(g.key),
     items: g.parts
       .filter((p) => access[p.area])
-      .map(({ href, key, exact, also, ns }) => ({ href, label: ns === "content" ? tc(key) : t(key), exact, also })),
+      .map(({ href, key, exact, also, ns, quick }) => ({ href, label: ns === "content" ? tc(key) : t(key), exact, also, quick })),
   })).filter((g) => g.items.length > 0);
   const menu = groups.flatMap((g) => g.items).length > 1;
 
@@ -40,7 +42,16 @@ export default async function AdminLayout({ children }: LayoutProps<"/[locale]/a
         </div>
       </div>
       <div className={menu ? "grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[13.5rem_minmax(0,1fr)] lg:gap-10" : "grid grid-cols-[minmax(0,1fr)] gap-6"}>
-        <ManageNav label={t("navLabel")} groups={groups} root={t("eyebrow")} more={t("moreMenu")} sheetBody={t("menuBody")} close={t("closeMenu")} />
+        <ManageNav
+          label={t("navLabel")}
+          groups={groups}
+          root={t("eyebrow")}
+          more={t("moreMenu")}
+          sheetBody={t("menuBody")}
+          close={t("closeMenu")}
+          // The setup list's way back (DECISIONS 01.12, option B): founders only.
+          guide={access.founder ? <GuideReopen label={t("guideLink")} reopen={reopenGuide} /> : null}
+        />
         <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-6">{children}</div>
       </div>
     </div>

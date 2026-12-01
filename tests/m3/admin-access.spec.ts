@@ -73,8 +73,9 @@ test.describe("Admin access: areas", () => {
       // Not pages or actions: the chrome, the menu list, and the board's loader and view (pages guard them).
       if (["layout.tsx", "menu.ts", "home.tsx", "tasks/board.tsx", "tasks/load.ts"].includes(rel)) continue;
       const s = src(f);
-      if (rel.startsWith("tasks/")) {
-        // The founders' work: founders, and the site owner read-only (board and a task only).
+      if (rel.startsWith("tasks/") || rel.startsWith("checklist/") || rel === "guide-actions.ts") {
+        // The founders' work: founders, and the site owner read-only (board, a task, the checklist);
+        // the setup guide's actions are founders only.
         expect(s, rel).toMatch(/await (requireFounder|founderClient)\(/);
         expect(s, rel).not.toMatch(/requireAdmin|adminClient/);
         continue;
