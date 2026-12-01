@@ -175,7 +175,7 @@ export function TaskBoard({
               id={`col-${status}`}
               aria-labelledby={`col-${status}-h`}
               data-testid={`column-${status}`}
-              className="grid scroll-mt-20 content-start gap-3 lg:min-h-[36rem] lg:rounded-lg lg:border lg:border-border lg:bg-bg-raised/55 lg:p-3.5"
+              className="grid scroll-mt-20 grid-cols-[minmax(0,1fr)] content-start gap-3 lg:min-h-[36rem] lg:rounded-lg lg:border lg:border-border lg:bg-bg-raised/55 lg:p-3.5"
             >
               <div className="flex items-center gap-2.5 px-0.5">
                 <StatusIcon status={status} />
@@ -201,7 +201,7 @@ export function TaskBoard({
                   {filter === "all" ? t("emptyColumn") : t("emptyFiltered")}
                 </p>
               ) : (
-                <ul className="m-0 grid list-none gap-3 p-0">
+                <ul className="m-0 grid list-none grid-cols-[minmax(0,1fr)] gap-3 p-0">
                   {visible.map((task) => (
                     <li key={task.id}>
                       <TaskCard task={task} href={`${basePath}/${task.id}`} today={today} locale={locale} onMove={readOnly ? undefined : (s) => move(task.id, s)} pending={moving === task.id} LinkAs={LinkAs} />

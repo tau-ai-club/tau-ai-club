@@ -79,8 +79,8 @@ test.describe("attendance: before and after uploads", () => {
     // The step cards show them wherever the steps are: the uploads list, the event page, the admin home.
     expect(src("src/components/admin/attendance/session-uploads.tsx")).toContain("counts={uploadCounts(s.info)}");
     expect(src("src/components/admin/attendance/attendance-panel.tsx")).toContain("counts={uploadCounts(info)}");
-    expect(src("src/app/[locale]/admin/page.tsx")).toContain("counts={uploadCounts(o.next.info)}");
-    expect(src("src/app/[locale]/admin/page.tsx")).toMatch(/await requireAdmin\("\/admin", "any"\)/);
+    expect(src("src/app/[locale]/admin/overview/page.tsx")).toContain("counts={uploadCounts(o.next.info)}");
+    expect(src("src/app/[locale]/admin/overview/page.tsx")).toMatch(/await requireAdmin\("\/admin\/overview"\)/);
   });
 
   test("the new texts exist in both languages", () => {

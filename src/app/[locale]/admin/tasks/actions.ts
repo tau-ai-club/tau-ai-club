@@ -34,8 +34,9 @@ async function fail(error: PostgrestError | Error): Promise<ActionState> {
 }
 
 async function done(key: "added" | "saved" | "moved" | "deleted" | "commented" | "commentDeleted" | "founderAdded" | "founderRemoved", taskId?: string): Promise<ActionState> {
-  revalidatePath("/[locale]/founders", "page");
-  if (taskId) revalidatePath("/[locale]/founders/[id]", "page");
+  revalidatePath("/[locale]/admin", "page");
+  revalidatePath("/[locale]/admin/tasks", "page");
+  if (taskId) revalidatePath("/[locale]/admin/tasks/[id]", "page");
   const t = await getTranslations("founders");
   return { ok: true, message: t(key) };
 }
@@ -58,8 +59,8 @@ export async function createTask(_: ActionState, fd: FormData): Promise<ActionSt
   });
   if (error) return fail(error);
   // From the "new task" page, back to the board, where the card now is.
-  revalidatePath("/[locale]/founders", "page");
-  redirect({ href: "/founders", locale: await getLocale() });
+  revalidatePath("/[locale]/admin/tasks", "page");
+  redirect({ href: "/admin/tasks", locale: await getLocale() });
   return done("added");
 }
 
@@ -108,8 +109,8 @@ export async function deleteTask(_: ActionState, fd: FormData): Promise<ActionSt
   if (error) return fail(error);
   // From the task's own page, back to the board (the page is gone).
   if (str(fd, "back") === "1") {
-    revalidatePath("/[locale]/founders", "page");
-    redirect({ href: "/founders", locale: await getLocale() });
+    revalidatePath("/[locale]/admin/tasks", "page");
+    redirect({ href: "/admin/tasks", locale: await getLocale() });
   }
   return done("deleted", id);
 }
@@ -152,7 +153,7 @@ export async function removeFounder(_: ActionState, fd: FormData): Promise<Actio
   if (!id) return { ok: false, message: t("errorGeneric") };
   const { error } = await supabase.rpc("founder_set_founder", { p_member: id, p_on: false });
   if (error) return fail(error);
-  revalidatePath("/[locale]/founders", "page");
+  revalidatePath("/[locale]/admin", "page");
   // Whoever removed themself no longer sees the tab: back to their own area.
   if (viewer.kind === "member" && viewer.member.id === id) redirect({ href: "/me", locale: await getLocale() });
   return done("founderRemoved");

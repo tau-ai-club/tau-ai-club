@@ -39,6 +39,15 @@ const nextConfig: NextConfig = {
   // CSS/JS (with `?dpl=`), and the salt gives every file a new name once.
   supportsImmutableAssets: false,
   outputHashSalt: "2026-11-23",
+  async redirects() {
+    // One management area (DECISIONS 01.12): the founders' tab moved into /admin; its board is
+    // /admin/tasks. Old addresses forward, in both languages ("/he/…" is first sent to "/…" by
+    // next-intl, then lands here). Temporary, so the area can still change shape.
+    return ["", "/en"].flatMap((p) => [
+      { source: `${p}/founders`, destination: `${p}/admin/tasks`, permanent: false },
+      { source: `${p}/founders/:path+`, destination: `${p}/admin/tasks/:path+`, permanent: false },
+    ]);
+  },
   async headers() {
     // Every path except /api/lessons/*: that route sends its own, stricter headers (a CSP
     // sandbox, and X-Frame-Options SAMEORIGIN so the site's lesson page can frame it).

@@ -12,8 +12,9 @@ import { getActivity, getComments, getTask, lastKinds, toBoardRow, toCommentRow,
 import { TaskForm, TaskThread } from "@/components/founders";
 import { addComment, deleteComment, deleteTask, updateTask } from "../actions";
 import { loadFoundersContext } from "../load";
+import { TASKS_PATH } from "../board";
 
-export async function generateMetadata({ params }: PageProps<"/[locale]/founders/[id]">): Promise<Metadata> {
+export async function generateMetadata({ params }: PageProps<"/[locale]/admin/tasks/[id]">): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
   const t = await getTranslations({ locale, namespace: "founders" });
@@ -22,14 +23,14 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/founders
 }
 
 /** One founders' task: edit it (status too), talk about it, see who changed what, delete it. */
-export default async function FounderTaskPage({ params }: PageProps<"/[locale]/founders/[id]">) {
+export default async function FounderTaskPage({ params }: PageProps<"/[locale]/admin/tasks/[id]">) {
   const { locale: lc, id } = await params;
   if (!hasLocale(routing.locales, lc)) notFound();
   const locale = lc as Locale;
   setRequestLocale(locale);
   if (!authEnabled()) notFound();
   // The site owner reads a task too (its comments and history), but doesn't get the edit form.
-  const viewer = await requireFounder(`/founders/${id}`, { owner: true });
+  const viewer = await requireFounder(`/admin/tasks/${id}`, { owner: true });
   const { founder } = await getAdminAccess();
   const supabase = await createClient();
   if (!supabase) notFound();
@@ -45,41 +46,39 @@ export default async function FounderTaskPage({ params }: PageProps<"/[locale]/f
   const Back = locale === "he" ? ChevronRight : ChevronLeft;
 
   return (
-    <div className="relative isolate">
-      <div className="mx-auto grid max-w-3xl gap-6 px-4 pt-10 pb-20 sm:px-8 lg:pt-14">
-        <Link href="/founders" className="inline-flex w-fit items-center gap-1 text-sm text-fg-muted hover:text-fg" data-testid="back-to-board">
-          <Back aria-hidden className="size-4" />
-          {tb("back")}
-        </Link>
-        <h1 className="text-[clamp(1.75rem,6vw,2.5rem)] leading-[1.1] font-extrabold break-words text-fg" data-testid="task-title">
-          {task.title}
-        </h1>
-        {founder && (
-          <TaskForm
-            task={row}
-            eventId={task.event_id}
-            founders={ctx.founders}
-            me={ctx.me}
-            events={ctx.events}
-            today={ctx.today}
-            locale={locale}
-            basePath="/founders"
-            action={updateTask}
-            deleteAction={deleteTask}
-            lastSaved={row.last_change ? { by_name: row.last_change.by_name, at: row.last_change.at } : null}
-          />
-        )}
-        <TaskThread
-          taskId={task.id}
-          meId={viewer.member.id}
-          comments={comments.map((c) => toCommentRow(c, ctx.names))}
-          history={activity.map((a) => toHistoryRow(a, ctx.history))}
+    <div className="grid max-w-3xl grid-cols-[minmax(0,1fr)] gap-6">
+      <Link href={TASKS_PATH} className="inline-flex w-fit items-center gap-1 text-sm text-fg-muted hover:text-fg" data-testid="back-to-board">
+        <Back aria-hidden className="size-4" />
+        {tb("back")}
+      </Link>
+      <h1 className="text-[clamp(1.75rem,6vw,2.5rem)] leading-[1.1] font-extrabold break-words text-fg" data-testid="task-title">
+        {task.title}
+      </h1>
+      {founder && (
+        <TaskForm
+          task={row}
+          eventId={task.event_id}
+          founders={ctx.founders}
+          me={ctx.me}
+          events={ctx.events}
+          today={ctx.today}
           locale={locale}
-          addComment={founder ? addComment : undefined}
-          deleteComment={deleteComment}
-          readOnly={!founder}
+          basePath={TASKS_PATH}
+          action={updateTask}
+          deleteAction={deleteTask}
+          lastSaved={row.last_change ? { by_name: row.last_change.by_name, at: row.last_change.at } : null}
         />
-      </div>
+      )}
+      <TaskThread
+        taskId={task.id}
+        meId={viewer.member.id}
+        comments={comments.map((c) => toCommentRow(c, ctx.names))}
+        history={activity.map((a) => toHistoryRow(a, ctx.history))}
+        locale={locale}
+        addComment={founder ? addComment : undefined}
+        deleteComment={deleteComment}
+        readOnly={!founder}
+      />
     </div>
   );
 }

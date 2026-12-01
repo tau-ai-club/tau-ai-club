@@ -20,6 +20,32 @@ test.describe("admin entry", () => {
     }
   });
 
+  test("old founders' addresses forward into the one management area, in both languages (DECISIONS 01.12)", async ({ request }) => {
+    test.skip(test.info().project.name !== "desktop", "HTTP check: once");
+    const at = (res: { headers(): Record<string, string> }) => {
+      const u = new URL(res.headers()["location"] ?? "", "http://x");
+      return u.pathname + u.search;
+    };
+    const cases: [string, string][] = [
+      ["/founders", "/admin/tasks"],
+      ["/en/founders", "/en/admin/tasks"],
+      ["/founders/new", "/admin/tasks/new"],
+      ["/en/founders/new?status=doing", "/en/admin/tasks/new?status=doing"],
+      ["/founders/00000000-0000-4000-8000-000000000001", "/admin/tasks/00000000-0000-4000-8000-000000000001"],
+      ["/en/founders/00000000-0000-4000-8000-000000000001", "/en/admin/tasks/00000000-0000-4000-8000-000000000001"],
+    ];
+    for (const [from, to] of cases) {
+      const res = await request.get(from, { maxRedirects: 0 });
+      expect(res.status(), from).toBe(307);
+      expect(at(res), from).toBe(to);
+    }
+    // Hebrew with its prefix: next-intl drops "/he", then the forward applies.
+    expect(at(await request.get("/he/founders", { maxRedirects: 0 }))).toBe("/founders");
+    // The whole way: a guest ends on log-in, coming back to the new address.
+    const end = await request.get("/en/founders", { maxRedirects: 5 });
+    expect(end.url()).toMatch(/\/en\/login\?next=%2Fadmin%2Ftasks$/);
+  });
+
   test("a forged member hint cookie shows the member links, but never the admin link", async ({ page, context, baseURL }) => {
     await context.addCookies([{ name: "tau_member", value: "1", url: baseURL ?? "http://localhost" }]);
     const asked = page.waitForRequest((r) => r.method() === "POST" && !!r.headers()["next-action"]);
@@ -58,5 +84,7 @@ test.describe("admin entry", () => {
     expect(nav).toMatch(/if \(!admin\) return null;/);
     // The admin home guards itself, like every admin page.
     expect(src("src/app/[locale]/admin/page.tsx")).toMatch(/await requireAdmin\("\/admin", "any"\);/);
+    // One management area (DECISIONS 01.12): no separate founders link; the board is reached through it.
+    expect(nav).not.toMatch(/nav-founders|viewerIsFounder/);
   });
 });

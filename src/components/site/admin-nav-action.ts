@@ -16,14 +16,3 @@ export async function viewerIsAdmin(): Promise<boolean> {
   const a = await getAdminAccess();
   return a.full || a.material || a.pair;
 }
-
-/**
- * For the header's founders link (DECISIONS 30.11), the same way: asked only in a browser with the
- * member hint, answered by the database (is_founder(): marked in management, not every admin),
- * only about the caller. The founders' pages check again (requireFounder) and RLS checks every query.
- */
-export async function viewerIsFounder(): Promise<boolean> {
-  if (!authEnabled()) return false;
-  // Founders, and the site owner (reads the board, DECISIONS 30.11).
-  return (await getAdminAccess()).board;
-}

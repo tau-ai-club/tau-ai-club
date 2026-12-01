@@ -70,8 +70,15 @@ test.describe("Admin access: areas", () => {
   test("every admin page and action asks for its area: material, pAIr, or full (the default)", () => {
     for (const f of files(ADMIN)) {
       const rel = f.slice(ADMIN.length + 1);
-      if (rel === "layout.tsx") continue;
+      // Not pages or actions: the chrome, the menu list, and the board's loader and view (pages guard them).
+      if (["layout.tsx", "menu.ts", "home.tsx", "tasks/board.tsx", "tasks/load.ts"].includes(rel)) continue;
       const s = src(f);
+      if (rel.startsWith("tasks/")) {
+        // The founders' work: founders, and the site owner read-only (board and a task only).
+        expect(s, rel).toMatch(/await (requireFounder|founderClient)\(/);
+        expect(s, rel).not.toMatch(/requireAdmin|adminClient/);
+        continue;
+      }
       const want = rel.startsWith("content/") ? '"material"' : rel.startsWith("pair/") ? '"pair"' : null;
       const guards = [...s.matchAll(/await (?:requireAdmin|adminClient)\(([^)]*)\)/g)];
       expect(guards.length, rel).toBeGreaterThan(0);
@@ -84,26 +91,40 @@ test.describe("Admin access: areas", () => {
     }
   });
 
-  test("the admin home sends an editor to their own job; the layout shows only their tabs", () => {
+  test("the management home sends an editor to their own job; the menu shows only their parts", () => {
     const home = src(`${ADMIN}/page.tsx`);
-    expect(home).toMatch(/if \(!access\.full\) redirect\(\{ href: access\.material \? "\/admin\/content" : "\/admin\/pair", locale \}\);/);
+    expect(home).toMatch(/if \(!access\.board\) redirect\(\{ href: access\.material \? "\/admin\/content" : "\/admin\/pair", locale \}\);/);
     const layout = src(`${ADMIN}/layout.tsx`);
-    expect(layout).toMatch(/\.filter\(\(tab\) => access\[tab\.area\]\)/);
-    expect(layout).toMatch(/href: "\/admin\/pair"[^}]*area: "pair"/);
-    expect(layout).toMatch(/href: "\/admin\/content"[^}]*area: "material"/);
-    expect((layout.match(/area: "full"/g) ?? []).length).toBe(7);
+    expect(layout).toMatch(/\.filter\(\(p\) => access\[p\.area\]\)/);
+    const menu = src(`${ADMIN}/menu.ts`);
+    expect(menu).toMatch(/href: "\/admin\/pair"[^}]*area: "pair"/);
+    expect(menu).toMatch(/href: "\/admin\/content"[^}]*area: "material"/);
+    expect(menu).toMatch(/href: "\/admin", key: "overviewTab", area: "board"/);
+    expect(menu).toMatch(/href: "\/admin\/tasks", key: "tasksTab", area: "board"/);
+    expect((menu.match(/area: "full"/g) ?? []).length).toBe(7);
   });
 
   test("the founders' board: the owner reads it; only founders get the form, the founders list and /new", () => {
-    const board = src("src/app/[locale]/founders/page.tsx");
-    expect(board).toMatch(/requireFounder\("\/founders", \{ owner: true \}\)/);
+    const board = src(`${ADMIN}/tasks/board.tsx`);
     expect(board).toMatch(/\{founder && <FoundersPanel/);
     expect(board).toMatch(/moveTask=\{founder \? moveTask : undefined\} readOnly=\{!founder\}/);
-    const task = src("src/app/[locale]/founders/[id]/page.tsx");
-    expect(task).toMatch(/requireFounder\(`\/founders\/\$\{id\}`, \{ owner: true \}\)/);
+    expect(src(`${ADMIN}/tasks/page.tsx`)).toMatch(/requireFounder\("\/admin\/tasks", \{ owner: true \}\)/);
+    const task = src(`${ADMIN}/tasks/[id]/page.tsx`);
+    expect(task).toMatch(/requireFounder\(`\/admin\/tasks\/\$\{id\}`, \{ owner: true \}\)/);
     expect(task).toMatch(/\{founder && \(\s*<TaskForm/);
     expect(task).toMatch(/addComment=\{founder \? addComment : undefined\}[\s\S]*?readOnly=\{!founder\}/);
-    expect(src("src/app/[locale]/founders/new/page.tsx")).toMatch(/requireFounder\("\/founders\/new"\)/);
+    expect(src(`${ADMIN}/tasks/new/page.tsx`)).toMatch(/requireFounder\("\/admin\/tasks\/new"\)/);
+  });
+
+  test("one management area (DECISIONS 01.12): squares home, the board at /admin/tasks, old addresses forward", () => {
+    const home = src(`${ADMIN}/page.tsx`);
+    expect(home).toMatch(/import \{ ManageHome as HomeView \} from "\.\/home";/);
+    expect(home).toMatch(/await requireAdmin\("\/admin", "any"\)/);
+    const cfg = src("next.config.ts");
+    expect(cfg).toMatch(/source: `\$\{p\}\/founders`, destination: `\$\{p\}\/admin\/tasks`/);
+    expect(cfg).toMatch(/source: `\$\{p\}\/founders\/:path\+`, destination: `\$\{p\}\/admin\/tasks\/:path\+`/);
+    expect(cfg).toMatch(/\["", "\/en"\]\.flatMap/);
+    expect(() => readdirSync(path.join(root, "src/app/[locale]/founders"))).toThrow();
   });
 
   test("no viewer role checks left in the app: the role alone grants nothing", () => {

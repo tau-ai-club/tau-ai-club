@@ -42,7 +42,7 @@ export function TaskCard({
   return (
     <article
       className={cn(
-        "relative grid gap-3 rounded-lg border border-border-strong bg-bg-raised px-4 pt-4 pb-3 shadow-[var(--highlight-top)] transition-colors has-[a:hover]:border-brand-purple/60",
+        "relative grid grid-cols-[minmax(0,1fr)] gap-3 rounded-lg border border-border-strong bg-bg-raised px-4 pt-4 pb-3 shadow-[var(--highlight-top)] transition-colors has-[a:hover]:border-brand-purple/60",
         late && "border-s-[3px] border-s-destructive",
         pending && "opacity-70",
       )}

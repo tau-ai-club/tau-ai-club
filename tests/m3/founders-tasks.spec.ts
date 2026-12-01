@@ -95,20 +95,20 @@ test.describe("founders' tasks", () => {
   });
 
   test("pages: founders only (404 for anyone else), dynamic, no task name in metadata", () => {
-    for (const p of ["src/app/[locale]/founders/page.tsx", "src/app/[locale]/founders/[id]/page.tsx"]) {
+    for (const p of ["src/app/[locale]/admin/tasks/page.tsx", "src/app/[locale]/admin/tasks/new/page.tsx", "src/app/[locale]/admin/tasks/[id]/page.tsx"]) {
       const s = src(p);
       expect(s, p).toMatch(/await requireFounder\(/);
       expect(s, p).toMatch(/robots: \{ index: false, follow: false \}/);
       expect(s, p).not.toMatch(/export const revalidate/);
     }
-    expect(src("src/app/[locale]/founders/[id]/page.tsx")).toMatch(/return \{ title: t\("metaTitle"\)/);
+    expect(src("src/app/[locale]/admin/tasks/[id]/page.tsx")).toMatch(/return \{ title: t\("metaTitle"\)/);
     const viewer = src("src/lib/auth/viewer.ts");
     expect(viewer).toMatch(/export async function requireFounder[\s\S]*?await getAdminAccess\(\)[\s\S]*?notFound\(\)/);
     expect(viewer).toMatch(/rpc\("my_admin_access"\)/);
   });
 
   test("actions: each checks the caller is a founder and writes only through the logged RPCs", () => {
-    const a = src("src/app/[locale]/founders/actions.ts");
+    const a = src("src/app/[locale]/admin/tasks/actions.ts");
     const fns = a.match(/export async function \w+/g) ?? [];
     expect(fns.length).toBe(8);
     expect((a.match(/await founderClient\(\)/g) ?? []).length).toBe(fns.length);
@@ -122,13 +122,10 @@ test.describe("founders' tasks", () => {
     }
   });
 
-  test("the header's link: asked of the database, only about the caller; not every admin", () => {
-    const action = src("src/components/site/admin-nav-action.ts");
-    expect(action).toMatch(/export async function viewerIsFounder\(\): Promise<boolean>/);
-    expect(action).toMatch(/return \(await getAdminAccess\(\)\)\.board;/);
-    const nav = src("src/components/site/member-nav.tsx");
-    expect(nav).toMatch(/if \(!founder\) return null;/);
-    expect(nav).toMatch(/setFounder\(yes === true\)/);
+  test("no separate founders link: the board is the management area's home (DECISIONS 01.12)", () => {
+    expect(src("src/components/site/admin-nav-action.ts")).not.toMatch(/viewerIsFounder/);
+    expect(src("src/components/site/member-nav.tsx")).not.toMatch(/href="\/founders"|nav-founders/);
+    expect(src("src/app/[locale]/admin/menu.ts")).toMatch(/\{ href: "\/admin\/tasks", key: "tasksTab", area: "board" \}/);
   });
 
   test("migration: RLS on, reads for founders only, no write grants, every write an RPC", () => {
