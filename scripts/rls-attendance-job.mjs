@@ -1,0 +1,137 @@
+// The 'attendance' admin job: supabase/migrations/20261202120000_attendance_job.sql (DECISIONS 02.12).
+// Run by scripts/check-db.mjs last, reusing earlier personas: fay (a founder), admin (the site owner),
+// mia (material job), nim (a listed member), outsider, guest; plus ava, a fresh plain member who gets
+// the attendance job from a founder here.
+//
+// What must hold:
+//   * only founders and the owner hand out the job (admin_set_job accepts 'attendance');
+//   * the holder reads every event, all attendance rows and import summaries, and active members'
+//     names; runs the Luma import (preview and save); links an unmatched Luma address to a member
+//     (refused if it's another member's mailbox) and undoes only their own links;
+//   * the holder gets nothing else: no emails (member_emails, member_luma_emails), no
+//     admin_email_owner, no founders' board, checklist, jobs, contacts, pAIr or material, no direct
+//     writes; and nothing at all once the job is taken back;
+//   * other jobs, members, outsiders and guests can't use any of it.
+
+const P = {
+  admin: { id: "00000000-0000-4000-8000-00000000000a", email: "admin@club.test" },
+  outsider: { id: "00000000-0000-4000-8000-00000000000d", email: "outsider@gmail.test" },
+  fay: { id: "00000000-0000-4000-8000-0000000002f1", email: "fay@club.test" },
+  nim: { id: "00000000-0000-4000-8000-0000000002f3", email: "nim@club.test" },
+  mia: { id: "00000000-0000-4000-8000-0000000004a1", email: "mia@club.test" },
+  ava: { id: "00000000-0000-4000-8000-0000000005a1", email: "ava.luma@club.test", name: "Ava Attendance" },
+};
+
+export async function runAttendanceJobChecks(db, check) {
+  const as = async (who, sql, params = []) => {
+    const claims = who === "guest" ? "" : JSON.stringify({ sub: P[who].id, email: P[who].email, role: "authenticated", aud: "authenticated" });
+    await db.query("select set_config('request.jwt.claims', $1, false)", [claims]);
+    await db.exec(`set role ${who === "guest" ? "anon" : "authenticated"}`);
+    try {
+      const res = await db.query(sql, params);
+      return { rows: res.rows, affected: res.affectedRows ?? 0 };
+    } catch (e) {
+      return { error: e.message };
+    } finally {
+      await db.exec("reset role");
+      await db.query("select set_config('request.jwt.claims', '', false)");
+    }
+  };
+  const L = (s) => `attendance-job: ${s}`;
+  const ok = (r) => !r.error;
+  const err = (r) => Boolean(r.error);
+  const none = (r) => Boolean(r.error) || (r.rows ?? []).length === 0;
+  const denied = (r) => Boolean(r.error) || r.affected === 0;
+  const memberOf = async (email) => (await db.query("select member_id from public.member_emails where email = $1", [email])).rows[0]?.member_id;
+
+  // Ava: a plain listed member.
+  await db.query("insert into auth.users (id, email, email_confirmed_at) values ($1, $2, now())", [P.ava.id, P.ava.email]);
+  const ava = (
+    await db.query(
+      `with m as (insert into public.members (full_name) values ($1) returning id)
+       insert into public.member_emails (email, member_id, is_primary) select $2, id, true from m returning member_id`,
+      [P.ava.name, P.ava.email],
+    )
+  ).rows[0].member_id;
+  const nim = await memberOf(P.nim.email);
+  const cohort = (await db.query("select id from public.cohorts limit 1")).rows[0].id;
+  const draft = (
+    await db.query(
+      `insert into public.events (slug, cohort_id, title_he, title_en, starts_at, ends_at, status)
+       values ('att-job-draft', $1, 'טיוטה', 'Draft', now() + interval '2 days', now() + interval '2 days 2 hours', 'draft') returning id`,
+      [cohort],
+    )
+  ).rows[0].id;
+  const rows = JSON.stringify([
+    { email: P.nim.email, going: true },
+    { email: "stranger@luma.test", going: true },
+  ]);
+  const IMPORT = "select public.admin_import_attendance($1, $2::jsonb, $3) as r";
+  const CLOSED = ["member_emails", "member_luma_emails", "admin_jobs", "founders", "founder_tasks", "checklist_template_steps", "event_checklist_steps", "member_contacts", "pair_rounds", "speaker_contacts"];
+
+  // ---- before the job: a plain member -----------------------------------------------------------
+  check(none(await as("ava", "select * from public.events where id = $1", [draft])), L("before the job: ava sees no draft event"));
+  check(err(await as("ava", IMPORT, [draft, rows, false])), L("before the job: ava can't run the import"));
+  check(!(await as("ava", "select * from public.my_admin_access()")).rows?.[0]?.attendance, L("before the job: my_admin_access says no"));
+
+  // ---- handing out the job ------------------------------------------------------------------------
+  for (const who of ["ava", "mia", "nim", "outsider", "guest"]) {
+    check(err(await as(who, "select public.admin_set_job($1, 'attendance', true)", [ava])), L(`${who} can't hand out the job`));
+  }
+  check(denied(await as("ava", "insert into public.admin_jobs (member_id, job) values ($1, 'attendance')", [ava])), L("ava can't give herself the job directly"));
+  const give = await as("fay", "select public.admin_set_job($1, 'attendance', true)", [ava]);
+  check(ok(give), L(`a founder gives ava the job (${give.error ?? "ok"})`));
+
+  // ---- what the holder gets -----------------------------------------------------------------------
+  const acc = (await as("ava", "select * from public.my_admin_access()")).rows?.[0] ?? {};
+  check(acc.attendance === true && !acc.full_access && !acc.material && !acc.pair && !acc.founder && !acc.board, L("my_admin_access: attendance only"));
+  check(!none(await as("ava", "select id from public.events where id = $1", [draft])), L("reads every event, drafts too"));
+  const mem = await as("ava", "select * from public.members");
+  check(ok(mem) && mem.rows.some((r) => r.id === nim) && !JSON.stringify(mem.rows).includes("@"), L("reads active members' names, no emails"));
+  check(ok(await as("ava", "select * from public.attendance")) && ok(await as("ava", "select * from public.attendance_imports")), L("reads attendance and import summaries"));
+  const prev = await as("ava", IMPORT, [draft, rows, false]);
+  const pr = prev.rows?.[0]?.r;
+  check(ok(prev) && pr.members.some((m) => m.member_id === nim) && pr.unmatched.includes("stranger@luma.test"), L(`previews a Luma import (${prev.error ?? "ok"})`));
+  check(ok(await as("ava", IMPORT, [draft, rows, true])), L("saves a Luma import"));
+  check((await as("ava", "select * from public.attendance where event_id = $1", [draft])).rows?.some((r) => r.member_id === nim), L("the import is saved"));
+
+  // Linking an unmatched Luma address.
+  check(ok(await as("ava", "select public.attendance_link_luma_email($1, $2)", ["stranger@luma.test", nim])), L("links an unmatched Luma address to a member"));
+  check(ok(await as("ava", "select public.attendance_link_luma_email($1, $2)", ["Stranger@Luma.test", nim])), L("linking it again to the same member is a no-op"));
+  check(err(await as("ava", "select public.attendance_link_luma_email($1, $2)", [P.fay.email, nim])), L("another member's sign-in address is refused"));
+  check(err(await as("ava", "select public.attendance_link_luma_email($1, $2)", ["stranger@luma.test", ava])), L("an address already linked to someone else is refused"));
+  check(err(await as("ava", "select public.attendance_link_luma_email($1, $2)", ["not-an-email", nim])), L("a non-address is refused"));
+  check(err(await as("ava", "select public.attendance_link_luma_email($1, $2)", ["x@luma.test", "00000000-0000-4000-8000-000000000999"])), L("an unknown member is refused"));
+  await db.query("insert into public.member_luma_emails (email, member_id, linked_by) values ('fayside@luma.test', $1, null)", [nim]);
+  check((await as("ava", "select public.attendance_unlink_luma_email('fayside@luma.test') as r")).rows?.[0]?.r === false, L("can't undo a link someone else made"));
+  check((await as("ava", "select public.attendance_unlink_luma_email('stranger@luma.test') as r")).rows?.[0]?.r === true, L("undoes a link they made"));
+  check((await db.query("select count(*)::int as n from public.member_luma_emails where email = 'fayside@luma.test'")).rows[0].n === 1, L("(the other link is still there)"));
+
+  // ---- what the holder does NOT get ------------------------------------------------------------------
+  for (const t of CLOSED) check(none(await as("ava", `select * from public.${t}`)), L(`reads no ${t}`));
+  check(err(await as("ava", "select public.admin_email_owner($1)", [P.nim.email])), L("can't ask who owns an address (admin_email_owner)"));
+  check(err(await as("ava", "select * from public.checklist_people()")), L("no checklist"));
+  check(err(await as("ava", "select * from public.founder_people()")), L("no founders' board"));
+  check(err(await as("ava", "select public.admin_set_job($1, 'attendance', true)", [nim])), L("can't hand out jobs"));
+  check(denied(await as("ava", "insert into public.attendance (event_id, member_id, status) values ($1, $2, 'checked_in')", [draft, ava])), L("can't write attendance directly"));
+  check(denied(await as("ava", "update public.attendance set status = 'checked_in' where event_id = $1", [draft])), L("can't edit attendance directly"));
+  check(denied(await as("ava", "update public.events set title_en = 'x' where id = $1", [draft])), L("can't edit events"));
+  check(denied(await as("ava", "insert into public.member_luma_emails (email, member_id) values ('direct@luma.test', $1)", [nim])), L("can't insert a Luma link directly"));
+  check(denied(await as("ava", "delete from public.member_luma_emails")), L("can't delete Luma links directly"));
+  check(denied(await as("ava", "insert into public.event_files (event_id, path, title_he, title_en) values ($1, 'att-job-draft/x.pdf', 'x', 'x')", [draft])), L("can't add lecture material"));
+
+  // ---- other people ----------------------------------------------------------------------------------
+  for (const who of ["mia", "nim", "outsider", "guest"]) {
+    check(err(await as(who, IMPORT, [draft, rows, false])), L(`${who} can't run the import`));
+    check(err(await as(who, "select public.attendance_link_luma_email($1, $2)", ["y@luma.test", nim])), L(`${who} can't link a Luma address`));
+    if (who !== "mia") check(none(await as(who, "select * from public.events where id = $1", [draft])), L(`${who} sees no draft event`));
+  }
+  check(ok(await as("admin", IMPORT, [draft, rows, false])), L("the site owner still runs the import"));
+  check(ok(await as("fay", IMPORT, [draft, rows, false])), L("a founder still runs the import"));
+
+  // ---- taking the job back -----------------------------------------------------------------------------
+  check(ok(await as("admin", "select public.admin_set_job($1, 'attendance', false)", [ava])), L("the owner takes the job back"));
+  check(err(await as("ava", IMPORT, [draft, rows, false])), L("then ava can't run the import"));
+  check(none(await as("ava", "select * from public.events where id = $1", [draft])), L("nor see the draft event"));
+  check(none(await as("ava", "select * from public.attendance where event_id = $1", [draft])), L("nor others' attendance"));
+}
