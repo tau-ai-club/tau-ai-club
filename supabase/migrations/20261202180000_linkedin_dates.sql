@@ -6,6 +6,7 @@
 --   * The list reads it through member_linkedin_dates(): member id + day, only for active members who
 --     have a LinkedIn link now, i.e. the people the list already shows. Members only. Nothing else
 --     about anyone: no time of day, no history, no other profile field.
+--   * member_linkedin_new_count(): how many of those are new (last 30 days), for a marker. Members only.
 --
 -- How:
 --   * member_linkedin_dates is a table with no grants at all (nobody reads or writes it directly).
@@ -82,6 +83,35 @@ begin
 end;
 $$;
 
-revoke all on function public.linkedin_key(text), public.profiles_linkedin_date(), public.member_linkedin_dates()
+-- For a marker in the members area: how many links are new (DECISIONS 02.12: added in the last 30
+-- days, today included, Israel time; the same for every viewer). Counts the people the list shows
+-- the caller: active members with a link, not the caller. Members only; a number, nothing else.
+create or replace function public.member_linkedin_new_count()
+returns int
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  v_me uuid := public.current_member_id();
+begin
+  if not public.is_member() then
+    raise exception 'members only' using errcode = '42501';
+  end if;
+  return (
+    select count(*)::int
+    from public.member_linkedin_dates d
+    join public.members m on m.id = d.member_id and m.status = 'active'
+    join public.profiles p on p.member_id = d.member_id
+    where d.member_id <> v_me
+      and public.linkedin_key(p.links ->> 'linkedin') is not null
+      and d.added_on > (now() at time zone 'Asia/Jerusalem')::date - 30
+  );
+end;
+$$;
+
+revoke all on function public.linkedin_key(text), public.profiles_linkedin_date(), public.member_linkedin_dates(),
+  public.member_linkedin_new_count()
   from public, anon, authenticated;
-grant execute on function public.member_linkedin_dates() to authenticated;
+grant execute on function public.member_linkedin_dates(), public.member_linkedin_new_count() to authenticated;

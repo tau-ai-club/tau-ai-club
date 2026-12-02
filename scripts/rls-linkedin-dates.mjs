@@ -78,6 +78,17 @@ export async function runLinkedinDateChecks(db, check) {
   for (const who of ["outsider", "spoofed", "guest"]) {
     check(err(await as(who, "select * from public.member_linkedin_dates()")), L(`${who} can't read the dates`));
   }
+  // The "new" count: last 30 days (today included), not the caller, members only, a number only.
+  const count = async (who) => (await as(who, "select public.member_linkedin_new_count() as n")).rows?.[0]?.n;
+  const c0 = await count("fay");
+  check(Number.isInteger(c0) && c0 >= 1, L(`a member gets the count of new links (${c0})`));
+  check((await count("nim")) === c0 - 1, L("the caller's own link isn't counted for them"));
+  await db.query("update public.member_linkedin_dates set added_on = (now() at time zone 'Asia/Jerusalem')::date - 29 where member_id = $1", [nim]);
+  check((await count("fay")) === c0, L("29 days ago still counts as new"));
+  await db.query("update public.member_linkedin_dates set added_on = (now() at time zone 'Asia/Jerusalem')::date - 30 where member_id = $1", [nim]);
+  check((await count("fay")) === c0 - 1, L("30 days ago is old"));
+  for (const who of ["outsider", "spoofed", "guest"]) check(err(await as(who, "select public.member_linkedin_new_count()")), L(`${who} can't get the count`));
+
   // (member_status has only 'active' today; member_linkedin_dates() also filters on it for later.)
 
   // Nobody reads or writes the table directly.
