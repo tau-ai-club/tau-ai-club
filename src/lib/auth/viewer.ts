@@ -78,6 +78,8 @@ export const getAdminAccess = cache(async (): Promise<AdminAccess> => {
     full: row.full_access === true,
     material: row.material === true,
     pair: row.pair === true,
+    // Full admins hold every job; `|| full` keeps founders' attendance tab before the column exists.
+    attendance: row.attendance === true || row.full_access === true,
     founder: row.founder === true,
     board: row.board === true,
   };
@@ -85,7 +87,7 @@ export const getAdminAccess = cache(async (): Promise<AdminAccess> => {
 
 /**
  * Admin guard for Server Components. Default: full access (founders and the site owner). Content
- * pages pass "material", pAIr pages "pair". Anyone else gets a 404, the same as a non-admin.
+ * pages pass "material", pAIr pages "pair", attendance pages "attendance". Anyone else gets a 404, the same as a non-admin.
  */
 export async function requireAdmin(path: string, area: AdminArea = "full") {
   const viewer = await requireMember(path);

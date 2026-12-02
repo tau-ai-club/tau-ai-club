@@ -1,5 +1,6 @@
 "use server";
 
+import { allows } from "@/lib/auth/access";
 import { getAdminAccess } from "@/lib/auth/viewer";
 import { authEnabled } from "@/lib/supabase/config";
 
@@ -14,5 +15,5 @@ export async function viewerIsAdmin(): Promise<boolean> {
   if (!authEnabled()) return false;
   // Any admin access (DECISIONS 30.11): full, or an editor's own job. The role alone isn't enough.
   const a = await getAdminAccess();
-  return a.full || a.material || a.pair;
+  return allows(a, "any");
 }

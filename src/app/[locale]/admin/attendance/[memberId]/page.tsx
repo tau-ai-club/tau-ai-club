@@ -10,6 +10,7 @@ import { formatShortDate, loc } from "@/lib/event-format";
 import { AdminHeader } from "@/components/admin/admin-header";
 import { panelClass } from "@/components/admin/styles";
 import { cn } from "@/lib/utils";
+import { EventLink } from "@/components/admin/attendance/event-link";
 import { AttendanceMark, AttendanceTag } from "@/components/admin/attendance/attendance-mark";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/admin/attendance/[memberId]">): Promise<Metadata> {
@@ -25,7 +26,7 @@ export default async function AdminMemberAttendancePage({ params }: PageProps<"/
   const { locale: l, memberId } = await params;
   const locale = l as Locale;
   setRequestLocale(locale);
-  await requireAdmin(`/admin/attendance/${memberId}`);
+  await requireAdmin(`/admin/attendance/${memberId}`, "attendance");
   if (!UUID.test(memberId)) notFound();
   const t = await getTranslations("attendance");
   const supabase = await createClient();
@@ -74,10 +75,10 @@ export default async function AdminMemberAttendancePage({ params }: PageProps<"/
             const status = r?.status ?? null;
             return (
               <li key={e.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3 sm:px-5">
-                <Link href={`/admin/events/${e.id}`} className="flex min-w-0 items-baseline gap-3 underline-offset-4 hover:underline">
+                <EventLink id={e.id} className="flex min-w-0 items-baseline gap-3 underline-offset-4 hover:underline">
                   <bdi className="shrink-0 font-mono text-[0.8125rem] text-fg-subtle">{formatShortDate(e.starts_at, locale)}</bdi>
                   <span className="font-medium text-fg">{loc(e, "title", locale)}</span>
-                </Link>
+                </EventLink>
                 {status ? (
                   <AttendanceTag status={status} label={t(`status_${status}`)} />
                 ) : (

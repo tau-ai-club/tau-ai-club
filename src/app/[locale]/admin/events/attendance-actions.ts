@@ -39,7 +39,7 @@ const cleanRows = (rows: AttendanceRow[]) =>
   }));
 
 export async function importAttendance(eventId: string, rows: AttendanceRow[], commit: boolean): Promise<ImportAttendanceResult> {
-  const supabase = await adminClient();
+  const supabase = await adminClient("attendance");
   if (typeof eventId !== "string" || !UUID.test(eventId) || !Array.isArray(rows) || rows.length > 5000) return { ok: false, error: "invalid" };
   const { data, error } = await supabase.rpc("admin_import_attendance", { p_event_id: eventId, p_rows: cleanRows(rows), p_commit: commit === true });
   if (error || !data) {
@@ -60,7 +60,7 @@ export type LinkableMember = { id: string; full_name: string };
 
 /** Active members, for the admin's "who is this?" picker. Names and ids only. */
 export async function membersForLinking(): Promise<LinkableMember[]> {
-  const supabase = await adminClient();
+  const supabase = await adminClient("attendance");
   const { data } = await supabase.from("members").select("id, full_name").eq("status", "active").order("full_name");
   return (data ?? []) as LinkableMember[];
 }
@@ -86,26 +86,19 @@ export async function linkLumaEmail(input: {
   commit: boolean;
   phase?: UploadPhase;
 }): Promise<LinkResult> {
-  const supabase = await adminClient();
+  const supabase = await adminClient("attendance");
   const email = String(input?.email ?? "").normalize("NFKC").trim().toLowerCase();
   const { eventId, memberId, rows } = input ?? {};
   if (!EMAIL.test(email) || email.length > 254 || !UUID.test(String(memberId)) || !UUID.test(String(eventId)) || !Array.isArray(rows) || rows.length > 5000) {
     return { ok: false, error: "invalid" };
   }
-  // Already somebody's sign-in email, or linked before (by match key, so a Gmail dot variant
-  // counts): fine if it's the same member.
-  const { data: owner, error: ownerError } = await supabase.rpc("admin_email_owner", { p_email: email });
-  if (ownerError) {
-    console.error("[attendance] owner check failed", ownerError.code);
-    return { ok: false, error: "failed" };
-  }
-  if (owner && owner !== memberId) return { ok: false, error: "taken" };
-  if (!owner) {
-    const { error } = await supabase.from("member_luma_emails").insert({ email, member_id: memberId });
-    if (error) {
-      console.error("[attendance] link failed", error.code);
-      return { ok: false, error: error.code === "23505" ? "taken" : "failed" };
-    }
+  // One call for founders, the owner and the attendance job (20261202120000): a no-op when the
+  // address is already this member's; 23505 when the mailbox (by match key, so a Gmail dot variant
+  // counts) is another member's; 22023 for a bad address or an unknown or inactive member.
+  const { error: linkError } = await supabase.rpc("attendance_link_luma_email", { p_email: email, p_member: memberId });
+  if (linkError) {
+    console.error("[attendance] link failed", linkError.code);
+    return { ok: false, error: linkError.code === "23505" ? "taken" : linkError.code === "22023" ? "invalid" : "failed" };
   }
 
   const { data: ev } = await supabase.from("events").select("ends_at").eq("id", eventId).maybeSingle();

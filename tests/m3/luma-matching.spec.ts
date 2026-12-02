@@ -34,9 +34,11 @@ test.describe("matching Luma emails to members", () => {
   test("linking writes the attendance-only table, never the sign-in list, and is admins only", () => {
     const action = src("src/app/[locale]/admin/events/attendance-actions.ts");
     const link = action.slice(action.indexOf("export async function linkLumaEmail"));
-    expect(link).toMatch(/await adminClient\(\)/);
-    expect(link).toMatch(/\.from\("member_luma_emails"\)\.insert\(/);
-    expect(link).toMatch(/rpc\("admin_email_owner"/); // by match key, not the exact address
+    // Founders, the owner and the attendance job (DECISIONS 02.12), through one RPC that checks by
+    // match key; the job can't touch member_luma_emails or admin_email_owner directly.
+    expect(link).toMatch(/await adminClient\("attendance"\)/);
+    expect(link).toMatch(/rpc\("attendance_link_luma_email", \{ p_email: email, p_member: memberId \}\)/);
+    expect(link).not.toMatch(/member_luma_emails"\)|admin_email_owner/);
     expect(link).not.toMatch(/\.from\("member_emails"\)\.(insert|upsert|update)/);
     // The session updates through the same import, unchanged, and only in the same phase.
     expect(link).toMatch(/uploadPhase\(.*\) !== input\.phase/);

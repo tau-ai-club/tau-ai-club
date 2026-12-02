@@ -75,7 +75,7 @@ test.describe("admin entry", () => {
     const action = src("src/components/site/admin-nav-action.ts");
     expect(action).toMatch(/^"use server";/);
     expect(action).toMatch(/if \(!authEnabled\(\)\) return false;/);
-    expect(action).toMatch(/const a = await getAdminAccess\(\);\s*return a\.full \|\| a\.material \|\| a\.pair;/);
+    expect(action).toMatch(/const a = await getAdminAccess\(\);\s*return allows\(a, "any"\);/);
     // Takes no input, returns only a boolean.
     expect(action).toMatch(/export async function viewerIsAdmin\(\): Promise<boolean>/);
     const nav = src("src/components/site/member-nav.tsx");

@@ -1,6 +1,5 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { Upload } from "lucide-react";
-import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { uploadCounts, type SessionUploads } from "@/lib/attendance/data";
 import { formatShortDate, loc } from "@/lib/event-format";
@@ -8,6 +7,7 @@ import { BidiText } from "@/components/events/bidi-text";
 import { hintClass, panelClass, panelTitle, smallBtn } from "@/components/admin/styles";
 import { cn } from "@/lib/utils";
 import { AttendanceImport } from "./attendance-import";
+import { EventLink } from "./event-link";
 import { UploadSteps } from "./upload-steps";
 
 /**
@@ -46,9 +46,9 @@ export async function SessionUploadsList({ sessions }: { sessions: SessionUpload
                 <bdi dir="ltr" className="font-mono text-sm text-fg-muted">
                   {formatShortDate(s.event.starts_at, locale)}
                 </bdi>
-                <Link href={`/admin/events/${s.event.id}`} className="min-w-0 font-semibold text-fg underline-offset-4 hover:underline">
+                <EventLink id={s.event.id} className="min-w-0 font-semibold text-fg underline-offset-4 hover:underline">
                   <BidiText text={loc(s.event, "title", locale) ?? s.event.slug} />
-                </Link>
+                </EventLink>
                 {s.next ? (
                   <span className="rounded-full border border-border-accent px-2.5 py-0.5 text-xs text-brand-purple-soft">{t("nextSession")}</span>
                 ) : (

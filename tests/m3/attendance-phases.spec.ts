@@ -49,7 +49,7 @@ test.describe("attendance: before and after uploads", () => {
     expect(ui).toMatch(/phase === "before" \? t\("pickBefore"\) : phase === "after" \? t\("pickAfter"\) : t\("pick"\)/);
     expect(src("src/components/admin/attendance/session-uploads.tsx")).toMatch(/<AttendanceImport eventId=\{s\.event\.id\} phase=\{s\.phase\} \/>/);
     expect(src("src/components/admin/attendance/attendance-panel.tsx")).toMatch(/<AttendanceImport eventId=\{eventId\} phase=\{phase\} \/>/);
-    expect(src("src/app/[locale]/admin/attendance/page.tsx")).toMatch(/await requireAdmin\("\/admin\/attendance"\)/);
+    expect(src("src/app/[locale]/admin/attendance/page.tsx")).toMatch(/await requireAdmin\("\/admin\/attendance", "attendance"\)/);
   });
 
   // 25.11: each upload's numbers, to check against Luma (session 3's before upload: 41 / 29 / 12).

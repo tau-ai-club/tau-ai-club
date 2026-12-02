@@ -34,7 +34,8 @@ export const MANAGE_GROUPS: { key: string; parts: ManagePart[] }[] = [
     parts: [
       // The pre-session checklist (DECISIONS 01.12): founders tick and edit it, the owner reads it.
       { href: "/admin/checklist", key: "checklistTab", area: "board", quick: true },
-      { href: "/admin/attendance", key: "attendanceTab", area: "full", quick: true },
+      // The attendance job (DECISIONS 02.12) sees only this part; founders and the owner hold every job.
+      { href: "/admin/attendance", key: "attendanceTab", area: "attendance", quick: true },
       { href: "/admin/events", key: "eventsTab", area: "full" },
       { href: "/admin/venues", key: "venuesTab", area: "full" },
       { href: "/admin/speaker-profiles", key: "speakerProfilesTab", area: "full" },

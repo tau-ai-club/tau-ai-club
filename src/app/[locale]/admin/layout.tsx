@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
+import { allows } from "@/lib/auth/access";
 import { getAdminAccess, getViewer } from "@/lib/auth/viewer";
 import { ManageNav, type ManageNavGroup } from "@/components/admin/manage-nav";
 import { SignOutButton } from "@/components/auth/auth-buttons";
@@ -20,7 +21,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/[locale]/a
   const viewer = await getViewer();
   if (viewer.kind !== "member") return children;
   const access = await getAdminAccess();
-  if (!access.full && !access.material && !access.pair) return children;
+  if (!allows(access, "any")) return children;
   const [t, tc, locale] = await Promise.all([getTranslations("admin"), getTranslations("content"), getLocale()]);
   const groups: ManageNavGroup[] = MANAGE_GROUPS.map((g) => ({
     label: t(g.key),

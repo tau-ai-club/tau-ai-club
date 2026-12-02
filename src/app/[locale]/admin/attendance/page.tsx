@@ -11,6 +11,7 @@ import { AdminHeader } from "@/components/admin/admin-header";
 import { hintClass, panelClass, smallBtn } from "@/components/admin/styles";
 import { cn } from "@/lib/utils";
 import { AttendanceMark, RateBar } from "@/components/admin/attendance/attendance-mark";
+import { EventLink } from "@/components/admin/attendance/event-link";
 import { SessionUploadsList } from "@/components/admin/attendance/session-uploads";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/admin/attendance">): Promise<Metadata> {
@@ -27,7 +28,7 @@ export default async function AdminAttendancePage({ params }: PageProps<"/[local
   const { locale: l } = await params;
   const locale = l as Locale;
   setRequestLocale(locale);
-  await requireAdmin("/admin/attendance");
+  await requireAdmin("/admin/attendance", "attendance");
   const t = await getTranslations("attendance");
   const supabase = await createClient();
   const cohort = supabase ? await currentCohort(supabase) : null;
@@ -69,13 +70,13 @@ export default async function AdminAttendancePage({ params }: PageProps<"/[local
                   const imp = season.imports.get(e.id);
                   return (
                     <th key={e.id} scope="col" className="border-b border-border px-2 py-3 text-center font-medium whitespace-nowrap">
-                      <Link
-                        href={`/admin/events/${e.id}`}
+                      <EventLink
+                        id={e.id}
                         title={loc(e, "title", locale) ?? e.slug}
                         className="font-mono text-[0.8125rem] text-fg-muted underline-offset-4 hover:text-fg hover:underline"
                       >
                         <bdi>{formatShortDate(e.starts_at, locale)}</bdi>
-                      </Link>
+                      </EventLink>
                       <span className={cn("mt-0.5 block text-xs font-normal", imp ? "text-fg-muted" : "text-fg-subtle")}>
                         {imp ? t("guestsShort", { n: imp.guests_checked_in }) : t("notImported")}
                       </span>

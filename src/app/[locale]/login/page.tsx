@@ -3,6 +3,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { KeyRound, Mail, MailCheck, UserRoundCheck } from "lucide-react";
 import { Link, redirect } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
+import { allows } from "@/lib/auth/access";
 import { getAdminAccess, getViewer } from "@/lib/auth/viewer";
 import { safeNext } from "@/lib/auth/next-path";
 import { AuthAlert, AuthPanel, SignedInAs, SignOutButton } from "@/components/auth/auth-buttons";
@@ -25,7 +26,7 @@ function Steps({ on }: { on: 1 | 2 | 3 }) {
 /** Any admin access (DECISIONS 30.11): full, or an editor's own job; /admin sends them on. */
 async function viewerHasAdminAccess() {
   const a = await getAdminAccess();
-  return a.full || a.material || a.pair;
+  return allows(a, "any");
 }
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/login">): Promise<Metadata> {

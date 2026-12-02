@@ -12,7 +12,8 @@ const forbidden = () => new NextResponse("forbidden", { status: 403, headers: NO
 
 /**
  * GET ?cohort=<id> → the season's attendance grid as CSV (members × meetups, the same as
- * /admin/attendance). Admins only (is_admin() in the database). Member names only: no
+ * /admin/attendance). Founders, the owner and the attendance job (DECISIONS 02.12), as the
+ * database's my_admin_access() says; RLS checks the reads again. Member names only: no
  * emails, and nothing about non-member guests except their per-event count.
  */
 export async function GET(request: NextRequest) {
@@ -22,8 +23,9 @@ export async function GET(request: NextRequest) {
   const { supabase, apply } = rc;
   const { data: claims } = await supabase.auth.getClaims();
   if (!claims?.claims) return apply(forbidden());
-  const { data: isAdmin } = await supabase.rpc("is_admin");
-  if (isAdmin !== true) return apply(forbidden());
+  const { data: access } = await supabase.rpc("my_admin_access");
+  const row = (Array.isArray(access) ? access[0] : null) as { full_access?: boolean; attendance?: boolean } | null;
+  if (row?.attendance !== true && row?.full_access !== true) return apply(forbidden());
 
   const cohort = request.nextUrl.searchParams.get("cohort") ?? "";
   if (!UUID.test(cohort)) return apply(new NextResponse("bad cohort", { status: 400, headers: NO_STORE }));
