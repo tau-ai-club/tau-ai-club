@@ -4,6 +4,7 @@ import type { Locale } from "@/i18n/routing";
 import { FlyerChip } from "@/components/events/flyer-bits";
 import { PixelIcon } from "./pixel-icon";
 import { SectionHeading } from "./section-heading";
+import { cn } from "@/lib/utils";
 
 /**
  * Last year's speakers' companies and the club's partners, from the recruiting post. Names, except
@@ -66,8 +67,11 @@ export async function ClubAbout({ locale }: { locale: Locale }) {
         <NameRow
           label={t("partners")}
           names={[
-            { name: "Entrée Capital", lang: "en" as const, logo: { src: "/companies/entree-capital.svg", href: "https://entreecap.com/", newTab: t("partnerNewTab"), newTabLang: locale } },
-            { name: t("partnerTau"), lang: locale },
+            { name: "Entrée Capital", lang: "en" as const, logo: { src: "/companies/entree-capital.svg", href: "https://entreecap.com/", newTab: t("partnerNewTab"), newTabLang: locale, testid: "partner-entree", width: 58, height: 22, className: "h-[1.375rem]" } },
+            // The center's logo, the user's own image made white on clear so it reads on the dark site; its stacked
+            // layout (circles over the name) needs more height than a wordmark to stay legible. Links to the
+            // center's page on the university's own site.
+            { name: t("partnerTau"), lang: locale, logo: { src: "/companies/tau-entrepreneurship.png", href: "https://www.tau.ac.il/entrepreneurship", newTab: t("partnerNewTab"), newTabLang: locale, testid: "partner-tau", width: 374, height: 200, className: "h-12 sm:h-[3.25rem]" } },
           ]}
         />
       </div>
@@ -75,7 +79,7 @@ export async function ClubAbout({ locale }: { locale: Locale }) {
   );
 }
 
-type Name = { name: string; lang: string; logo?: { src: string; href: string; newTab: string; newTabLang: string } };
+type Name = { name: string; lang: string; logo?: { src: string; href: string; newTab: string; newTabLang: string; testid: string; width: number; height: number; className: string } };
 
 function NameRow({ label, names }: { label: string; names: Name[] }) {
   return (
@@ -91,11 +95,11 @@ function NameRow({ label, names }: { label: string; names: Name[] }) {
                 target="_blank"
                 rel="noopener noreferrer"
                 className="-my-1.5 inline-flex items-center rounded-sm py-1.5 opacity-90 transition-opacity duration-150 hover:opacity-100"
-                data-testid="partner-entree"
+                data-testid={logo.testid}
               >
                 {/* Their own file, as is (no recolouring): white lettering, their orange mark. */}
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={logo.src} alt={name} width={58} height={22} className="h-[1.375rem] w-auto" />
+                <img src={logo.src} alt={name} width={logo.width} height={logo.height} className={cn("w-auto", logo.className)} />
                 <span className="sr-only" lang={logo.newTabLang}>
                   {logo.newTab}
                 </span>
