@@ -25,7 +25,7 @@ export const photoPath = (slug: string, uuid: string, ext: PhotoExt) => `${slug}
 /** The format of an object name we issued for this meeting, or null for anything else. */
 export function photoPathExt(slug: string, path: string): PhotoExt | null {
   if (!/^[a-z0-9][a-z0-9-]*$/.test(slug)) return null;
-  const m = new RegExp(`^${slug}/${UUID_RE}\.(jpg|png|webp)$`).exec(String(path ?? ""));
+  const m = new RegExp(`^${slug}/${UUID_RE}\\.(jpg|png|webp)$`).exec(String(path ?? ""));
   return m ? (m[1] as PhotoExt) : null;
 }
 

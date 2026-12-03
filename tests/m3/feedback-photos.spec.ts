@@ -48,6 +48,9 @@ test.describe("source and rules", () => {
     for (const bad of [`other/${UUID}.jpg`, `fb-past/${UUID}.gif`, "fb-past/../x.jpg", `fb-past/${UUID}.jpg/x`, "fb-past/not-a-uuid.jpg", `_incoming/${UUID}.jpg`, `fb-past/${UUID}.JPG`])
       expect(photoPathExt("fb-past", bad), bad).toBeNull();
     expect(photoPathExt("../x", `../x/${UUID}.jpg`)).toBeNull();
+    // The dot is a real dot, as in the database: another character in its place is refused.
+    for (const ext of ["jpg", "png", "webp"]) expect(photoPathExt("fb-past", `fb-past/${UUID}x${ext}`), ext).toBeNull();
+    expect(photoPathExt("fb-past", `fb-past/${UUID}-jpg`)).toBeNull();
     const pad = (a: number[]) => Uint8Array.from([...a, ...Array(16).fill(0)]);
     expect(checkPhotoBytes("jpg", pad([0xff, 0xd8, 0xff, 0xe0]))).toBe(true);
     expect(checkPhotoBytes("png", pad([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))).toBe(true);

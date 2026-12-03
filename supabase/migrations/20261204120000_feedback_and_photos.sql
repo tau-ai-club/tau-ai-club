@@ -266,7 +266,8 @@ begin
     raise exception 'too_many_photos' using errcode = '54000';
   end if;
   insert into public.meeting_photos (event_id, path, sort, uploaded_by)
-  values (p_event, p_path, (select coalesce(max(p.sort), 0) + 1 from public.meeting_photos p where p.event_id = p_event), public.current_member_id())
+  values (p_event, p_path, (select min(g) from generate_series(1, 10) g
+            where not exists (select 1 from public.meeting_photos p where p.event_id = p_event and p.sort = g)), public.current_member_id())
   returning id into v_id;
   return v_id;
 end;
@@ -282,10 +283,18 @@ security definer
 set search_path = ''
 as $$
 declare
-  v_path text;
+  v_path  text;
+  v_event uuid;
 begin
   perform public.assert_photos_job();
-  delete from public.meeting_photos p where p.id = p_id returning p.path into v_path;
+  delete from public.meeting_photos p where p.id = p_id returning p.path, p.event_id into v_path, v_event;
+  -- Close the gap (1..n again), so the order stays tidy; photos_register also takes the lowest free place.
+  if v_event is not null then
+    update public.meeting_photos p set sort = o.n
+    from (select q.id, (row_number() over (order by q.sort))::smallint as n
+          from public.meeting_photos q where q.event_id = v_event) o
+    where p.id = o.id and p.sort <> o.n;
+  end if;
   return v_path;
 end;
 $$;

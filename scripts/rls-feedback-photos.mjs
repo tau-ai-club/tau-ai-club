@@ -226,6 +226,26 @@ export async function runFeedbackPhotosChecks(db, check) {
   check(ok(await as("pho", REG, [past, objs[10]])), L("then there's room for another"));
   check((await as("pho", "select public.photos_remove($1) as p", [idsNow[0]])).rows?.[0]?.p === null, L("removing it again is empty, not an error"));
 
+  // After removals, in any order, the meeting can always get back to 10 (the sort check allows 1..10).
+  const sorts = async () => (await as("pho", "select sort from public.meeting_photos where event_id = $1 order by sort", [past])).rows.map((r) => r.sort);
+  const newObj = async () => {
+    const path = (await db.query("select 'fb-past/' || gen_random_uuid() || '.jpg' as p")).rows[0].p;
+    await db.query("insert into storage.objects (bucket_id, name) values ('meeting-photos', $1)", [path]);
+    return path;
+  };
+  const bySort = async (n) => (await as("pho", "select id from public.meeting_photos where event_id = $1 and sort = $2", [past, n])).rows[0].id;
+  const ONE_TO = (n) => JSON.stringify(Array.from({ length: n }, (_, i) => i + 1));
+  check(JSON.stringify(await sorts()) === ONE_TO(10), L("full again: places 1 to 10"));
+  check(ok(await as("pho", "select public.photos_remove($1)", [await bySort(3)])) && JSON.stringify(await sorts()) === ONE_TO(9), L("removing one from the middle closes the gap"));
+  check(ok(await as("pho", REG, [past, await newObj()])) && JSON.stringify(await sorts()) === ONE_TO(10), L("then the next upload fits (back to 10)"));
+  for (const n of [10, 1, 5]) check(ok(await as("pho", "select public.photos_remove($1)", [await bySort(n)])), L(`removes the photo at place ${n}`));
+  for (let i = 0; i < 3; i++) check(ok(await as("pho", REG, [past, await newObj()])), L(`re-adds photo ${i + 1} of 3`));
+  check(JSON.stringify(await sorts()) === ONE_TO(10), L("after removals in any order, back to exactly 1 to 10"));
+  // Even if a gap is there (made as superuser), the next upload takes the lowest free place, never 11.
+  await db.query("delete from public.meeting_photos where sort = 4 and event_id = $1", [past]);
+  check(ok(await as("pho", REG, [past, await newObj()])), L("a gap left in the numbers doesn't block the next upload"));
+  check(JSON.stringify(await sorts()) === ONE_TO(10), L("it takes the gap: places 1 to 10, never 11"));
+
   // ---- what the holder does NOT get -----------------------------------------------------------------------------------------
   const CLOSED = ["member_emails", "member_luma_emails", "admin_jobs", "founders", "founder_tasks", "member_contacts", "pair_rounds", "speaker_contacts"];
   for (const t of CLOSED) check(none(await as("pho", `select * from public.${t}`)), L(`reads no ${t}`));
