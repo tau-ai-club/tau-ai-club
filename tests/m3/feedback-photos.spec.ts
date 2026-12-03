@@ -16,7 +16,6 @@ const UUID = "0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d";
 
 for (const prefix of ["", "/en"]) {
   for (const [path, enc] of [
-    ["/feedback", "%2Ffeedback"],
     ["/photos", "%2Fphotos"],
     ["/admin/photos", "%2Fadmin%2Fphotos"],
     ["/admin/feedback", "%2Fadmin%2Ffeedback"],
@@ -25,7 +24,7 @@ for (const prefix of ["", "/en"]) {
       const res = await page.goto(`${prefix}${path}`);
       await expect(page).toHaveURL(new RegExp(`${prefix}/login\\?next=${enc}$`));
       expect(res?.status()).toBeLessThan(500);
-      for (const id of ["feedback-meeting", "photos-meeting", "meeting-photo", "feedback-result", "admin-photo", "album-link"]) await expect(page.getByTestId(id)).toHaveCount(0);
+      for (const id of ["feedback-card", "feedback-dialog", "photos-chip", "meeting-photo", "feedback-result", "admin-photo", "album-link"]) await expect(page.getByTestId(id)).toHaveCount(0);
     });
   }
 }
@@ -123,21 +122,47 @@ test.describe("source and rules", () => {
     expect(code("src/components/admin/photos/photo-uploader.tsx")).not.toMatch(/drive\.google/);
   });
 
-  test("the member pages are members-only placeholders: no admin data, no Drive reads, nobody else's answer", () => {
-    const fp = code("src/app/[locale]/feedback/page.tsx");
-    expect(fp).toMatch(/await requireMember\("\/feedback"\)/);
-    expect(fp).not.toMatch(/member_id|admin_feedback_results|full_name|email/);
-    const fa = code("src/app/[locale]/feedback/actions.ts");
-    expect(fa).toMatch(/viewer\?\.kind === "member"/);
-    expect(fa).toMatch(/rpc\("save_my_feedback"/);
-    expect(fa).not.toMatch(/\.from\("meeting_feedback"\)/);
+  test("the members' pages (designer's looks, 03.12): photos A+B, feedback 2; members only; no photo count anywhere", () => {
     const pp = code("src/app/[locale]/photos/page.tsx");
     expect(pp).toMatch(/await requireMember\("\/photos"\)/);
-    expect(pp).toMatch(/rel="noopener noreferrer"/);
     expect(pp).not.toMatch(/fetch\(/);
+    const col = code("src/components/photos/meeting-collage.tsx");
+    expect(col).toMatch(/rel="noopener noreferrer"/);
+    expect(col).toMatch(/data-testid="collage-info"/); // the number square: meeting number, date, title
+    expect(col).toMatch(/data-testid="album-link"/); // the Drive square
+    expect(col).toMatch(/STEPS: Record<number, number\[\]>/); // stepped columns
+    expect(col).toMatch(/stroke="currentColor"/); // thin diagonal lines
+    expect(col).toMatch(/showModal\(\)/); // the open-photo view
+    // No photo count: not in the collage, the page, the open-photo view or the texts.
+    expect(col).not.toMatch(/\{photos\.length\}|\{index \+ 1\} \/ |\/ \$\{photos\.length/);
+    expect(pp).not.toMatch(/\{photos\.length\}|photoCount/);
+    for (const lang of ["he", "en"]) {
+      const m = JSON.parse(read(`messages/${lang}.json`)).photos;
+      for (const k of ["lead", "title", "emptyTitle", "emptyBody", "driveFolder", "meetingNo"]) expect(m[k], `${lang}.${k}`).not.toMatch(/\{count\}|\{total\}|\b10\b|עשר|\bten\b/i);
+    }
     const route = code("src/app/api/photos/[id]/route.ts");
     expect(route).toMatch(/createSignedUrl\(photo\.path, 60\)/);
     expect(route).toMatch(/hasAuthCookie/);
+    // Feedback: the card is the score row, a tap saves and opens the popup at the two note steps, each with a skip.
+    const fa = code("src/app/[locale]/feedback/actions.ts");
+    expect(fa).toMatch(/viewer\.kind === "member"/);
+    expect(fa).toMatch(/rpc\("save_my_feedback"/);
+    expect(fa).toMatch(/from\("meeting_feedback"\)\.select\("score, improve_note, keep_note"\)\.eq\("event_id", eventId\)/); // my own row only (RLS)
+    expect(fa).not.toMatch(/member_id|admin_feedback_results|full_name|email/);
+    const card = code("src/components/feedback/feedback-card.tsx");
+    expect(card).toMatch(/startStep=\{2\}/);
+    expect(card).toMatch(/tau_member=1/);
+    const dlg = code("src/components/feedback/feedback-dialog.tsx");
+    expect((dlg.match(/data-testid="feedback-skip"/g) ?? []).length).toBe(2);
+    expect(dlg).toMatch(/showModal\(\)/);
+    expect(dlg).toMatch(/<AnonPill \/>/);
+    const popup = code("src/components/feedback/feedback-popup.tsx");
+    expect(popup).toMatch(/tau_member=1/);
+    expect(popup).toMatch(/myPendingFeedback\(\)/);
+    expect(popup).toMatch(/localStorage\.setItem\(KEY\(e\.id\), "1"\)/); // once per meeting on this device
+    expect(popup).toMatch(/whats-new-popup/); // one dialog at a time
+    expect(code("src/app/[locale]/layout.tsx")).toMatch(/<FeedbackPopup \/>/);
+    expect(code("src/app/[locale]/events/[slug]/page.tsx")).toMatch(/authOn && \(past \|\| live\) && <FeedbackCard eventId=\{event\.id\}/);
   });
 
   test("the founders' results screen reads only the anonymous function, and is full access", () => {
@@ -153,8 +178,8 @@ test.describe("source and rules", () => {
     for (const ns of ["photos", "feedback"]) expect(Object.keys(he[ns]).sort(), ns).toEqual(Object.keys(en[ns]).sort());
     expect(he.admin.photosTab && he.admin.feedbackTab && en.admin.photosTab && en.admin.feedbackTab).toBeTruthy();
     for (const f of [
-      "src/app/[locale]/admin/photos/page.tsx", "src/app/[locale]/admin/feedback/page.tsx", "src/app/[locale]/feedback/page.tsx",
-      "src/app/[locale]/photos/page.tsx", "src/components/admin/photos/photo-uploader.tsx",
+      "src/app/[locale]/admin/photos/page.tsx", "src/app/[locale]/admin/feedback/page.tsx", "src/app/[locale]/photos/page.tsx", "src/components/admin/photos/photo-uploader.tsx", "src/components/photos/meeting-collage.tsx",
+      "src/components/feedback/feedback-dialog.tsx", "src/components/feedback/feedback-card.tsx",
     ]) {
       const s = code(f);
       expect(s, f).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);

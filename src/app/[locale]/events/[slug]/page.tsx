@@ -29,6 +29,7 @@ import { SpeakerContactLinks } from "@/components/events/speaker-contact-links";
 import { authEnabled } from "@/lib/supabase/config";
 import { requireMember } from "@/lib/auth/viewer";
 import { BidiText } from "@/components/events/bidi-text";
+import { FeedbackCard } from "@/components/feedback/feedback-card";
 
 export const revalidate = 300;
 
@@ -327,6 +328,9 @@ export default async function EventPage({ params }: PageProps<"/[locale]/events/
               <EventActions event={event} className="sm:max-w-md" />
             )}
           </section>
+
+          {/* Members only, once the meeting has started: the score row (DECISIONS 03.12). A client island, so this stays cached HTML. */}
+          {authOn && (past || live) && <FeedbackCard eventId={event.id} title={title} />}
         </div>
 
         {/* ---------- Previous / next meetup ---------- */}
