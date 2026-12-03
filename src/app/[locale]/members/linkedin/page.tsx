@@ -4,6 +4,8 @@ import type { Locale } from "@/i18n/routing";
 import { requireMember } from "@/lib/auth/viewer";
 import { createClient } from "@/lib/supabase/server";
 import { getLinkedinMembers } from "@/lib/members/linkedin";
+import { daysSince, isNewLink, israelDay } from "@/lib/members/linkedin-new";
+import { getNow } from "@/lib/events";
 import { signPhotos } from "@/lib/members/photos";
 import { MembersEyebrow } from "@/components/members/members-eyebrow";
 import { MembersViews } from "@/components/members/members-views";
@@ -32,13 +34,26 @@ export default async function MembersLinkedinPage({ params }: PageProps<"/[local
   const supabase = await createClient();
   const list = supabase ? await getLinkedinMembers(supabase, viewer.member.id) : null;
   const photos = list?.length ? await signPhotos(supabase!, list.map((m) => m.photo_url)) : new Map<string, string>();
-  const rows = (list ?? []).map((m) => ({
-    id: m.id,
-    full_name: m.full_name,
-    subline: [m.year ? tp("yearN", { n: m.year }) : null, m.faculty].filter(Boolean).join(" · "),
-    photo: m.photo_url ? (photos.get(m.photo_url) ?? null) : null,
-    linkedin: m.linkedin,
-  }));
+  // New = added (or changed to a new address) in the last 30 days, Israel days (DECISIONS 03.12).
+  // Newest first on top; the rest keep the directory's order.
+  const today = israelDay(getNow());
+  const days = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
+  const addedOn = new Map((list ?? []).map((m) => [m.id, m.added_on]));
+  const age = (id: string) => (isNewLink(addedOn.get(id), today) ? daysSince(addedOn.get(id)!, today) : Infinity);
+  const rows = (list ?? [])
+    .map((m) => {
+      const fresh = isNewLink(m.added_on, today);
+      return {
+        id: m.id,
+        full_name: m.full_name,
+        subline: [m.year ? tp("yearN", { n: m.year }) : null, m.faculty].filter(Boolean).join(" · "),
+        photo: m.photo_url ? (photos.get(m.photo_url) ?? null) : null,
+        linkedin: m.linkedin,
+        fresh,
+        when: fresh ? t("linkedinAdded", { when: days.format(-daysSince(m.added_on!, today), "day") }) : null,
+      };
+    })
+    .sort((a, b) => age(a.id) - age(b.id));
 
   return (
     <div className="relative isolate">
@@ -49,7 +64,7 @@ export default async function MembersLinkedinPage({ params }: PageProps<"/[local
             <PixelIcon glyph="people" className="h-8 w-auto md:h-10" />
             {t("title")}
           </h1>
-          <MembersViews current="linkedin" />
+          <MembersViews current="linkedin" viewerId={viewer.member.id} newIds={rows.filter((r) => r.fresh).map((r) => r.id)} />
         </header>
 
         <section aria-labelledby="linkedin-heading" className="grid max-w-3xl gap-4">
