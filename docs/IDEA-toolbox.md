@@ -2,6 +2,8 @@
 
 Interview with the user, 04.12. Status: spec. No code yet.
 
+> **Update 04.12 (user):** members add the tools themselves and they go live at once. We only build the place, with no seeded list. Admins (founders + the 'tools' job) can edit or hide any item, and members can report one. The 'Who adds' and 'First content' sections below are replaced by this.
+
 ## Problem
 Club members hear about useful Claude skills, agents and plugins at meetups, but there's no single place to find good ones, know which are safe and worth it, and learn how to use them.
 
