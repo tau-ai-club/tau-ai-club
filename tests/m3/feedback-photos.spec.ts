@@ -143,19 +143,19 @@ test.describe("source and rules", () => {
     const route = code("src/app/api/photos/[id]/route.ts");
     expect(route).toMatch(/createSignedUrl\(photo\.path, 60\)/);
     expect(route).toMatch(/hasAuthCookie/);
-    // Feedback: the card is the score row, a tap saves and opens the popup at the two note steps, each with a skip.
+    // Feedback (look 1, one form): all three questions together in the card and in the popup; score required.
     const fa = code("src/app/[locale]/feedback/actions.ts");
     expect(fa).toMatch(/viewer\.kind === "member"/);
     expect(fa).toMatch(/rpc\("save_my_feedback"/);
     expect(fa).toMatch(/from\("meeting_feedback"\)\.select\("score, improve_note, keep_note"\)\.eq\("event_id", eventId\)/); // my own row only (RLS)
     expect(fa).not.toMatch(/member_id|admin_feedback_results|full_name|email/);
-    const card = code("src/components/feedback/feedback-card.tsx");
-    expect(card).toMatch(/startStep=\{2\}/);
-    expect(card).toMatch(/tau_member=1/);
-    const dlg = code("src/components/feedback/feedback-dialog.tsx");
-    expect((dlg.match(/data-testid="feedback-skip"/g) ?? []).length).toBe(2);
-    expect(dlg).toMatch(/showModal\(\)/);
-    expect(dlg).toMatch(/<AnonPill \/>/);
+    const form = code("src/components/feedback/feedback-form.tsx");
+    expect(form).toMatch(/disabled=\{score < 1 \|\| busy\}/); // score required
+    expect((form.match(/note\("(improve|keep)"/g) ?? []).length).toBe(2); // the two optional notes
+    for (const f of ["src/components/feedback/feedback-card.tsx", "src/components/feedback/feedback-dialog.tsx"]) expect(code(f), f).toMatch(/<FeedbackForm/);
+    expect(code("src/components/feedback/feedback-card.tsx")).toMatch(/tau_member=1/);
+    expect(code("src/components/feedback/feedback-dialog.tsx")).toMatch(/showModal\(\)/);
+    expect(code("src/components/feedback/feedback-dialog.tsx")).toMatch(/<AnonPill \/>/);
     const popup = code("src/components/feedback/feedback-popup.tsx");
     expect(popup).toMatch(/tau_member=1/);
     expect(popup).toMatch(/myPendingFeedback\(\)/);

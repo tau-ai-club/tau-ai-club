@@ -53,5 +53,5 @@ export function FeedbackPopup() {
   }, [member, skip]);
 
   if (!ev) return null;
-  return <FeedbackDialog eventId={ev.id} title={loc(ev, "title", locale) ?? ""} startStep={1} initial={{ score: 0, improve: "", keep: "" }} onClose={() => setEv(null)} />;
+  return <FeedbackDialog eventId={ev.id} title={loc(ev, "title", locale) ?? ""} onClose={() => setEv(null)} />;
 }

@@ -330,7 +330,7 @@ export default async function EventPage({ params }: PageProps<"/[locale]/events/
           </section>
 
           {/* Members only, once the meeting has started: the score row (DECISIONS 03.12). A client island, so this stays cached HTML. */}
-          {authOn && (past || live) && <FeedbackCard eventId={event.id} title={title} />}
+          {authOn && (past || live) && <FeedbackCard eventId={event.id} />}
         </div>
 
         {/* ---------- Previous / next meetup ---------- */}
