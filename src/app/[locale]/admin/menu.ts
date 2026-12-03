@@ -48,6 +48,7 @@ export const MANAGE_GROUPS: { key: string; parts: ManagePart[] }[] = [
       { href: "/admin/pair", key: "pairTab", area: "pair" },
       { href: "/admin/members", key: "membersTab", area: "full" },
       { href: "/admin/initiatives", key: "initiativesTab", area: "full" },
+      { href: "/admin/whats-new", key: "whatsNewTab", area: "full" },
     ],
   },
 ];
