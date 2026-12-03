@@ -13,6 +13,7 @@ Open questions (not decided yet) live in `docs/OPEN-QUESTIONS.md`.
 
 | Date | Decision | Area | Where it lives |
 |---|---|---|---|
+| 03.12 | **The 'בשיתוף' partners line moves to the end of the home page** (just before the footer), with the Entrée Capital and TAU Entrepreneurship Center logos as they are. | Home | / |
 | 03.12 | **The 'בשנה שעברה נפגשנו עם' strip is removed from the home page** (replaces the marquee decision made the same day): this year's speakers already show who comes. The 'בשיתוף' partners line (Entrée Capital + TAU Entrepreneurship Center logos) stays. | Home | / |
 | 03.12 | **The dial keeps only the dial:** the 'הבא' and 'קודם' buttons are removed. | Home | / |
 | 03.12 | **Meeting photos are reachable from the members page (/members)**, not only from the what's-new popup. The photos job also goes to the social media lead (member id a2fdc148…). | Members, Admin | /members, /photos |
