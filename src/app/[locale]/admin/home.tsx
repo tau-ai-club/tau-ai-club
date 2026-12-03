@@ -294,6 +294,22 @@ export async function ManageHome({ locale, meId, firstName, guide }: { locale: L
           )}
         </section>
       </div>
+
+      {/* The meeting photos (DECISIONS 03.12): upload up to 10 per meeting and set the Drive link. */}
+      {(
+        <section aria-labelledby="home-photos" className={cn(panelClass, "flex flex-wrap items-center justify-between gap-x-6 gap-y-3 p-4 sm:p-5")} data-testid="home-photos">
+          <div className="grid gap-1">
+            <h2 id="home-photos" className={cn(panelTitle, "m-0")}>
+              {t("photosTitle")}
+            </h2>
+            <p className="m-0 max-w-[60ch] text-fg-muted">{t("photosBody")}</p>
+          </div>
+          <Link href="/admin/photos" className="btn btn-primary h-11 px-5 text-sm" data-testid="home-photos-link">
+            {t("photosLink")}
+            <Arrow aria-hidden />
+          </Link>
+        </section>
+      )}
     </div>
   );
 }

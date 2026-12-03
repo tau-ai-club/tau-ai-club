@@ -1125,7 +1125,8 @@
     "linkedinMapDone": "Marked",
     "linkedinMapTodo": "Not yet",
     "linkedinNewTag": "New",
-    "linkedinCutoff": "Up to here: the last 14 days · below, before that"
+    "linkedinCutoff": "Up to here: the last 14 days · below, before that",
+    "viewPhotos": "Meeting photos"
   },
   "stalePage": {
     "title": "This page is out of date.",
@@ -1367,7 +1368,10 @@
     "squareDone": "done",
     "squareDoing": "in progress",
     "squareTodo": "to do",
-    "squareLate": "late"
+    "squareLate": "late",
+    "photosTitle": "Meeting photos",
+    "photosBody": "Upload chosen photos for each meeting and set the Drive folder link. Members see them in the members area.",
+    "photosLink": "To the meeting photos"
   },
   "checklist": {
     "metaTitle": "Session checklist",

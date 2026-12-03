@@ -1,20 +1,22 @@
 import { getTranslations } from "next-intl/server";
-import { Link2, Users } from "lucide-react";
+import { Images, Link2, Users } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import { LinkedinNewChip } from "./linkedin-new-chip";
 
 /**
- * The two views of the members area, side by side under the title: everyone, and "Connect on
- * LinkedIn" (25.11). Inside /members, not a new top-level nav item. The LinkedIn tab carries
+ * The views of the members area, side by side under the title: everyone, "Connect on LinkedIn"
+ * (25.11) and the meeting photos (03.12). Inside /members, not a new top-level nav item. The LinkedIn tab carries
  * "n new" (DECISIONS 03.12): the new people this viewer hasn't marked yet (their marks are in
  * this browser, so the chip is a client island).
  */
-export async function MembersViews({ current, viewerId, newIds = [] }: { current: "all" | "linkedin"; viewerId?: string; newIds?: string[] }) {
+export async function MembersViews({ current, viewerId, newIds = [] }: { current: "all" | "linkedin" | "photos"; viewerId?: string; newIds?: string[] }) {
   const t = await getTranslations("directory");
   const views = [
     { key: "all", href: "/members", label: t("viewAll"), Icon: Users },
     { key: "linkedin", href: "/members/linkedin", label: t("viewLinkedin"), Icon: Link2 },
+    // The meeting photos (DECISIONS 03.12): a view of the members area, like the other two.
+    { key: "photos", href: "/photos", label: t("viewPhotos"), Icon: Images },
   ] as const;
   return (
     <nav aria-label={t("viewsLabel")} data-testid="members-views">

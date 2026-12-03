@@ -143,6 +143,10 @@ test.describe("source and rules", () => {
     const route = code("src/app/api/photos/[id]/route.ts");
     expect(route).toMatch(/createSignedUrl\(photo\.path, 60\)/);
     expect(route).toMatch(/hasAuthCookie/);
+    // Entry points (03.12): the members' tabs carry the photos, and the management home links the screen.
+    expect(code("src/components/members/members-views.tsx")).toMatch(/href: "\/photos"/);
+    expect(code("src/app/[locale]/photos/page.tsx")).toMatch(/<MembersViews current="photos"/);
+    expect(code("src/app/[locale]/admin/home.tsx")).toMatch(/href="\/admin\/photos"/);
     // Feedback (look 1, one form): all three questions together in the card and in the popup; score required.
     const fa = code("src/app/[locale]/feedback/actions.ts");
     expect(fa).toMatch(/viewer\.kind === "member"/);

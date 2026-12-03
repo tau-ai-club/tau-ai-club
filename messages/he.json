@@ -1125,7 +1125,8 @@
     "linkedinMapDone": "סימנתם",
     "linkedinMapTodo": "עוד לא",
     "linkedinNewTag": "חדש",
-    "linkedinCutoff": "עד כאן: 14 הימים האחרונים · מכאן ומטה, לפני כן"
+    "linkedinCutoff": "עד כאן: 14 הימים האחרונים · מכאן ומטה, לפני כן",
+    "viewPhotos": "תמונות מהמפגשים"
   },
   "stalePage": {
     "title": "הדף לא מעודכן.",
@@ -1367,7 +1368,10 @@
     "squareDone": "בוצע",
     "squareDoing": "בעבודה",
     "squareTodo": "לעשות",
-    "squareLate": "באיחור"
+    "squareLate": "באיחור",
+    "photosTitle": "תמונות מהמפגשים",
+    "photosBody": "מעלים לכל מפגש תמונות נבחרות ומגדירים את הקישור לתיקיית הדרייב. החברים רואים אותן באזור החברים.",
+    "photosLink": "לתמונות המפגשים"
   },
   "checklist": {
     "metaTitle": "צ׳קליסט מפגשים",
