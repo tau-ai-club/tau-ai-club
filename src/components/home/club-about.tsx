@@ -3,25 +3,7 @@ import { RevealOnScroll } from "@/components/motion/reveal-on-scroll";
 import type { Locale } from "@/i18n/routing";
 import { FlyerChip } from "@/components/events/flyer-bits";
 import { PixelIcon } from "./pixel-icon";
-import { LogoMarquee } from "./logo-marquee";
 import { SectionHeading } from "./section-heading";
-import { cn } from "@/lib/utils";
-
-/**
- * Last year's speakers' companies and the club's partners, from the recruiting post.
- *   * "Met with" (DECISIONS 03.12, look C): the companies' official logos (wordmark versions, in
- *     public/companies/wordmarks) in one white tone as a slow marquee (logo-marquee.tsx). The heights are
- *     tuned so no logo outweighs another; the first number is the desktop height, the second the phone's.
- *   * Partners: Entrée Capital and the TAU Entrepreneurship Center as logos too (03.12), each linking to
- *     its own site in a new tab.
- */
-const MET_WITH = [
-  { name: "Herzog Fox & Neeman", src: "/companies/wordmarks/herzog-fox-neeman.png", w: 494, h: 284, className: "h-[2.375rem] sm:h-[2.875rem]" },
-  { name: "Aleph", src: "/companies/wordmarks/aleph.svg", w: 112, h: 28, className: "h-[1.125rem] sm:h-[1.375rem]" },
-  { name: "MongoDB", src: "/companies/wordmarks/mongodb.svg", w: 1113, h: 300, className: "h-6 sm:h-[1.875rem]" },
-  { name: "Microsoft", src: "/companies/wordmarks/microsoft.svg", w: 338, h: 72, className: "h-[1.375rem] sm:h-[1.625rem]" },
-  { name: "Google", src: "/companies/wordmarks/google.svg", w: 272, h: 92, className: "h-6 sm:h-[1.875rem]" },
-] as const;
 
 /**
  * "About the club", in the club's own words from the cohort 02 recruiting post
@@ -71,58 +53,6 @@ export async function ClubAbout({ locale }: { locale: Locale }) {
           </li>
         ))}
       </ul>
-
-      <div className="mt-7 grid gap-4 border-t border-border pt-6">
-        <div className="grid gap-2">
-          <p className="text-[0.8125rem] text-fg-subtle">{t("metWith")}</p>
-          <LogoMarquee label={t("metWith")} logos={MET_WITH} />
-        </div>
-        <NameRow
-          label={t("partners")}
-          names={[
-            { name: "Entrée Capital", lang: "en" as const, logo: { src: "/companies/entree-capital.svg", href: "https://entreecap.com/", newTab: t("partnerNewTab"), newTabLang: locale, testid: "partner-entree", width: 58, height: 22, className: "h-[1.375rem]" } },
-            // The center's logo, the user's own image made white on clear so it reads on the dark site; its stacked
-            // layout (circles over the name) needs more height than a wordmark to stay legible. Links to the
-            // center's page on the university's own site.
-            { name: t("partnerTau"), lang: locale, logo: { src: "/companies/tau-entrepreneurship.png", href: "https://www.tau.ac.il/entrepreneurship", newTab: t("partnerNewTab"), newTabLang: locale, testid: "partner-tau", width: 374, height: 200, className: "h-12 sm:h-[3.25rem]" } },
-          ]}
-        />
-      </div>
     </section>
-  );
-}
-
-type Name = { name: string; lang: string; logo?: { src: string; href: string; newTab: string; newTabLang: string; testid: string; width: number; height: number; className: string } };
-
-function NameRow({ label, names }: { label: string; names: Name[] }) {
-  return (
-    <div className="grid gap-2">
-      <p className="text-[0.8125rem] text-fg-subtle">{label}</p>
-      <ul className="flex flex-wrap items-center gap-y-1.5 text-[1.0625rem] font-semibold text-fg-muted">
-        {names.map(({ name, lang, logo }, i) => (
-          <li key={name} lang={lang} className="flex items-center whitespace-nowrap">
-            {i > 0 && <span aria-hidden className="mx-3.5 size-[5px] bg-brand-purple-deeper" />}
-            {logo ? (
-              <a
-                href={logo.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="-my-1.5 inline-flex items-center rounded-sm py-1.5 opacity-90 transition-opacity duration-150 hover:opacity-100"
-                data-testid={logo.testid}
-              >
-                {/* Their own file, as is (no recolouring): white lettering, their orange mark. */}
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={logo.src} alt={name} width={logo.width} height={logo.height} className={cn("w-auto", logo.className)} />
-                <span className="sr-only" lang={logo.newTabLang}>
-                  {logo.newTab}
-                </span>
-              </a>
-            ) : (
-              name
-            )}
-          </li>
-        ))}
-      </ul>
-    </div>
   );
 }

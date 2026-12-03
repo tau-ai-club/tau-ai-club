@@ -45,3 +45,27 @@ for (const [prefix, newTab, alt] of [
     await expect(page.getByText(alt, { exact: true })).toHaveCount(0);
   });
 }
+
+// DECISIONS 03.12: the "בשיתוף" partners line is the last thing on the home page before the footer, and the
+// "met with last year" strip is gone.
+for (const prefix of ["", "/en"]) {
+  test(`${prefix || "/"}: the partners line is at the end of the page, before the footer; no 'met with' strip`, async ({ page }) => {
+    await page.goto(prefix || "/");
+    const order = await page.evaluate(() => {
+      const p = document.querySelector('[data-testid="club-partners"]');
+      const about = document.querySelector('[data-testid="club-about"]');
+      const founders = [...document.querySelectorAll("section")].filter((s) => s !== p && s !== about).pop();
+      const footer = document.querySelector("footer");
+      return {
+        one: document.querySelectorAll('[data-testid="club-partners"]').length,
+        afterEverything: !!(founders && founders.compareDocumentPosition(p!) & Node.DOCUMENT_POSITION_FOLLOWING),
+        beforeFooter: !!(p!.compareDocumentPosition(footer!) & Node.DOCUMENT_POSITION_FOLLOWING),
+        notInAbout: !about!.contains(p),
+        noMarquee: document.querySelector('[data-testid="logo-marquee"]') === null,
+      };
+    });
+    expect(order).toEqual({ one: 1, afterEverything: true, beforeFooter: true, notInAbout: true, noMarquee: true });
+    await expect(page.getByText(/נפגשנו עם|we met with/i)).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  });
+}
