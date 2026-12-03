@@ -1,0 +1,161 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { expect, test } from "@playwright/test";
+import { MAX_PHOTOS, MAX_PHOTO_BYTES, checkPhotoBytes, isDriveUrl, photoExt, photoPath, photoPathExt } from "../../src/lib/photos/rules";
+import { NOTE_MAX, feedbackErrorKey, parseScore } from "../../src/lib/feedback/rules";
+
+// Meeting feedback and meeting photos (DECISIONS 03.12). This setup can't reach Supabase, so everyone is
+// a guest here: every page of it must turn guests away, and the rest is checked on the source, the SQL
+// text and the pure rules (the database side is in scripts/rls-feedback-photos.mjs).
+
+const ROOT = resolve(__dirname, "../..");
+const read = (p: string) => readFileSync(resolve(ROOT, p), "utf8");
+const code = (p: string) => read(p).replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "");
+const SQL = "supabase/migrations/20261204120000_feedback_and_photos.sql";
+const UUID = "0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d";
+
+for (const prefix of ["", "/en"]) {
+  for (const [path, enc] of [
+    ["/feedback", "%2Ffeedback"],
+    ["/photos", "%2Fphotos"],
+    ["/admin/photos", "%2Fadmin%2Fphotos"],
+    ["/admin/feedback", "%2Fadmin%2Ffeedback"],
+  ] as const) {
+    test(`guests are sent to log in from ${prefix}${path}, with nothing of it in the page`, async ({ page }) => {
+      const res = await page.goto(`${prefix}${path}`);
+      await expect(page).toHaveURL(new RegExp(`${prefix}/login\\?next=${enc}$`));
+      expect(res?.status()).toBeLessThan(500);
+      for (const id of ["feedback-meeting", "photos-meeting", "meeting-photo", "feedback-result", "admin-photo", "album-link"]) await expect(page.getByTestId(id)).toHaveCount(0);
+    });
+  }
+}
+
+test("a guest gets no photo from /api/photos/<id>", async ({ request }) => {
+  const res = await request.get(`/api/photos/${UUID}`, { maxRedirects: 0 });
+  expect(res.status()).toBe(403);
+  expect(res.headers()["cache-control"]).toMatch(/no-store/);
+  expect((await res.body()).length).toBeLessThan(40);
+});
+
+test.describe("source and rules", () => {
+  test.skip(({ isMobile }) => isMobile, "pure check: desktop project only");
+
+  test("photo rules: 10 per meeting, 8 MB, jpeg/png/webp by name and by bytes, Drive links only", () => {
+    expect([MAX_PHOTOS, MAX_PHOTO_BYTES]).toEqual([10, 8 * 1024 * 1024]);
+    expect(["a.JPG", "b.jpeg", "c.png", "d.WebP"].map(photoExt)).toEqual(["jpg", "jpg", "png", "webp"]);
+    for (const bad of ["a.heic", "b.gif", "c.svg", "d.jpg.exe", "e", "", "f.pdf"]) expect(photoExt(bad), bad).toBeNull();
+    expect(photoPathExt("fb-past", photoPath("fb-past", UUID, "png"))).toBe("png");
+    for (const bad of [`other/${UUID}.jpg`, `fb-past/${UUID}.gif`, "fb-past/../x.jpg", `fb-past/${UUID}.jpg/x`, "fb-past/not-a-uuid.jpg", `_incoming/${UUID}.jpg`, `fb-past/${UUID}.JPG`])
+      expect(photoPathExt("fb-past", bad), bad).toBeNull();
+    expect(photoPathExt("../x", `../x/${UUID}.jpg`)).toBeNull();
+    const pad = (a: number[]) => Uint8Array.from([...a, ...Array(16).fill(0)]);
+    expect(checkPhotoBytes("jpg", pad([0xff, 0xd8, 0xff, 0xe0]))).toBe(true);
+    expect(checkPhotoBytes("png", pad([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))).toBe(true);
+    expect(checkPhotoBytes("webp", Uint8Array.from([...Buffer.from("RIFF"), 0, 0, 0, 0, ...Buffer.from("WEBPVP8 ")]))).toBe(true);
+    expect(checkPhotoBytes("jpg", Uint8Array.from(Buffer.from("<svg xmlns=\"http://www.w3.org/2000/svg\"></svg>")))).toBe(false);
+    expect(checkPhotoBytes("png", pad([0xff, 0xd8, 0xff, 0xe0]))).toBe(false);
+    expect(checkPhotoBytes("webp", pad([]))).toBe(false);
+    expect(checkPhotoBytes("jpg", new Uint8Array(3))).toBe(false);
+    expect(isDriveUrl("https://drive.google.com/drive/folders/1AbC_dEf-GhI?usp=sharing")).toBe(true);
+    for (const bad of ["http://drive.google.com/x", "https://drive.google.com.evil.test/x", "https://evil.test/drive.google.com/x", "javascript:alert(1)", "https://docs.google.com/x", "https://drive.google.com/", "https://drive.google.com/x y", ""])
+      expect(isDriveUrl(bad), bad).toBe(false);
+  });
+
+  test("feedback rules: a score 1 to 5, notes up to 2000, the database's error codes map to messages", () => {
+    expect(NOTE_MAX).toBe(2000);
+    expect(["1", "5", 3].map(parseScore)).toEqual([1, 5, 3]);
+    for (const bad of ["0", "6", "2.5", "", "x", null, undefined]) expect(parseScore(bad), String(bad)).toBeNull();
+    expect(feedbackErrorKey("feedback_not_open")).toBe("notOpen");
+    expect(feedbackErrorKey("note_too_long")).toBe("tooLong");
+    expect(feedbackErrorKey("anything else")).toBe("failed");
+    expect(feedbackErrorKey(undefined)).toBe("failed");
+  });
+
+  test("the migration: feedback is anonymous to founders, photos are members-only and private, nothing is written directly", () => {
+    const sql = read(SQL).replace(/--.*$/gm, "");
+    // No API role writes any of the three tables directly; reads are RLS-limited.
+    expect(sql).toMatch(/revoke all on public\.meeting_feedback, public\.meeting_photos, public\.meeting_albums from public, anon, authenticated;/);
+    expect(sql).toMatch(/grant select on public\.meeting_feedback, public\.meeting_photos, public\.meeting_albums to authenticated;/);
+    expect(sql).not.toMatch(/grant (insert|update|delete)[^;]*meeting_(feedback|photos|albums)/);
+    // Feedback: exactly one read policy on the table, and it is "my own row". No admin policy.
+    expect((sql.match(/on public\.meeting_feedback for select/g) ?? []).length).toBe(1);
+    expect(sql).toMatch(/on public\.meeting_feedback for select to authenticated\s+using \(member_id = \(select public\.current_member_id\(\)\)\)/);
+    // The founders' results: admins only, and no member column anywhere in what it returns.
+    const results = sql.slice(sql.indexOf("function public.admin_feedback_results"), sql.indexOf("function public.photos_register"));
+    expect(results).toMatch(/if not public\.is_admin\(\) then/);
+    expect(results).not.toMatch(/member_id|full_name|email|created_at|updated_at/);
+    expect(results).toMatch(/order by md5\(f\.id::text\)/);
+    // Answers open at the meeting's start, for published meetings.
+    expect(sql).toMatch(/e\.status = 'published'/);
+    expect(sql).toMatch(/if v_starts > now\(\) then\s+raise exception 'feedback_not_open'/);
+    // The bucket: private, 8 MB, images only. Members read only registered files of published meetings.
+    expect(sql).toMatch(/values \('meeting-photos', 'meeting-photos', false, 8388608, array\['image\/jpeg', 'image\/png', 'image\/webp'\]\)/);
+    expect(sql).toMatch(/on storage\.objects for select to authenticated\s+using \(\s+bucket_id = 'meeting-photos'\s+and \(select public\.is_member\(\)\)\s+and exists \(/);
+    expect(sql).toMatch(/where p\.path = storage\.objects\.name and e\.status = 'published'/);
+    // The Drive link lives apart from `events` (guests read events).
+    expect(sql).toMatch(/create table public\.meeting_albums/);
+    expect(sql).not.toMatch(/alter table public\.events/);
+    expect(sql).toMatch(/drive_url ~ '\^https:\/\/drive\\\.google\\\.com\//);
+    // Every new function pins its search_path.
+    const fns = sql.match(/create (or replace )?function public\.\w+/g) ?? [];
+    expect(fns.length).toBeGreaterThanOrEqual(9);
+    expect((sql.match(/set search_path = ''/g) ?? []).length).toBe(fns.length);
+  });
+
+  test("the photos actions: the photos job, a path we issued, the bytes checked, failures cleaned up, Drive never fetched", () => {
+    const a = code("src/app/[locale]/admin/photos/actions.ts");
+    expect((a.match(/await adminClient\("photos"\)/g) ?? []).length).toBe(5);
+    expect(a).not.toMatch(/adminClient\("full"\)|adminClient\(\)/);
+    expect(a).toMatch(/createSignedUploadUrl\(path\)/);
+    expect(a).toMatch(/photoPathExt\(event\.slug, path\)/);
+    expect(a).toMatch(/checkPhotoBytes\(ext, bytes\)/);
+    expect(a).toMatch(/rpc\("photos_register"/);
+    expect(a).toMatch(/rpc\("photos_remove"/);
+    expect(a).toMatch(/rpc\("photos_set_order"/);
+    expect(a).toMatch(/rpc\("photos_set_album"/);
+    expect(a).not.toMatch(/\.from\("meeting_(photos|albums)"\)\s*\.(insert|update|delete|upsert)/);
+    expect(a).not.toMatch(/fetch\(/);
+    expect(a).not.toMatch(/service_role|SERVICE_ROLE/);
+    // The photos screen's only outside call is the browser's PUT to the signed upload URL.
+    expect(code("src/components/admin/photos/photo-uploader.tsx")).not.toMatch(/drive\.google/);
+  });
+
+  test("the member pages are members-only placeholders: no admin data, no Drive reads, nobody else's answer", () => {
+    const fp = code("src/app/[locale]/feedback/page.tsx");
+    expect(fp).toMatch(/await requireMember\("\/feedback"\)/);
+    expect(fp).not.toMatch(/member_id|admin_feedback_results|full_name|email/);
+    const fa = code("src/app/[locale]/feedback/actions.ts");
+    expect(fa).toMatch(/viewer\?\.kind === "member"/);
+    expect(fa).toMatch(/rpc\("save_my_feedback"/);
+    expect(fa).not.toMatch(/\.from\("meeting_feedback"\)/);
+    const pp = code("src/app/[locale]/photos/page.tsx");
+    expect(pp).toMatch(/await requireMember\("\/photos"\)/);
+    expect(pp).toMatch(/rel="noopener noreferrer"/);
+    expect(pp).not.toMatch(/fetch\(/);
+    const route = code("src/app/api/photos/[id]/route.ts");
+    expect(route).toMatch(/createSignedUrl\(photo\.path, 60\)/);
+    expect(route).toMatch(/hasAuthCookie/);
+  });
+
+  test("the founders' results screen reads only the anonymous function, and is full access", () => {
+    const p = code("src/app/[locale]/admin/feedback/page.tsx");
+    expect(p).toMatch(/requireAdmin\("\/admin\/feedback", "full"\)/);
+    expect(p).toMatch(/rpc\("admin_feedback_results"\)/);
+    expect(p).not.toMatch(/\.from\("meeting_feedback"\)|member_id|full_name/);
+  });
+
+  test("the texts: both languages carry the same keys; no raw colours or physical sides in the new files", () => {
+    const he = JSON.parse(read("messages/he.json"));
+    const en = JSON.parse(read("messages/en.json"));
+    for (const ns of ["photos", "feedback"]) expect(Object.keys(he[ns]).sort(), ns).toEqual(Object.keys(en[ns]).sort());
+    expect(he.admin.photosTab && he.admin.feedbackTab && en.admin.photosTab && en.admin.feedbackTab).toBeTruthy();
+    for (const f of [
+      "src/app/[locale]/admin/photos/page.tsx", "src/app/[locale]/admin/feedback/page.tsx", "src/app/[locale]/feedback/page.tsx",
+      "src/app/[locale]/photos/page.tsx", "src/components/admin/photos/photo-uploader.tsx",
+    ]) {
+      const s = code(f);
+      expect(s, f).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
+      expect(s, f).not.toMatch(/\b(ml|mr|pl|pr|left|right|text-left|text-right)-/);
+    }
+  });
+});

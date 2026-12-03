@@ -18,19 +18,21 @@ const files = (dir: string): string[] =>
     return statSync(path.join(root, p)).isDirectory() ? files(p) : /\.tsx?$/.test(f) ? [p] : [];
   });
 
-const A = (full: boolean, material: boolean, pair: boolean, attendance = full): AdminAccess => ({ full, material, pair, attendance, founder: false, board: false });
-const AREAS: AdminArea[] = ["full", "material", "pair", "attendance", "any"];
+const A = (full: boolean, material: boolean, pair: boolean, attendance = full, photos = full): AdminAccess => ({ full, material, pair, attendance, photos, founder: false, board: false });
+const AREAS: AdminArea[] = ["full", "material", "pair", "attendance", "photos", "any"];
 
 test.describe("Admin access: areas", () => {
   test.skip(({ isMobile }) => isMobile, "pure check: desktop project only");
 
   test("allows(): full sees everything, a job only its own, nobody else anything", () => {
-    expect(AREAS.map((a) => allows(A(true, true, true), a))).toEqual([true, true, true, true, true]);
-    expect(AREAS.map((a) => allows(A(false, true, false), a))).toEqual([false, true, false, false, true]);
-    expect(AREAS.map((a) => allows(A(false, false, true), a))).toEqual([false, false, true, false, true]);
+    expect(AREAS.map((a) => allows(A(true, true, true), a))).toEqual([true, true, true, true, true, true]);
+    expect(AREAS.map((a) => allows(A(false, true, false), a))).toEqual([false, true, false, false, false, true]);
+    expect(AREAS.map((a) => allows(A(false, false, true), a))).toEqual([false, false, true, false, false, true]);
     // The attendance job (DECISIONS 02.12): attendance and nothing else.
-    expect(AREAS.map((a) => allows(A(false, false, false, true), a))).toEqual([false, false, false, true, true]);
-    expect(AREAS.map((a) => allows(A(false, false, false), a))).toEqual([false, false, false, false, false]);
+    expect(AREAS.map((a) => allows(A(false, false, false, true), a))).toEqual([false, false, false, true, false, true]);
+    // The photos job (DECISIONS 03.12): photos and nothing else.
+    expect(AREAS.map((a) => allows(A(false, false, false, false, true), a))).toEqual([false, false, false, false, true, true]);
+    expect(AREAS.map((a) => allows(A(false, false, false), a))).toEqual([false, false, false, false, false, false]);
   });
 
   test("the migration: full = founder or owner, jobs by member id, pAIr RPCs per job, no owner API", () => {
@@ -88,21 +90,23 @@ test.describe("Admin access: areas", () => {
           ? '"pair"'
           : rel.startsWith("attendance/") || rel === "events/attendance-actions.ts"
             ? '"attendance"'
-            : null;
+            : rel.startsWith("photos/")
+              ? '"photos"'
+              : null;
       const guards = [...s.matchAll(/await (?:requireAdmin|adminClient)\(([^)]*)\)/g)];
       expect(guards.length, rel).toBeGreaterThan(0);
       for (const g of guards) {
         const args = g[1];
         if (rel === "page.tsx") expect(args, rel).toBe('"/admin", "any"');
         else if (want) expect(args.endsWith(want), `${rel}: ${g[0]}`).toBe(true);
-        else expect(/"(material|pair|attendance|any)"/.test(args), `${rel}: ${g[0]} must be full access`).toBe(false);
+        else expect(/"(material|pair|attendance|photos|any)"/.test(args), `${rel}: ${g[0]} must be full access`).toBe(false);
       }
     }
   });
 
   test("the management home sends an editor to their own job; the menu shows only their parts", () => {
     const home = src(`${ADMIN}/page.tsx`);
-    expect(home).toMatch(/if \(!access\.board\) redirect\(\{ href: access\.material \? "\/admin\/content" : access\.pair \? "\/admin\/pair" : "\/admin\/attendance", locale \}\);/);
+    expect(home).toMatch(/if \(!access\.board\) redirect\(\{ href: access\.material \? "\/admin\/content" : access\.pair \? "\/admin\/pair" : access\.attendance \? "\/admin\/attendance" : "\/admin\/photos", locale \}\);/);
     const layout = src(`${ADMIN}/layout.tsx`);
     expect(layout).toMatch(/\.filter\(\(p\) => access\[p\.area\]\)/);
     const menu = src(`${ADMIN}/menu.ts`);
@@ -111,7 +115,9 @@ test.describe("Admin access: areas", () => {
     expect(menu).toMatch(/href: "\/admin", key: "overviewTab", area: "board"/);
     expect(menu).toMatch(/href: "\/admin\/tasks", key: "tasksTab", area: "board"/);
     expect(menu).toMatch(/href: "\/admin\/attendance"[^}]*area: "attendance"/);
-    expect((menu.match(/area: "full"/g) ?? []).length).toBe(7);
+    expect(menu).toMatch(/href: "\/admin\/photos"[^}]*area: "photos"/);
+    expect(menu).toMatch(/href: "\/admin\/feedback"[^}]*area: "full"/);
+    expect((menu.match(/area: "full"/g) ?? []).length).toBe(8);
   });
 
   test("the attendance job (DECISIONS 02.12): its screens link no full-admin page, the export asks the database", () => {
