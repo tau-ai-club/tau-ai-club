@@ -53,3 +53,41 @@ export async function getLinkedinNewIds(supabase: SupabaseClient, viewerId: stri
   if (!dates) return [];
   return [...dates].filter(([id, day]) => id !== viewerId && isNewLink(day, today)).map(([id]) => id);
 }
+
+export type ShelfMember = Omit<DirectoryMember, "photo_url"> & {
+  photo_url: string | null;
+  /** The profile's LinkedIn address, or null when the member has none. */
+  linkedin: string | null;
+  added_on: string | null;
+  /** The short bio members already see on each member's page (both languages), or null. */
+  bio_he: string | null;
+  bio_en: string | null;
+};
+
+/**
+ * The members page (03.12, "המדף שלי"): everyone in the club except the viewer, each once, with the
+ * LinkedIn link when there is one, the day it was added, and the bio. Nothing new is exposed: the
+ * people are member_directory() (members only) and links and bios come from profiles, which
+ * members can already read (RLS "members read profiles"). Only the linkedin key of links is read,
+ * never an email or phone. null on an error.
+ */
+export async function getMembersShelf(supabase: SupabaseClient, viewerId: string): Promise<ShelfMember[] | null> {
+  const [directory, profiles, dates] = await Promise.all([
+    getMemberDirectory(supabase),
+    supabase.from("profiles").select("member_id, bio_he, bio_en, linkedin:links->>linkedin"),
+    linkedinDates(supabase),
+  ]);
+  if (!directory) return null;
+  const { data, error } = profiles;
+  if (error || !Array.isArray(data)) return null;
+  const byMember = new Map<string, { linkedin: string | null; bio_he: string | null; bio_en: string | null }>();
+  for (const row of data as { member_id: string; linkedin: unknown; bio_he: string | null; bio_en: string | null }[]) {
+    byMember.set(row.member_id, { linkedin: linkedinUrl(row.linkedin), bio_he: row.bio_he || null, bio_en: row.bio_en || null });
+  }
+  return directory
+    .filter((m) => m.id !== viewerId)
+    .map((m) => {
+      const p = byMember.get(m.id);
+      return { ...m, linkedin: p?.linkedin ?? null, bio_he: p?.bio_he ?? null, bio_en: p?.bio_en ?? null, added_on: p?.linkedin ? (dates?.get(m.id) ?? null) : null };
+    });
+}

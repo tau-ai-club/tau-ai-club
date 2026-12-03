@@ -33,7 +33,7 @@ for (const prefix of ["", "/en"]) {
   });
 }
 
-test("source: members-only on the server, and only the directory's five fields reach the page", () => {
+test("source: members-only on the server, and only what members already see reaches the page (name, photo, year, faculty, bio, LinkedIn link)", () => {
   test.skip(test.info().project.name !== "desktop", "source check: once");
   const page = code("src/app/[locale]/members/page.tsx");
   expect(page).toMatch(/await requireMember\("\/members"\)/);

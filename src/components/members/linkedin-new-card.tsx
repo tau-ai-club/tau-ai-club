@@ -55,7 +55,7 @@ export function LinkedinNewCard({ viewerId, people }: { viewerId: string; people
         </p>
       </div>
       <div className="flex flex-wrap items-center gap-2.5">
-        <Link href="/members/linkedin" className="btn btn-primary h-11 px-5" data-testid="me-linkedin-connect">
+        <Link href="/members" className="btn btn-primary h-11 px-5" data-testid="me-linkedin-connect">
           {t("linkedinCardConnect")}
           <Forward aria-hidden className="size-4" />
         </Link>
