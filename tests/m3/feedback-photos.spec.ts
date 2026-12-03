@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { expect, test } from "@playwright/test";
 import { MAX_PHOTOS, MAX_PHOTO_BYTES, checkPhotoBytes, isDriveUrl, photoExt, photoPath, photoPathExt } from "../../src/lib/photos/rules";
+import { safeNext } from "../../src/lib/auth/next-path";
 import { NOTE_MAX, feedbackErrorKey, parseScore } from "../../src/lib/feedback/rules";
 
 // Meeting feedback and meeting photos (DECISIONS 03.12). This setup can't reach Supabase, so everyone is
@@ -16,13 +17,14 @@ const UUID = "0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d";
 
 for (const prefix of ["", "/en"]) {
   for (const [path, enc] of [
-    ["/photos", "%2Flearn"], // forwards into שיעורים (03.12), which asks guests to sign in
+    ["/photos", "%2Fphotos"], // guard on /photos itself: after login the guest comes back here and is forwarded to the photos tab
+    ["/photos?m=zero-to-hero-1", "%2Fphotos%3Fm%3Dzero-to-hero-1"], // the meeting rides along in `next`
     ["/admin/photos", "%2Fadmin%2Fphotos"],
     ["/admin/feedback", "%2Fadmin%2Ffeedback"],
   ] as const) {
     test(`guests are sent to log in from ${prefix}${path}, with nothing of it in the page`, async ({ page }) => {
       const res = await page.goto(`${prefix}${path}`);
-      await expect(page).toHaveURL(new RegExp(`${prefix}/login\\?next=${enc}(#photos)?$`)); // /photos forwards with #photos, which the browser keeps
+      await expect(page).toHaveURL(new RegExp(`${prefix}/login\\?next=${enc}$`));
       expect(res?.status()).toBeLessThan(500);
       for (const id of ["feedback-card", "feedback-dialog", "photos-chip", "meeting-photo", "feedback-result", "admin-photo", "album-link"]) await expect(page.getByTestId(id)).toHaveCount(0);
     });
@@ -120,6 +122,21 @@ test.describe("source and rules", () => {
     expect(a).not.toMatch(/service_role|SERVICE_ROLE/);
     // The photos screen's only outside call is the browser's PUT to the signed upload URL.
     expect(code("src/components/admin/photos/photo-uploader.tsx")).not.toMatch(/drive\.google/);
+  });
+
+  test("guest → login → photos tab: /photos guards itself, `next` carries the meeting, and stays a same-site path", () => {
+    const pp = code("src/app/[locale]/photos/page.tsx");
+    // The guard sits on /photos (a #fragment does not survive a login), then it forwards to the tab.
+    expect(pp).toMatch(/await requireMember\(slug \? `\/photos\?m=\$\{slug\}` : "\/photos"\)/);
+    expect(pp).toMatch(/\[a-z0-9\]\[a-z0-9-\]\*\$\/\.test\(m\)/); // the meeting slug is checked before it goes into `next`
+    expect(pp.indexOf("requireMember(")).toBeLessThan(pp.indexOf("redirect({"));
+    // Every sign-in route reads `next` through safeNext and puts it back after the locale.
+    for (const f of ["src/app/api/auth/callback/route.ts", "src/app/api/auth/otp/route.ts", "src/app/[locale]/login/page.tsx"]) expect(code(f), f).toMatch(/safeNext\(/);
+    expect(code("src/lib/auth/finish.ts")).toMatch(/localized\(locale, next\)/);
+    // safeNext keeps the photos address with its meeting, and still refuses everything that leaves the site.
+    expect(safeNext("/photos?m=zero-to-hero-1", "/me")).toBe("/photos?m=zero-to-hero-1");
+    expect(safeNext("/photos", "/me")).toBe("/photos");
+    for (const bad of ["//evil.example", "/\\evil.example", "https://evil.example/photos", "javascript:alert(1)", "/photos?m=a b", "/api/auth/signout", "photos", ""]) expect(safeNext(bad, "/me"), bad).toBe("/me");
   });
 
   test("the members' pages (designer's looks, 03.12): photos A+B, feedback 2; members only; no photo count anywhere", () => {
