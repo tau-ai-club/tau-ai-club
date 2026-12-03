@@ -233,7 +233,7 @@ export function MembersShelf({ viewerId, rows }: { viewerId: string; rows: Shelf
                 </ul>
               </section>
             ) : (
-              <p data-testid="linkedin-none-new">{none(t("linkedinNoneNew"))}</p>
+              <div data-testid="linkedin-none-new">{none(t("linkedinNoneNew"))}</div>
             )}
             {older.length > 0 ? (
               <section data-testid="linkedin-old">
@@ -243,7 +243,7 @@ export function MembersShelf({ viewerId, rows }: { viewerId: string; rows: Shelf
                 </ul>
               </section>
             ) : (
-              <p data-testid="linkedin-none-left">{none(t("noneLeft"))}</p>
+              <div data-testid="linkedin-none-left">{none(t("noneLeft"))}</div>
             )}
             {noLink.length > 0 && (
               <section data-testid="shelf-nolink">

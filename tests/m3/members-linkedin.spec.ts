@@ -55,7 +55,7 @@ test.describe("source and helper", () => {
     expect(marks).toMatch(/window\.localStorage\.getItem\(key\)/);
     expect(marks).toMatch(/`tau-linkedin-\$\{kind\}:\$\{viewerId\}`/);
     expect(marks).toMatch(/type Kind = "done" \| "later"/);
-    for (const [f, s] of [["shelf", list], ["meter", code("src/components/members/squares-meter.tsx")], ["marks", marks], ["card", code("src/components/members/linkedin-new-card.tsx")], ["chip", code("src/components/members/linkedin-new-chip.tsx")]]) {
+    for (const [f, s] of [["shelf", list], ["meter", code("src/components/members/squares-meter.tsx")], ["marks", marks], ["card", code("src/components/members/linkedin-new-card.tsx")]]) {
       expect(s, f).not.toMatch(/fetch\(|"use server"|supabase|action=/);
     }
     expect(list).toMatch(/useLinkedinMarks\(viewerId\)/);
@@ -64,13 +64,10 @@ test.describe("source and helper", () => {
   });
 
   test("the way in sits inside the members area, next to the directory, not in the top nav", () => {
-    expect(code("src/app/[locale]/members/page.tsx")).toMatch(/<MembersViews current="all" viewerId=\{viewer\.member\.id\} newIds=\{rows\.filter\(\(r\) => r\.fresh\)\.map\(\(r\) => r\.id\)\} \/>/);
     // The old address forwards (what's-new entries and bookmarks keep working); it is no longer a view of its own.
     const old = code("src/app/[locale]/members/linkedin/page.tsx");
     expect(old).toMatch(/await requireMember\("\/members"\)/);
     expect(old).toMatch(/redirect\(\{ href: "\/members", locale \}\)/);
-    expect(code("src/components/members/members-views.tsx")).not.toMatch(/members\/linkedin/);
-    expect(code("src/components/members/members-views.tsx")).toMatch(/href: "\/photos"/);
     expect(read("src/components/site/member-nav.tsx")).not.toMatch(/members\/linkedin/);
     expect(read("src/components/site/linkedin-nav-badge.tsx")).not.toMatch(/href=/); // a count inside Members, not a link of its own
     const he = JSON.parse(read("messages/he.json")).directory;

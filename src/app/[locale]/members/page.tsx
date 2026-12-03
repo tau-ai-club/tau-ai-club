@@ -9,7 +9,6 @@ import { daysSince, isNewLink, israelDay } from "@/lib/members/linkedin-new";
 import { getNow } from "@/lib/events";
 import { signPhotos } from "@/lib/members/photos";
 import { MembersEyebrow } from "@/components/members/members-eyebrow";
-import { MembersViews } from "@/components/members/members-views";
 import { MembersShelf } from "@/components/members/members-shelf";
 import { PixelIcon } from "@/components/home/pixel-icon";
 
@@ -71,7 +70,6 @@ export default async function MembersPage({ params }: PageProps<"/[locale]/membe
             <PixelIcon glyph="people" className="h-8 w-auto md:h-10" />
             {t("title")}
           </h1>
-          <MembersViews current="all" viewerId={viewer.member.id} newIds={rows.filter((r) => r.fresh).map((r) => r.id)} />
           <p className="max-w-[60ch] text-[1.0625rem] text-fg-muted">{t("body")}</p>
         </header>
 

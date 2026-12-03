@@ -14,6 +14,7 @@ import { markdownToText } from "@/lib/content/markdown";
 import { formatEventDate, formatTimeRange, isoAttr, loc, speakerNames } from "@/lib/event-format";
 import { alternatesFor, shareMetadata } from "@/lib/seo";
 import { Tag } from "@/components/events/event-bits";
+import { LessonPhotos } from "@/components/photos/lesson-photos";
 import { AdminEditBar, Eyebrow, MembersOnlyMark, MembersSoon, SpeakerList } from "@/components/content/content-bits";
 import { contentEditPath } from "@/lib/content/admin-edit";
 import { authEnabled } from "@/lib/supabase/config";
@@ -141,6 +142,8 @@ export default async function LecturePage({ params }: PageProps<"/[locale]/lectu
             <MembersSoon title={t("soonTitle")} body={t("soonBody")} />
           )}
         </div>
+
+        {authEnabled() && <LessonPhotos eventId={event.id} slug={slug} locale={l} />}
       </article>
     </div>
   );

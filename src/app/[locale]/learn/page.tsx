@@ -14,6 +14,9 @@ import { PixelIcon } from "@/components/home/pixel-icon";
 import { authEnabled } from "@/lib/supabase/config";
 import { requireMember } from "@/lib/auth/viewer";
 import { createClient } from "@/lib/supabase/server";
+import { getMeetingPhotos } from "@/lib/photos/meetings";
+import { PhotosTab } from "@/components/photos/photos-tab";
+import { updateDate } from "@/components/whats-new/update-tile";
 
 export const revalidate = 300;
 
@@ -33,7 +36,7 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/learn">)
 
 /**
  * "שיעורים / Lessons" (DECISIONS 24.11): lectures and the Claude Code workshops. Two tabs at the
- * top, "הרצאות | סדנאות", one showing at a time on every screen (DECISIONS 25.11); linkable as
+ * top, "הרצאות | סדנאות" (and, for members, "תמונות": the meeting photos, 03.12), one showing at a time on every screen (DECISIONS 25.11); linkable as
  * #lectures / #workshops. The cards are the ones the old /lectures and /workshops lists had;
  * those URLs land on the matching tab.
  * Members only once the members area is on. While it's off: a public (cached) preview.
@@ -56,8 +59,8 @@ export default async function LessonsPage({ params }: PageProps<"/[locale]/learn
   // "Prep list ready" on a workshop card: members only, so only read with the members area on
   // (reading cookies would make the public preview dynamic).
   const prepReady = new Set<string>();
-  const supabase = authOn && workshops.length ? await createClient() : null;
-  if (supabase) {
+  const supabase = authOn ? await createClient() : null;
+  if (supabase && workshops.length) {
     const { data } = await supabase
       .from("event_content")
       .select("body_he, body_en, event:events!inner(slug)")
@@ -68,6 +71,17 @@ export default async function LessonsPage({ params }: PageProps<"/[locale]/learn
       if (hasBody(row)) prepReady.add(row.event.slug);
     }
   }
+
+  // The photos tab (DECISIONS 03.12, placement A): members only, so only with the members area on.
+  const meetings = (await getMeetingPhotos(supabase, l)).map((m) => ({
+    id: m.id,
+    slug: m.slug,
+    n: m.n,
+    date: updateDate(m.starts_at, l),
+    title: m.title,
+    photos: m.photos,
+    drive: m.drive,
+  }));
 
   const columnTitle = "sr-only lg:not-sr-only lg:flex lg:items-center lg:gap-2 lg:text-2xl lg:font-bold lg:text-fg";
   const tags = { past: te("past"), upcoming: t("upcoming"), next: te("next"), happeningNow: te("happeningNow") };
@@ -80,7 +94,8 @@ export default async function LessonsPage({ params }: PageProps<"/[locale]/learn
         {/* Before the tabs paint: the tab from the URL hash (#workshops), so there's no flash. */}
         <script dangerouslySetInnerHTML={{ __html: LESSON_TAB_SCRIPT }} />
         <LessonTabs
-          labels={{ list: t("lessonsTabs"), lectures: t("tabLectures"), workshops: t("tabWorkshops") }}
+          labels={{ list: t("lessonsTabs"), lectures: t("tabLectures"), workshops: t("tabWorkshops"), photos: t("tabPhotos") }}
+          photos={supabase ? <PhotosTab meetings={meetings} /> : undefined}
           lectures={
             <>
               {/* A column title from lg up (the two lists side by side); below lg the tab names it. */}

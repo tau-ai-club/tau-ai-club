@@ -14,6 +14,7 @@ import { getEventContent } from "@/lib/content/data";
 import { TEXT_SECTIONS_ENABLED, WORKSHOP_SECTIONS, bodyFor, hasBody } from "@/lib/content/sections";
 import { formatEventDate, formatTimeRange, isoAttr, loc } from "@/lib/event-format";
 import { Tag } from "@/components/events/event-bits";
+import { LessonPhotos } from "@/components/photos/lesson-photos";
 import { AdminEditBar, MembersSoon, SpeakerList } from "@/components/content/content-bits";
 import { contentEditPath } from "@/lib/content/admin-edit";
 import { authEnabled } from "@/lib/supabase/config";
@@ -130,6 +131,8 @@ export default async function WorkshopPage({ params }: PageProps<"/[locale]/work
             <FileTiles files={content.files} locale={l} t={(k, v) => t(k, v)} />
           </SectionBlock>
         )}
+
+        {authOn && <LessonPhotos eventId={event.id} slug={slug} locale={l} />}
       </article>
     </div>
   );

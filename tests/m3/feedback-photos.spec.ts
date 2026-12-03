@@ -16,13 +16,13 @@ const UUID = "0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d";
 
 for (const prefix of ["", "/en"]) {
   for (const [path, enc] of [
-    ["/photos", "%2Fphotos"],
+    ["/photos", "%2Flearn"], // forwards into שיעורים (03.12), which asks guests to sign in
     ["/admin/photos", "%2Fadmin%2Fphotos"],
     ["/admin/feedback", "%2Fadmin%2Ffeedback"],
   ] as const) {
     test(`guests are sent to log in from ${prefix}${path}, with nothing of it in the page`, async ({ page }) => {
       const res = await page.goto(`${prefix}${path}`);
-      await expect(page).toHaveURL(new RegExp(`${prefix}/login\\?next=${enc}$`));
+      await expect(page).toHaveURL(new RegExp(`${prefix}/login\\?next=${enc}(#photos)?$`)); // /photos forwards with #photos, which the browser keeps
       expect(res?.status()).toBeLessThan(500);
       for (const id of ["feedback-card", "feedback-dialog", "photos-chip", "meeting-photo", "feedback-result", "admin-photo", "album-link"]) await expect(page.getByTestId(id)).toHaveCount(0);
     });
@@ -123,9 +123,19 @@ test.describe("source and rules", () => {
   });
 
   test("the members' pages (designer's looks, 03.12): photos A+B, feedback 2; members only; no photo count anywhere", () => {
-    const pp = code("src/app/[locale]/photos/page.tsx");
-    expect(pp).toMatch(/await requireMember\("\/photos"\)/);
-    expect(pp).not.toMatch(/fetch\(/);
+    // Placement A (03.12): the photos live in שיעורים (a tab) and on every lecture and workshop page; /photos forwards.
+    const pp = code("src/components/photos/photos-tab.tsx");
+    expect(code("src/app/[locale]/photos/page.tsx")).toMatch(/redirect\(\{ href: slug \? `\/learn#photos-\$\{slug\}` : "\/learn#photos"/);
+    const learn = code("src/app/[locale]/learn/page.tsx");
+    expect(learn).toMatch(/if \(authOn\) await requireMember\("\/learn"\)/);
+    expect(learn).toMatch(/photos=\{supabase \? <PhotosTab meetings=\{meetings\} \/> : undefined\}/); // members area on only
+    const lp = code("src/components/photos/lesson-photos.tsx");
+    expect(lp).toMatch(/data-testid="lesson-photos"/);
+    expect(lp).toMatch(/href=\{`\/learn#photos-\$\{slug\}`\}/);
+    expect(lp).toMatch(/rel="noopener noreferrer"/);
+    for (const p of ["lectures", "workshops"]) expect(code("src/app/[locale]/" + p + "/[slug]/page.tsx")).toMatch(/<LessonPhotos eventId=\{event\.id\} slug=\{slug\} locale=\{l\} \/>/);
+    expect(code("src/lib/photos/meetings.ts")).toMatch(/import "server-only"/);
+    expect(code("src/components/members/members-shelf.tsx")).not.toMatch(/photos/i);
     const col = code("src/components/photos/meeting-collage.tsx");
     expect(col).toMatch(/rel="noopener noreferrer"/);
     expect(col).toMatch(/data-testid="collage-info"/); // the number square: meeting number, date, title
@@ -136,6 +146,7 @@ test.describe("source and rules", () => {
     // No photo count: not in the collage, the page, the open-photo view or the texts.
     expect(col).not.toMatch(/\{photos\.length\}|\{index \+ 1\} \/ |\/ \$\{photos\.length/);
     expect(pp).not.toMatch(/\{photos\.length\}|photoCount/);
+    expect(lp).not.toMatch(/photos\.length\}|photoCount/);
     for (const lang of ["he", "en"]) {
       const m = JSON.parse(read(`messages/${lang}.json`)).photos;
       for (const k of ["lead", "title", "emptyTitle", "emptyBody", "driveFolder", "meetingNo"]) expect(m[k], `${lang}.${k}`).not.toMatch(/\{count\}|\{total\}|\b10\b|עשר|\bten\b/i);
@@ -143,9 +154,8 @@ test.describe("source and rules", () => {
     const route = code("src/app/api/photos/[id]/route.ts");
     expect(route).toMatch(/createSignedUrl\(photo\.path, 60\)/);
     expect(route).toMatch(/hasAuthCookie/);
-    // Entry points (03.12): the members' tabs carry the photos, and the management home links the screen.
-    expect(code("src/components/members/members-views.tsx")).toMatch(/href: "\/photos"/);
-    expect(code("src/app/[locale]/photos/page.tsx")).toMatch(/<MembersViews current="photos"/);
+    // Entry points (03.12): the photos tab and the lesson pages for members; the management home links the admin screen.
+    expect(code("src/components/content/lesson-tabs.tsx")).toMatch(/"photos"/);
     expect(code("src/app/[locale]/admin/home.tsx")).toMatch(/href="\/admin\/photos"/);
     // Feedback (look 1, one form): all three questions together in the card and in the popup; score required.
     const fa = code("src/app/[locale]/feedback/actions.ts");
@@ -182,7 +192,7 @@ test.describe("source and rules", () => {
     for (const ns of ["photos", "feedback"]) expect(Object.keys(he[ns]).sort(), ns).toEqual(Object.keys(en[ns]).sort());
     expect(he.admin.photosTab && he.admin.feedbackTab && en.admin.photosTab && en.admin.feedbackTab).toBeTruthy();
     for (const f of [
-      "src/app/[locale]/admin/photos/page.tsx", "src/app/[locale]/admin/feedback/page.tsx", "src/app/[locale]/photos/page.tsx", "src/components/admin/photos/photo-uploader.tsx", "src/components/photos/meeting-collage.tsx",
+      "src/app/[locale]/admin/photos/page.tsx", "src/app/[locale]/admin/feedback/page.tsx", "src/components/photos/photos-tab.tsx", "src/components/photos/lesson-photos.tsx", "src/components/admin/photos/photo-uploader.tsx", "src/components/photos/meeting-collage.tsx",
       "src/components/feedback/feedback-dialog.tsx", "src/components/feedback/feedback-card.tsx",
     ]) {
       const s = code(f);
