@@ -3,15 +3,25 @@ import { RevealOnScroll } from "@/components/motion/reveal-on-scroll";
 import type { Locale } from "@/i18n/routing";
 import { FlyerChip } from "@/components/events/flyer-bits";
 import { PixelIcon } from "./pixel-icon";
+import { LogoMarquee } from "./logo-marquee";
 import { SectionHeading } from "./section-heading";
 import { cn } from "@/lib/utils";
 
 /**
- * Last year's speakers' companies and the club's partners, from the recruiting post. Names, except
- * Entrée Capital, which the user asked to show as its own logo (03.12): their official white logo
- * from entreecap.com, unchanged, linking to their site in a new tab.
+ * Last year's speakers' companies and the club's partners, from the recruiting post.
+ *   * "Met with" (DECISIONS 03.12, look C): the companies' official logos (wordmark versions, in
+ *     public/companies/wordmarks) in one white tone as a slow marquee (logo-marquee.tsx). The heights are
+ *     tuned so no logo outweighs another; the first number is the desktop height, the second the phone's.
+ *   * Partners: Entrée Capital and the TAU Entrepreneurship Center as logos too (03.12), each linking to
+ *     its own site in a new tab.
  */
-const MET_WITH = ["Google", "Microsoft", "MongoDB", "Aleph", "Herzog Fox & Neeman"] as const;
+const MET_WITH = [
+  { name: "Herzog Fox & Neeman", src: "/companies/wordmarks/herzog-fox-neeman.png", w: 494, h: 284, className: "h-[2.375rem] sm:h-[2.875rem]" },
+  { name: "Aleph", src: "/companies/wordmarks/aleph.svg", w: 112, h: 28, className: "h-[1.125rem] sm:h-[1.375rem]" },
+  { name: "MongoDB", src: "/companies/wordmarks/mongodb.svg", w: 1113, h: 300, className: "h-6 sm:h-[1.875rem]" },
+  { name: "Microsoft", src: "/companies/wordmarks/microsoft.svg", w: 338, h: 72, className: "h-[1.375rem] sm:h-[1.625rem]" },
+  { name: "Google", src: "/companies/wordmarks/google.svg", w: 272, h: 92, className: "h-6 sm:h-[1.875rem]" },
+] as const;
 
 /**
  * "About the club", in the club's own words from the cohort 02 recruiting post
@@ -63,7 +73,10 @@ export async function ClubAbout({ locale }: { locale: Locale }) {
       </ul>
 
       <div className="mt-7 grid gap-4 border-t border-border pt-6">
-        <NameRow label={t("metWith")} names={MET_WITH.map((n) => ({ name: n, lang: "en" as const }))} />
+        <div className="grid gap-2">
+          <p className="text-[0.8125rem] text-fg-subtle">{t("metWith")}</p>
+          <LogoMarquee label={t("metWith")} logos={MET_WITH} />
+        </div>
         <NameRow
           label={t("partners")}
           names={[
