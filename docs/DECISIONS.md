@@ -13,6 +13,7 @@ Open questions (not decided yet) live in `docs/OPEN-QUESTIONS.md`.
 
 | Date | Decision | Area | Where it lives |
 |---|---|---|---|
+| 03.12 | **TAU Entrepreneurship Center logo replaces its text** in the home page partners line, next to the Entrée Capital logo (same treatment). The logo is the user's image (notes tau-entrepreneurship-logo-03-12/), adapted so it reads on the dark site. | Home | / |
 | 03.12 | **Who uploads meeting photos:** the founders (always can), plus the photos job for the attendance-job holder (Noga). Soon also whoever is in charge of social; give them the photos job once they're named. | Admin | /admin/photos |
 | 03.12 | **Photos page = major update:** it goes in the what's-new popup as 'תמונות מהמפגשים' / 'תמונות נבחרות מכל מפגש, וקישור לכל התיקייה בדרייב.' with the button 'לתמונות' (/photos). The feedback form is not a what's-new entry. | Members | /whats-new |
 | 03.12 | **Meeting feedback look = 1, one form** (changes the 'step by step' pick made the same day): all three questions together (1-5 score, 'הערות לשיפור', 'הערות לשימור') in the meeting-page card and in the one-time popup. Score required, notes optional. Same popup family as what's-new C, anonymous pill. Mocks: notes photos-feedback-03-12. | Members | session page, /feedback |
