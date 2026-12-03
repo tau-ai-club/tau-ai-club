@@ -13,6 +13,7 @@ import { SiteFooter } from "@/components/site/site-footer";
 import { PageBackdrop } from "@/components/site/page-backdrop";
 import { SiteFilm } from "@/components/site/site-film";
 import { PixelTrail } from "@/components/motion/pixel-trail";
+import { WhatsNewPopup } from "@/components/whats-new/whats-new-popup";
 import "../globals.css";
 
 // The site's one sans, Hebrew and Latin (DECISIONS 23.11, motion + fonts option 1). Self-hosted by
@@ -145,6 +146,8 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
           </div>
           <SiteFooter />
           <PixelTrail />
+          {/* The what's-new pop-up (03.12): a member-only client island; guests and public pages are untouched. */}
+          <WhatsNewPopup />
         </NextIntlClientProvider>
       </body>
     </html>

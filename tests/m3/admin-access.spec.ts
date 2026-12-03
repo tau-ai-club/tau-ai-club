@@ -111,7 +111,7 @@ test.describe("Admin access: areas", () => {
     expect(menu).toMatch(/href: "\/admin", key: "overviewTab", area: "board"/);
     expect(menu).toMatch(/href: "\/admin\/tasks", key: "tasksTab", area: "board"/);
     expect(menu).toMatch(/href: "\/admin\/attendance"[^}]*area: "attendance"/);
-    expect((menu.match(/area: "full"/g) ?? []).length).toBe(6);
+    expect((menu.match(/area: "full"/g) ?? []).length).toBe(7);
   });
 
   test("the attendance job (DECISIONS 02.12): its screens link no full-admin page, the export asks the database", () => {
