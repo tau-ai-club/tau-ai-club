@@ -5,7 +5,7 @@ import { useLinkedinMarks } from "@/components/members/linkedin-marks";
 import { cn } from "@/lib/utils";
 
 /**
- * "3 new" on the members area's LinkedIn tab (DECISIONS 03.12): the people new in the last 30 days
+ * "3 new" on the members area's LinkedIn tab (DECISIONS 03.12): the people new in the last 14 days
  * that this viewer hasn't marked done. Hidden until this browser's marks are read, and at zero.
  */
 export function LinkedinNewChip({ viewerId, ids, active }: { viewerId: string; ids: string[]; active: boolean }) {

@@ -12,7 +12,7 @@ const SHOWN = 3;
 
 /**
  * The personal area's card (DECISIONS 03.12, extra-update-marker): "3 members added LinkedIn in the
- * last 30 days", their faces and names, "connect" (to the list) and "not now". It shows only the
+ * last 14 days", their faces and names, "connect" (to the list) and "not now". It shows only the
  * new people this viewer hasn't marked done or put off; it goes away when there are none. "Not now"
  * is kept in this browser (linkedin-marks), and a person who becomes new later brings it back.
  * The people are the same members the LinkedIn list shows (members only, server-rendered page).

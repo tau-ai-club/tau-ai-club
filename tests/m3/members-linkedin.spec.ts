@@ -78,13 +78,13 @@ test.describe("source and helper", () => {
     }
   });
 
-  test("new = added or changed in the last 30 Israel days, today included (DECISIONS 03.12)", () => {
-    expect(NEW_DAYS).toBe(30);
+  test("new = added or changed in the last 14 Israel days, today included (DECISIONS 03.12)", () => {
+    expect(NEW_DAYS).toBe(14);
     const today = "2026-12-03";
     expect(isNewLink("2026-12-03", today)).toBe(true); // today
     expect(isNewLink("2026-12-02", today)).toBe(true);
-    expect(isNewLink("2026-11-04", today)).toBe(true); // 29 days ago
-    expect(isNewLink("2026-11-03", today)).toBe(false); // 30 days ago: old, as member_linkedin_new_count()
+    expect(isNewLink("2026-11-20", today)).toBe(true); // 13 days ago
+    expect(isNewLink("2026-11-19", today)).toBe(false); // 14 days ago: old, as member_linkedin_new_count()
     expect(isNewLink("2026-12-04", today)).toBe(false); // a future day is not trusted
     for (const bad of [null, undefined, "", "yesterday", "2026-12-03T00:00:00Z"]) expect(isNewLink(bad, today), String(bad)).toBe(false);
     expect(daysSince("2026-11-30", "2026-12-03")).toBe(3);
@@ -121,7 +121,7 @@ test.describe("source and helper", () => {
     expect(code("src/components/members/linkedin-list.tsx")).not.toMatch(/sticky|openNext|linkedinNext/);
   });
 
-  test("layout C: a square per member on top, the last 30 days first, a dashed line, then the older ones", () => {
+  test("layout C: a square per member on top, the last 14 days first, a dashed line, then the older ones", () => {
     const list = code("src/components/members/linkedin-list.tsx");
     expect(list).toMatch(/data-testid="linkedin-map"/);
     expect(list).toMatch(/href=\{`#li-\$\{r\.id\}`\}/); // a square jumps to the person's row
@@ -141,7 +141,7 @@ test.describe("source and helper", () => {
       expect(he.me[k], k).toBeTruthy();
       expect(en.me[k], k).toBeTruthy();
     }
-    expect(he.directory.linkedinCutoff).toBe("עד כאן: 30 הימים האחרונים · מכאן ומטה, לפני כן");
+    expect(he.directory.linkedinCutoff).toBe("עד כאן: 14 הימים האחרונים · מכאן ומטה, לפני כן");
     expect(he.me.linkedinCardLater).toBe("לא עכשיו");
   });
 });
