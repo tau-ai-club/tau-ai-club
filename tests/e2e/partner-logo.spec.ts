@@ -69,3 +69,22 @@ for (const prefix of ["", "/en"]) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });
 }
+
+// DECISIONS 03.12 (follow-up): the partners line is centred in the middle of the page, label and logos.
+for (const prefix of ["", "/en"]) {
+  test(`${prefix || "/"}: the partners label and logos are centred horizontally`, async ({ page }) => {
+    await page.goto(prefix || "/");
+    const sec = page.getByTestId("club-partners");
+    await sec.scrollIntoViewIfNeeded();
+    const off = await sec.evaluate((el) => {
+      const mid = window.innerWidth / 2;
+      const centre = (n: Element) => {
+        const r = n.getBoundingClientRect();
+        return Math.abs((r.left + r.right) / 2 - mid);
+      };
+      return { label: centre(el.querySelector("p")!), logos: centre(el.querySelector("ul")!) };
+    });
+    expect(off.label).toBeLessThan(2);
+    expect(off.logos).toBeLessThan(2);
+  });
+}

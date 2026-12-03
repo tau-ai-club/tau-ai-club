@@ -31,9 +31,9 @@ type Name = { name: string; lang: string; logo?: { src: string; href: string; ne
 
 function NameRow({ label, names }: { label: string; names: Name[] }) {
   return (
-    <div className="grid gap-2">
+    <div className="grid justify-items-center gap-2 text-center">
       <p className="text-[0.8125rem] text-fg-subtle">{label}</p>
-      <ul className="flex flex-wrap items-center gap-y-1.5 text-[1.0625rem] font-semibold text-fg-muted">
+      <ul className="flex flex-wrap items-center justify-center gap-y-1.5 text-[1.0625rem] font-semibold text-fg-muted">
         {names.map(({ name, lang, logo }, i) => (
           <li key={name} lang={lang} className="flex items-center whitespace-nowrap">
             {i > 0 && <span aria-hidden className="mx-3.5 size-[5px] bg-brand-purple-deeper" />}
