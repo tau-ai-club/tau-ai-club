@@ -45,7 +45,7 @@ export async function getLinkedinMembers(supabase: SupabaseClient, viewerId: str
 }
 
 /**
- * For the marker (03.12): the ids of the members whose link is new (last 30 days), without the
+ * For the marker (03.12): the ids of the members whose link is new (last 14 days), without the
  * viewer. Only ids, from member_linkedin_dates() alone: no names, no links. [] on an error.
  */
 export async function getLinkedinNewIds(supabase: SupabaseClient, viewerId: string, today: string): Promise<string[]> {

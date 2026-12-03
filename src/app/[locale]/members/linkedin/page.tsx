@@ -34,7 +34,7 @@ export default async function MembersLinkedinPage({ params }: PageProps<"/[local
   const supabase = await createClient();
   const list = supabase ? await getLinkedinMembers(supabase, viewer.member.id) : null;
   const photos = list?.length ? await signPhotos(supabase!, list.map((m) => m.photo_url)) : new Map<string, string>();
-  // New = added (or changed to a new address) in the last 30 days, Israel days (DECISIONS 03.12).
+  // New = added (or changed to a new address) in the last 14 days, Israel days (DECISIONS 03.12).
   // Newest first on top; the rest keep the directory's order.
   const today = israelDay(getNow());
   const days = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });

@@ -61,7 +61,7 @@ export default async function MePage({ params }: PageProps<"/[locale]/me">) {
         getLinkedinMembers(supabase, viewer.member.id),
       ])
     : [null, null, [], [], null];
-  // The LinkedIn marker (DECISIONS 03.12): the people new in the last 30 days, newest first. Only
+  // The LinkedIn marker (DECISIONS 03.12): the people new in the last 14 days, newest first. Only
   // what the LinkedIn list already shows members (name, photo); the card itself hides the ones
   // this viewer marked or put off.
   const liToday = israelToday(getNow());

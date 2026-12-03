@@ -13,7 +13,7 @@ export type LinkedinRow = {
   subline: string;
   photo: string | null;
   linkedin: string;
-  /** Added (or changed to a new address) in the last 30 days (DECISIONS 03.12). */
+  /** Added (or changed to a new address) in the last 14 days (DECISIONS 03.12). */
   fresh: boolean;
   /** "added yesterday", for a new row; null otherwise. */
   when: string | null;
@@ -25,7 +25,7 @@ type SquareState = "new" | "done" | "todo";
  * The "Connect on LinkedIn" list (25.11). LinkedIn has no allowed way to send requests for you,
  * so this makes doing it by hand quick: open a profile in a new tab, connect there, mark it done.
  * Since 03.12 (layout C): a map with one square per member on top (new, marked, not yet; a tap
- * jumps to that person), then the last 30 days first, a dashed "up to here" line, then everyone
+ * jumps to that person), then the last 14 days first, a dashed "up to here" line, then everyone
  * older. The marks are this viewer's own and stay in this browser (linkedin-marks: localStorage,
  * keyed by member id, e.g. `tau-linkedin-done:${viewerId}`): nothing about who connected with whom
  * is sent anywhere or stored on the server.
