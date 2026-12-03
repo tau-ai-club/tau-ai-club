@@ -46,8 +46,6 @@
     "legendLabel": "Legend",
     "dialLabel": "Season meetups on the dial",
     "dialHint": "Spin the dial, or use the arrow keys",
-    "prevEvent": "Previous",
-    "nextEventButton": "Next",
     "backToNext": "Back to next meetup",
     "now": "Now",
     "subscribeTitle": "The whole season in your calendar",
