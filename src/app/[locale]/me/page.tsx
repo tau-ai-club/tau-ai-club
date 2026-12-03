@@ -4,7 +4,7 @@ import { CalendarPlus, ChevronLeft, ChevronRight } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { TIME_ZONE, type Locale } from "@/i18n/routing";
 import { requireMember } from "@/lib/auth/viewer";
-import { getSeason } from "@/lib/events";
+import { getNow, getSeason } from "@/lib/events";
 import { formatTimeRange, isoAttr, loc, venueLabel } from "@/lib/event-format";
 import { ICS_PATH, calendarFeedLinks } from "@/lib/ics";
 import { calendarFeedKey } from "@/lib/calendar-access";
@@ -12,6 +12,9 @@ import { createClient } from "@/lib/supabase/server";
 import { signPhotos } from "@/lib/members/photos";
 import { getMemberProfile, getMyContact, getMyLumaEmails } from "@/lib/members/profile";
 import { getMyMatches } from "@/lib/pair/data";
+import { getLinkedinMembers } from "@/lib/members/linkedin";
+import { daysSince, isNewLink, israelDay as israelToday } from "@/lib/members/linkedin-new";
+import { LinkedinNewCard } from "@/components/members/linkedin-new-card";
 import { hintClass, panelTitle, raisedPanelClass, smallBtn } from "@/components/admin/styles";
 import { SeasonTimeline } from "@/components/events/season-timeline";
 import { IcebreakersTeaser } from "@/components/pair/icebreakers-teaser";
@@ -49,13 +52,26 @@ export default async function MePage({ params }: PageProps<"/[locale]/me">) {
     getSeason(),
     createClient(),
   ]);
-  const [profile, contact, pairMatches, lumaEmails] = supabase
-    ? await Promise.all([getMemberProfile(supabase, viewer.member.id), getMyContact(supabase), getMyMatches(supabase), getMyLumaEmails(supabase)])
-    : [null, null, [], []];
+  const [profile, contact, pairMatches, lumaEmails, linkedin] = supabase
+    ? await Promise.all([
+        getMemberProfile(supabase, viewer.member.id),
+        getMyContact(supabase),
+        getMyMatches(supabase),
+        getMyLumaEmails(supabase),
+        getLinkedinMembers(supabase, viewer.member.id),
+      ])
+    : [null, null, [], [], null];
+  // The LinkedIn marker (DECISIONS 03.12): the people new in the last 30 days, newest first. Only
+  // what the LinkedIn list already shows members (name, photo); the card itself hides the ones
+  // this viewer marked or put off.
+  const liToday = israelToday(getNow());
+  const liNew = (linkedin ?? [])
+    .filter((m) => isNewLink(m.added_on, liToday))
+    .sort((a, b) => daysSince(a.added_on!, liToday) - daysSince(b.added_on!, liToday));
   // One signing call for my photo and my pAIr partners' photos.
   const photos =
-    supabase && (profile || pairMatches.length)
-      ? await signPhotos(supabase, [profile?.photo_url, ...pairMatches.flatMap((m) => m.partners.map((p) => p.photo_url))])
+    supabase && (profile || pairMatches.length || liNew.length)
+      ? await signPhotos(supabase, [profile?.photo_url, ...pairMatches.flatMap((m) => m.partners.map((p) => p.photo_url)), ...liNew.map((m) => m.photo_url)])
       : new Map<string, string>();
   const photoSrc = profile?.photo_url ? (photos.get(profile.photo_url) ?? null) : null;
   const name = profile?.full_name ?? viewer.member.fullName;
@@ -154,6 +170,12 @@ export default async function MePage({ params }: PageProps<"/[locale]/me">) {
             </h1>
             <p className="max-w-[60ch] text-[1.0625rem] text-fg-muted">{t("detailsBody")}</p>
           </header>
+          {liNew.length > 0 && (
+            <LinkedinNewCard
+              viewerId={viewer.member.id}
+              people={liNew.map((m) => ({ id: m.id, name: m.full_name, photo: m.photo_url ? (photos.get(m.photo_url) ?? null) : null }))}
+            />
+          )}
           <ProfileEditor memberId={viewer.member.id} name={name} profile={profile} contact={contact} photoSrc={photoSrc} lumaEmails={lumaEmails} />
         </div>
 
