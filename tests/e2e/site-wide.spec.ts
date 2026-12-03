@@ -35,9 +35,9 @@ test("the pixel trail follows the mouse on any page and never takes a click", as
     await page.mouse.move(420, 360, { steps: 6 });
     expect(await layer.evaluate((el) => [...el.children].some((i) => i.getAnimations().length > 0)), p).toBe(true);
   }
-  // Clicks go through the layer: the header's Lessons link still navigates.
+  // Clicks go through the layer: the header's Meetups link still navigates.
   await page.goto("/en");
-  await page.getByRole("link", { name: "Lessons" }).first().click();
+  await page.getByRole("link", { name: "Meetups" }).first().click();
   await expect(page).toHaveURL(/\/en\/learn$/);
 });
 

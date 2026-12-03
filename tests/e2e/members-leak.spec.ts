@@ -110,7 +110,7 @@ for (const L of [
       await expect(page.getByTestId("members-content")).toHaveCount(0);
       await expect(page.locator('a[href*="/login"], a[href*="/api/auth/"]')).toHaveCount(0);
     }
-    // "שיעורים / Lessons" (24.11) still lists the season's workshops; the old list URL lands there.
+    // "מפגשים / Meetups" (24.11) still lists the season's workshops; the old list URL lands there.
     await page.goto(`${L.prefix}/workshops`);
     expect(new URL(page.url()).pathname).toBe(`${L.prefix}/learn`);
     await expect(page.getByTestId("workshop-card")).toHaveCount(3);

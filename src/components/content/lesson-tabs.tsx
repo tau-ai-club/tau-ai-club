@@ -19,7 +19,7 @@ const fromHash = (hash: string): LessonTab => {
 export const LESSON_TAB_SCRIPT = String.raw`(function(d){var h=location.hash;if(h==="#workshops")d.setAttribute("data-lesson-tab","workshops");else if(h==="#photos"||h.indexOf("#photos-")===0)d.setAttribute("data-lesson-tab","photos");else d.removeAttribute("data-lesson-tab")})(document.documentElement)`;
 
 /**
- * "הרצאות | סדנאות" (DECISIONS 25.11): below lg, two tabs at the top of the Lessons page and one
+ * "הרצאות | סדנאות" (DECISIONS 25.11): below lg, two tabs at the top of the Meetups page and one
  * panel at a time; from lg up, the two lists side by side in columns, with no tabs (user, 25.11).
  * Both panels are rendered on the server (the page stays
  * cached and readable without JS); which one shows is CSS on <html data-lesson-tab>.

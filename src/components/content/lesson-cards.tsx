@@ -10,7 +10,7 @@ import { SpeakerList, contentCardClass } from "@/components/content/content-bits
 import { BidiText } from "@/components/events/bidi-text";
 import { cn } from "@/lib/utils";
 
-// The lecture and workshop cards of the "שיעורים / Lessons" page (24.11). Same markup as the
+// The lecture and workshop cards of the "מפגשים / Meetups" page (24.11). Same markup as the
 // old /lectures and /workshops lists, so they look the way they did.
 
 type Labels = { past: string; upcoming: string; next: string; happeningNow: string };

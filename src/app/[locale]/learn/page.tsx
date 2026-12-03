@@ -35,7 +35,7 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/learn">)
 }
 
 /**
- * "שיעורים / Lessons" (DECISIONS 24.11): lectures and the Claude Code workshops. Two tabs at the
+ * "מפגשים / Meetups" (DECISIONS 24.11): lectures and the Claude Code workshops. Two tabs at the
  * top, "הרצאות | סדנאות" (and, for members, "תמונות": the meeting photos, 03.12), one showing at a time on every screen (DECISIONS 25.11); linkable as
  * #lectures / #workshops. The cards are the ones the old /lectures and /workshops lists had;
  * those URLs land on the matching tab.

@@ -24,7 +24,7 @@ export const UPDATE_PAGES: { path: string; he: string; en: string }[] = [
   { path: "/members/linkedin", he: "להתחבר בלינקדאין", en: "Connect on LinkedIn" },
   { path: "/members", he: "חברים", en: "Members" },
   { path: "/me", he: "האזור האישי", en: "Personal area" },
-  { path: "/learn", he: "לומדים", en: "Learn" },
+  { path: "/learn", he: "מפגשים", en: "Meetups" },
   { path: "/lectures", he: "הרצאות", en: "Lectures" },
   { path: "/workshops", he: "סדנאות", en: "Workshops" },
   { path: "/initiatives", he: "יוזמות", en: "Initiatives" },

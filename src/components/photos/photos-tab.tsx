@@ -12,7 +12,7 @@ export type PhotoMeeting = { id: string; slug: string; n: number; date: string; 
 const slugFromHash = (hash: string) => (hash.startsWith("#photos-") ? decodeURIComponent(hash.slice(8)) : null);
 
 /**
- * The "תמונות" tab of שיעורים (DECISIONS 03.12, placement A): a row of meeting chips (newest first),
+ * The "תמונות" tab of מפגשים (DECISIONS 03.12, placement A): a row of meeting chips (newest first),
  * then the stepped collage of the chosen meeting with the number square and the Drive square.
  * No photo count anywhere. The chosen meeting is kept in the hash (#photos-<slug>), so a lesson
  * page's "all photos" link and the old /photos?m=<slug> land on the right one. All meetings are

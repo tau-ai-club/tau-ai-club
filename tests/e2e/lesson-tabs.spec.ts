@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-// "שיעורים / Lessons" (DECISIONS 25.11, then the user on 25.11): on a phone, two tabs at the top,
+// "מפגשים / Meetups" (DECISIONS 25.11, then the user on 25.11): on a phone, two tabs at the top,
 // "הרצאות | סדנאות", one list at a time; on desktop (lg up) the two lists side by side, no tabs.
 // Linkable as /learn#lectures and /learn#workshops; the old list URLs open the matching tab.
 // Runs in the launch setup (auth off: /learn is the public preview).

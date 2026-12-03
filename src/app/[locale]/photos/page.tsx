@@ -4,7 +4,7 @@ import type { Locale } from "@/i18n/routing";
 import { requireMember } from "@/lib/auth/viewer";
 
 /**
- * Meeting photos moved into שיעורים (DECISIONS 03.12, placement A): the "תמונות" tab of /learn. The old
+ * Meeting photos moved into מפגשים (DECISIONS 03.12, placement A): the "תמונות" tab of /learn. The old
  * address (the what's-new entry, bookmarks, /photos?m=<meeting>) forwards there, to the same meeting.
  * A guest is sent to sign in with `next` = this address (the meeting kept), so after either sign-in
  * (password or email link) they come back here and are forwarded to the photos tab; a browser keeps

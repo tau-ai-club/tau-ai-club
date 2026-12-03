@@ -13,7 +13,7 @@ const SHOWN = 5;
 /**
  * "תמונות מהמפגש" at the bottom of a lecture or workshop page (DECISIONS 03.12, placement A): a small
  * collage of that meeting's photos, the Drive button, and a link to all meeting photos (the photos tab
- * of שיעורים, on this meeting). Members only: render it only with the members area on. Nothing at all
+ * of מפגשים, on this meeting). Members only: render it only with the members area on. Nothing at all
  * when the meeting has no photos and no Drive link. No photo count.
  */
 export async function LessonPhotos({ eventId, slug, locale }: { eventId: string; slug: string; locale: Locale }) {

@@ -151,11 +151,11 @@ test("header: guests see no members-only tabs", async ({ page }) => {
   }
 });
 
-test("header (member hint): one Lessons link (24.11), no padlock for members (QA S3), mobile section row labelled", async ({ page, context, baseURL, isMobile }) => {
+test("header (member hint): one Meetups link (24.11), no padlock for members (QA S3), mobile section row labelled", async ({ page, context, baseURL, isMobile }) => {
   await memberHint(context, baseURL);
   for (const [p, lessonsText, rowLabel] of [
-    ["/", "שיעורים", "מדורים"],
-    ["/en", "Lessons", "Sections"],
+    ["/", "מפגשים", "מדורים"],
+    ["/en", "Meetups", "Sections"],
   ] as const) {
     await page.goto(p);
     const lessons = page.locator(`header a[href$="/learn"]:visible`).first();
@@ -174,7 +174,7 @@ test("header (member hint): one Lessons link (24.11), no padlock for members (QA
   }
 });
 
-test("a guest following an old Workshops link lands on log-in and returns to Lessons afterwards", async ({ page }) => {
+test("a guest following an old Workshops link lands on log-in and returns to Meetups afterwards", async ({ page }) => {
   await page.goto("/en/workshops");
   await expect(page).toHaveURL(/\/en\/login\?next=%2Flearn/);
   await expect(page.getByTestId("email-form")).toBeVisible();

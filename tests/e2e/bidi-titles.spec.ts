@@ -9,7 +9,7 @@ import { expect, test } from "@playwright/test";
  *   - the comma never starts a line (a Hebrew reader meets the right edge first);
  *   - the rendered text equals the stored title (display only, no characters added);
  *   - English pages carry no <bdi> in their headings.
- * Runs in the launch setup (auth off), where /learn ("שיעורים": lectures and workshops, 24.11) is the public preview.
+ * Runs in the launch setup (auth off), where /learn ("מפגשים": lectures and workshops, 24.11) is the public preview.
  */
 
 type Row = { title: string; word: string; sameLine: boolean; gluedAfterWord: boolean; gluedBeforeWord: boolean; leadsLine: boolean };
@@ -18,7 +18,7 @@ type Row = { title: string; word: string; sameLine: boolean; gluedAfterWord: boo
 const measure = () => {
   const rows: Row[] = [];
   for (const h of document.querySelectorAll("h1, h2, h3")) {
-    // Only what's on screen: the Lessons tab that isn't selected (25.11) is hidden, and has no layout to measure.
+    // Only what's on screen: the Meetups tab that isn't selected (25.11) is hidden, and has no layout to measure.
     if (!h.getClientRects().length) continue;
     const text = h.textContent ?? "";
     const chars: { ch: string; l: number; r: number; t: number }[] = [];
@@ -60,7 +60,7 @@ test.describe("Hebrew pages: commas in mixed titles", () => {
   // Layout is measured at explicit widths below, so one project is enough.
   test.skip(({ isMobile }) => isMobile, "measured at explicit widths in the desktop project");
 
-  // Both tabs of "שיעורים" (25.11): lectures (the default) and workshops.
+  // Both tabs of "מפגשים" (25.11): lectures (the default) and workshops.
   for (const path of ["/learn", "/learn#workshops"]) {
     test(`${path}: comma placement at ${WIDTHS.join(", ")}px`, async ({ page }) => {
       const found = new Set<string>();

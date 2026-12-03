@@ -140,7 +140,7 @@ test.describe("source and rules", () => {
   });
 
   test("the members' pages (designer's looks, 03.12): photos A+B, feedback 2; members only; no photo count anywhere", () => {
-    // Placement A (03.12): the photos live in שיעורים (a tab) and on every lecture and workshop page; /photos forwards.
+    // Placement A (03.12): the photos live in מפגשים (a tab) and on every lecture and workshop page; /photos forwards.
     const pp = code("src/components/photos/photos-tab.tsx");
     expect(code("src/app/[locale]/photos/page.tsx")).toMatch(/redirect\(\{ href: slug \? `\/learn#photos-\$\{slug\}` : "\/learn#photos"/);
     const learn = code("src/app/[locale]/learn/page.tsx");

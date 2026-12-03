@@ -19,7 +19,7 @@ test("the members-only phrases really are in the members-only seed", () => {
 
 test.describe("lectures (members only once the members area is on)", () => {
   test("guests are sent to log in, and come back to the page", async ({ page }) => {
-    // The old list lands on "שיעורים" (/learn, 24.11), which is members only too.
+    // The old list lands on "מפגשים" (/learn, 24.11), which is members only too.
     await page.goto("/lectures");
     await expect(page).toHaveURL(/\/login\?next=%2Flearn(#lectures)?$/);
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
@@ -76,7 +76,7 @@ test.describe("lectures (members only once the members area is on)", () => {
     expect(xml).not.toContain("/events/");
   });
 
-  test("the public nav doesn't show Lessons (or the old Lectures/Workshops) to guests", async ({ page }) => {
+  test("the public nav doesn't show Meetups (or the old Lectures/Workshops) to guests", async ({ page }) => {
     for (const p of ["/", "/en", `/en/events/${LECTURE}`]) {
       await page.goto(p);
       await expect(page.getByTestId("nav-login").first()).toBeVisible();
@@ -132,13 +132,13 @@ test.describe("header", () => {
     await expect(page.getByRole("link", { name: "Member log in" }).locator("visible=true")).toHaveCount(1);
     await expect(page.getByRole("link", { name: "Lectures", exact: true })).toHaveCount(0);
     await expect(page.getByRole("link", { name: /^Workshops/ })).toHaveCount(0);
-    await expect(page.getByRole("link", { name: "Lessons", exact: true })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Meetups", exact: true })).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     await page.goto("/");
     await expect(page.getByRole("link", { name: "כניסה לחברים" }).locator("visible=true")).toHaveCount(1);
     await expect(page.getByRole("link", { name: "הרצאות" })).toHaveCount(0);
     await expect(page.getByRole("link", { name: /סדנאות/ })).toHaveCount(0);
-    await expect(page.getByRole("link", { name: "שיעורים" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "מפגשים" })).toHaveCount(0);
   });
 });
 
