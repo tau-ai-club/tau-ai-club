@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { animate, AnimatePresence, MotionConfig, motion, useMotionValue, useMotionValueEvent, useReducedMotion } from "motion/react";
 import { useTranslations } from "next-intl";
-import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, MapPin, RotateCcw, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, MapPin, RotateCcw, X } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import { raisedPanelClass } from "@/components/admin/styles";
@@ -246,8 +246,6 @@ export function SeasonDial({ events, startDay, endDay, nowDay, nextIndex, dayLab
   const label = dayLabels[Math.min(dayLabels.length - 1, Math.max(0, readDay - startDay))];
   const rel = readDay - nowDay;
   const relText = rel >= 0 ? te("relativeDays", { days: rel }) : te("relativePast", { days: -rel });
-  const PrevIcon = rtl ? ChevronRight : ChevronLeft;
-  const NextIcon = rtl ? ChevronLeft : ChevronRight;
   const DetailsArrow = rtl ? ArrowLeft : ArrowRight;
 
   if (events.length === 0) return null;
@@ -315,24 +313,8 @@ export function SeasonDial({ events, startDay, endDay, nowDay, nextIndex, dayLab
           </motion.article>
 
           <div className="mt-3 flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => choose(sel - 1)}
-              aria-disabled={sel === 0}
-              className="btn btn-ghost h-10 px-3 aria-disabled:opacity-40"
-            >
-              <PrevIcon aria-hidden />
-              {t("prevEvent")}
-            </button>
-            <button
-              type="button"
-              onClick={() => choose(sel + 1)}
-              aria-disabled={sel === events.length - 1}
-              className="btn btn-ghost h-10 px-3 aria-disabled:opacity-40"
-            >
-              {t("nextEventButton")}
-              <NextIcon aria-hidden />
-            </button>
+            {/* The previous / next buttons are gone (DECISIONS 03.12: just the dial). The dial itself is the way: drag or tap a
+                square, or use the keyboard on it (arrow keys, Home, End); it is a labelled list for screen readers. */}
             {/* Always takes its place (hidden on the next meetup), so the row never grows or shrinks. */}
             <button
               type="button"

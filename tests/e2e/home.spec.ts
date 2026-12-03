@@ -102,6 +102,22 @@ for (const L of locales) {
       expect(over).toBeLessThanOrEqual(0);
     });
 
+    test("1.5 dial: no previous / next buttons (03.12); the dial is the way, by keyboard and for screen readers", async ({ page }) => {
+      await page.goto(L.path);
+      const section = page.getByTestId("season-timeline");
+      await expect(section.getByRole("button", { name: /^(הקודם|הבא|Previous|Next)$/ })).toHaveCount(0);
+      // The dial is a labelled list; every meeting is a link with its title and date for a screen reader.
+      const list = page.getByTestId("season-dial").getByRole("list");
+      await expect(list).toHaveAttribute("aria-label", /.+/);
+      const links = page.locator("[data-testid=timeline-item] a");
+      expect(await links.evaluateAll((els) => els.every((e) => (e.textContent ?? "").trim().length > 0))).toBe(true);
+      // The way back to the next meetup still shows up once you've moved off it.
+      const fwd = L.dir === "rtl" ? "ArrowLeft" : "ArrowRight";
+      await page.locator("[data-testid=timeline-item]").nth(1).locator("a").focus();
+      await page.keyboard.press(fwd);
+      await expect(section.getByRole("button", { name: L.dir === "rtl" ? /חזרה|הבא/ : /next|back/i }).first()).toBeVisible();
+    });
+
     test("1.5 dial: arrow keys move selection (mirrored in RTL), Home/End jump", async ({ page }) => {
       await page.goto(L.path);
       const items = page.getByTestId("timeline-item");

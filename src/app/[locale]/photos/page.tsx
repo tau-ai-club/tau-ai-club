@@ -3,6 +3,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { requireMember } from "@/lib/auth/viewer";
+import { MembersViews } from "@/components/members/members-views";
 import { getNow } from "@/lib/events";
 import { loc } from "@/lib/event-format";
 import { createClient } from "@/lib/supabase/server";
@@ -28,7 +29,7 @@ export default async function PhotosPage({ params, searchParams }: PageProps<"/[
   const { locale: l } = await params;
   const locale = l as Locale;
   setRequestLocale(locale);
-  await requireMember("/photos");
+  const viewer = await requireMember("/photos");
   const { m: wanted } = await searchParams;
   const t = await getTranslations("photos");
   const supabase = await createClient();
@@ -57,6 +58,7 @@ export default async function PhotosPage({ params, searchParams }: PageProps<"/[
       <header className="grid gap-2">
         <p className="eyebrow-he text-brand-purple-soft">{t("eyebrow")}</p>
         <h1 className="text-[clamp(2rem,5.5vw,3.25rem)] leading-[1.05] font-bold text-fg">{t("title")}</h1>
+        <MembersViews current="photos" viewerId={viewer.member.id} />
         <p className="max-w-[60ch] text-fg-muted">{t("lead")}</p>
       </header>
       {chips.length === 0 ? (
