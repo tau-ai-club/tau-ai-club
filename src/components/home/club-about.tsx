@@ -5,7 +5,11 @@ import { FlyerChip } from "@/components/events/flyer-bits";
 import { PixelIcon } from "./pixel-icon";
 import { SectionHeading } from "./section-heading";
 
-/** Last year's speakers' companies and the club's partners, from the recruiting post. Names only, never logos. */
+/**
+ * Last year's speakers' companies and the club's partners, from the recruiting post. Names, except
+ * Entrée Capital, which the user asked to show as its own logo (03.12): their official white logo
+ * from entreecap.com, unchanged, linking to their site in a new tab.
+ */
 const MET_WITH = ["Google", "Microsoft", "MongoDB", "Aleph", "Herzog Fox & Neeman"] as const;
 
 /**
@@ -62,7 +66,7 @@ export async function ClubAbout({ locale }: { locale: Locale }) {
         <NameRow
           label={t("partners")}
           names={[
-            { name: "Entrée Capital", lang: "en" as const },
+            { name: "Entrée Capital", lang: "en" as const, logo: { src: "/companies/entree-capital.svg", href: "https://entreecap.com/", newTab: t("partnerNewTab"), newTabLang: locale } },
             { name: t("partnerTau"), lang: locale },
           ]}
         />
@@ -71,15 +75,34 @@ export async function ClubAbout({ locale }: { locale: Locale }) {
   );
 }
 
-function NameRow({ label, names }: { label: string; names: { name: string; lang: string }[] }) {
+type Name = { name: string; lang: string; logo?: { src: string; href: string; newTab: string; newTabLang: string } };
+
+function NameRow({ label, names }: { label: string; names: Name[] }) {
   return (
     <div className="grid gap-2">
       <p className="text-[0.8125rem] text-fg-subtle">{label}</p>
       <ul className="flex flex-wrap items-center gap-y-1.5 text-[1.0625rem] font-semibold text-fg-muted">
-        {names.map(({ name, lang }, i) => (
+        {names.map(({ name, lang, logo }, i) => (
           <li key={name} lang={lang} className="flex items-center whitespace-nowrap">
             {i > 0 && <span aria-hidden className="mx-3.5 size-[5px] bg-brand-purple-deeper" />}
-            {name}
+            {logo ? (
+              <a
+                href={logo.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="-my-1.5 inline-flex items-center rounded-sm py-1.5 opacity-90 transition-opacity duration-150 hover:opacity-100"
+                data-testid="partner-entree"
+              >
+                {/* Their own file, as is (no recolouring): white lettering, their orange mark. */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={logo.src} alt={name} width={58} height={22} className="h-[1.375rem] w-auto" />
+                <span className="sr-only" lang={logo.newTabLang}>
+                  {logo.newTab}
+                </span>
+              </a>
+            ) : (
+              name
+            )}
           </li>
         ))}
       </ul>
