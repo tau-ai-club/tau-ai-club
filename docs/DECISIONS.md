@@ -13,6 +13,7 @@ Open questions (not decided yet) live in `docs/OPEN-QUESTIONS.md`.
 
 | Date | Decision | Area | Where it lives |
 |---|---|---|---|
+| 03.12 | **'בשנה שעברה נפגשנו עם' row = company logos as a slow marquee (option C):** official logos (wordmark versions) in one white tone, moving slowly (about 34s a loop), pausing on hover, and static with reduced motion. Replaces the bold text names (drops the old 'names only, never logos' code rule). Mocks: notes company-logos-03-12/, https://claude.ai/artifact/JUabsrTi5JfJZSyBj3SryQ | Home | / |
 | 03.12 | **TAU Entrepreneurship Center logo replaces its text** in the home page partners line, next to the Entrée Capital logo (same treatment). The logo is the user's image (notes tau-entrepreneurship-logo-03-12/), adapted so it reads on the dark site. | Home | / |
 | 03.12 | **Who uploads meeting photos:** the founders (always can), plus the photos job for the attendance-job holder (Noga). Soon also whoever is in charge of social; give them the photos job once they're named. | Admin | /admin/photos |
 | 03.12 | **Photos page = major update:** it goes in the what's-new popup as 'תמונות מהמפגשים' / 'תמונות נבחרות מכל מפגש, וקישור לכל התיקייה בדרייב.' with the button 'לתמונות' (/photos). The feedback form is not a what's-new entry. | Members | /whats-new |
