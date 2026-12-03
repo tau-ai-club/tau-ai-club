@@ -12,6 +12,9 @@ import { MemberAvatar } from "@/components/members/member-avatar";
 import { ProfileSubline } from "@/components/members/profile-subline";
 import { MembersEyebrow } from "@/components/members/members-eyebrow";
 import { MembersViews } from "@/components/members/members-views";
+import { getLinkedinNewIds } from "@/lib/members/linkedin";
+import { israelDay } from "@/lib/members/linkedin-new";
+import { getNow } from "@/lib/events";
 import { PixelIcon } from "@/components/home/pixel-icon";
 import { cn } from "@/lib/utils";
 
@@ -36,7 +39,10 @@ export default async function MembersPage({ params }: PageProps<"/[locale]/membe
   const [t, tp] = await Promise.all([getTranslations("directory"), getTranslations("profile")]);
 
   const supabase = await createClient();
-  const list = supabase ? await getMemberDirectory(supabase) : null;
+  // The LinkedIn tab's "n new" (DECISIONS 03.12): only the ids, from the members-only dates RPC.
+  const [list, newIds] = supabase
+    ? await Promise.all([getMemberDirectory(supabase), getLinkedinNewIds(supabase, viewer.member.id, israelDay(getNow()))])
+    : [null, []];
   const photos = list ? await signPhotos(supabase!, list.map((m) => m.photo_url)) : new Map<string, string>();
   const Forward = locale === "he" ? ChevronLeft : ChevronRight;
 
@@ -49,7 +55,7 @@ export default async function MembersPage({ params }: PageProps<"/[locale]/membe
             <PixelIcon glyph="people" className="h-8 w-auto md:h-10" />
             {t("title")}
           </h1>
-          <MembersViews current="all" />
+          <MembersViews current="all" viewerId={viewer.member.id} newIds={newIds} />
           <p className="max-w-[60ch] text-[1.0625rem] text-fg-muted">{t("body")}</p>
           {list && list.length > 0 && (
             <p className="text-sm text-fg-subtle" data-testid="members-count">

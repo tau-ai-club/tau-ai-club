@@ -4,6 +4,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { ShieldCheck } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { viewerIsAdmin } from "./admin-nav-action";
+import { LinkedinNavBadge } from "./linkedin-nav-badge";
 
 /**
  * The header is cached HTML, the same for everyone, so it can't know who is signed in.
@@ -48,6 +49,8 @@ export function MemberSectionLinks({
             left the header's /me prefetches hanging (seen in the m3 run); a click loads it. */}
         <Link href="/members" prefetch={false} className={linkClassName} data-testid="nav-members">
           {members}
+          {/* "n new on LinkedIn" (DECISIONS 03.12): asked from the server, for the caller only. */}
+          <LinkedinNavBadge />
         </Link>
       </li>
       <li>

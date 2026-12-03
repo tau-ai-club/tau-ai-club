@@ -2,12 +2,15 @@ import { getTranslations } from "next-intl/server";
 import { Link2, Users } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
+import { LinkedinNewChip } from "./linkedin-new-chip";
 
 /**
  * The two views of the members area, side by side under the title: everyone, and "Connect on
- * LinkedIn" (25.11). Inside /members, not a new top-level nav item.
+ * LinkedIn" (25.11). Inside /members, not a new top-level nav item. The LinkedIn tab carries
+ * "n new" (DECISIONS 03.12): the new people this viewer hasn't marked yet (their marks are in
+ * this browser, so the chip is a client island).
  */
-export async function MembersViews({ current }: { current: "all" | "linkedin" }) {
+export async function MembersViews({ current, viewerId, newIds = [] }: { current: "all" | "linkedin"; viewerId?: string; newIds?: string[] }) {
   const t = await getTranslations("directory");
   const views = [
     { key: "all", href: "/members", label: t("viewAll"), Icon: Users },
@@ -31,6 +34,7 @@ export async function MembersViews({ current }: { current: "all" | "linkedin" })
               >
                 <Icon aria-hidden className="size-4 shrink-0" />
                 {label}
+                {key === "linkedin" && viewerId && newIds.length > 0 && <LinkedinNewChip viewerId={viewerId} ids={newIds} active={active} />}
               </Link>
             </li>
           );
