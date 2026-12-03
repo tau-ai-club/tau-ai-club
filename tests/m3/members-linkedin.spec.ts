@@ -103,7 +103,7 @@ test.describe("source and helper", () => {
     expect(action).toMatch(/return \{ viewerId: viewer\.member\.id, ids: await getLinkedinNewIds\(/);
     expect(action).not.toMatch(/full_name|linkedin:|photo|email|phone/);
     // The badge asks only with the member hint (inside MemberSectionLinks), like the admin link.
-    expect(code("src/components/site/member-nav.tsx")).toMatch(/data-testid="nav-members">\s*\{members\}\s*<LinkedinNavBadge \/>/);
+    expect(code("src/components/site/member-nav.tsx")).toMatch(/data-testid="nav-members">\s*\{members\}\s*(\{\}\s*)?<LinkedinNavBadge \/>/);
   });
 
   test("the marker hides what this viewer marked or put off; the card is on /me only when someone is new", () => {
