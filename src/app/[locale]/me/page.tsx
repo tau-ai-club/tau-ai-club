@@ -149,8 +149,8 @@ export default async function MePage({ params }: PageProps<"/[locale]/me">) {
     );
   };
 
-  // The order the user set on 18.11 (docs/DECISIONS.md): 1. hello + your details, 2. today (only on
-  // a meetup day), 3. the season dial, 4. upcoming meetups + calendar, 5. lectures, workshops, games.
+  // Order B (user, 04.12): 1. hello + your details, 2. today (only on a meetup day) + the season dial,
+  // 3. the meeting-games card in every state, 4. upcoming meetups + calendar, attendance, tools, sections.
   return (
     <div className="relative isolate">
       <div className="mx-auto grid max-w-site gap-10 px-4 pt-10 pb-20 sm:px-8 lg:pt-14" data-testid="me">
@@ -197,6 +197,16 @@ export default async function MePage({ params }: PageProps<"/[locale]/me">) {
         {season.status === "ok" && (
           <SeasonTimeline events={season.events} now={season.now} embedded />
         )}
+
+        {/* The meeting games (pAIr). The design the user chose on 18.11: the big card with the two
+            seats (docs/DECISIONS.md). It says "coming soon" until an admin publishes a pairing. */}
+        <IcebreakersTeaser
+          locale={locale}
+          embedded
+          matches={pairMatches}
+          me={{ name, photoSrc, bio_he: profile?.bio_he, bio_en: profile?.bio_en, faculty: profile?.faculty, program: profile?.program }}
+          photos={photos}
+        />
 
         <section aria-labelledby="upcoming-heading" className={cn(raisedPanelClass, "grid gap-4 p-5 sm:p-6")} data-testid="me-upcoming">
           <h2 id="upcoming-heading" className={cn(panelTitle, "flex items-center gap-2.5")}>
@@ -275,15 +285,6 @@ export default async function MePage({ params }: PageProps<"/[locale]/me">) {
               </li>
             ))}
           </ul>
-          {/* The meeting games (pAIr). The design the user chose on 18.11: the big card with the two
-              seats (docs/DECISIONS.md). It says "coming soon" until an admin publishes a pairing. */}
-          <IcebreakersTeaser
-            locale={locale}
-            embedded
-            matches={pairMatches}
-            me={{ name, photoSrc, bio_he: profile?.bio_he, bio_en: profile?.bio_en, faculty: profile?.faculty, program: profile?.program }}
-            photos={photos}
-          />
         </section>
       </div>
     </div>
