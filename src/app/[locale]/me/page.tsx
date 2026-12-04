@@ -9,6 +9,7 @@ import { formatTimeRange, isoAttr, loc, venueLabel } from "@/lib/event-format";
 import { ICS_PATH, calendarFeedLinks } from "@/lib/ics";
 import { calendarFeedKey } from "@/lib/calendar-access";
 import { createClient } from "@/lib/supabase/server";
+import { MyTools } from "@/components/toolbox/my-tools";
 import { signPhotos } from "@/lib/members/photos";
 import { getMemberProfile, getMyContact, getMyLumaEmails } from "@/lib/members/profile";
 import { getMyMatches } from "@/lib/pair/data";
@@ -237,6 +238,9 @@ export default async function MePage({ params }: PageProps<"/[locale]/me">) {
 
         {/* My attendance (Luma check-ins), moved here from the old /profile page (user, 18.11). */}
         {supabase && <MyAttendance supabase={supabase} memberId={viewer.member.id} />}
+
+        {/* "הכלים שלי": what the member saved in the Toolbox and what they added (DECISIONS 04.12). */}
+        {supabase && <MyTools supabase={supabase} memberId={viewer.member.id} />}
 
         <section aria-labelledby="sections-heading" className="grid gap-3">
           <h2 id="sections-heading" className={panelTitle}>

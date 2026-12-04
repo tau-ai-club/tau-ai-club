@@ -53,6 +53,8 @@ export const MANAGE_GROUPS: { key: string; parts: ManagePart[] }[] = [
       { href: "/admin/members", key: "membersTab", area: "full" },
       { href: "/admin/initiatives", key: "initiativesTab", area: "full" },
       { href: "/admin/whats-new", key: "whatsNewTab", area: "full" },
+      // The Toolbox (DECISIONS 04.12): the tools job sees only this part; founders and the owner hold every job.
+      { href: "/admin/toolbox", key: "toolsTab", area: "tools" },
     ],
   },
 ];

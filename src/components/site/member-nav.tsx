@@ -19,6 +19,7 @@ const isMember = () => /(?:^|;\s*)tau_member=1(?:;|$)/.test(document.cookie);
 const useMemberHint = () => useSyncExternalStore(subscribe, isMember, () => false);
 
 export function MemberSectionLinks({
+  toolbox,
   lessons,
   members,
   initiatives,
@@ -26,6 +27,8 @@ export function MemberSectionLinks({
   className,
   linkClassName,
 }: {
+  /** "ארגז הכלים / Toolbox" (DECISIONS 04.12): public, so every viewer sees it; the rest wait for the member hint. */
+  toolbox: string;
   lessons: string;
   /** "חברים / Members": the members directory (DECISIONS 25.11); the page itself checks membership. */
   members: string;
@@ -36,9 +39,22 @@ export function MemberSectionLinks({
   linkClassName: string;
 }) {
   const member = useMemberHint();
-  if (!member) return null;
   return (
     <ul className={className} data-testid="member-section-links">
+      <li>
+        {/* No prefetch: the page asks the database, and a prefetch from every page isn't worth it. */}
+        <Link href="/toolbox" prefetch={false} className={linkClassName} data-testid="nav-toolbox">
+          {toolbox}
+        </Link>
+      </li>
+      {member && <MemberLinks lessons={lessons} members={members} initiatives={initiatives} admin={admin} linkClassName={linkClassName} />}
+    </ul>
+  );
+}
+
+function MemberLinks({ lessons, members, initiatives, admin, linkClassName }: { lessons: string; members: string; initiatives: string; admin: string; linkClassName: string }) {
+  return (
+    <>
       <li>
         <Link href="/learn" className={linkClassName}>
           {lessons}
@@ -59,7 +75,7 @@ export function MemberSectionLinks({
         </Link>
       </li>
       <AdminNavItem label={admin} className={linkClassName} />
-    </ul>
+    </>
   );
 }
 
