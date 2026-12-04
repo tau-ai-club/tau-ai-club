@@ -6,6 +6,7 @@ import { type Locale, AdminHeader, panelClass, panelTitle, cn } from "@/componen
 import { requireAdmin, createClient } from "@/lib/pair/site";
 import { getPairAdminData } from "@/lib/pair/data";
 import { history, pairKey } from "@/lib/pair/match";
+import { sameDegreeOf } from "@/lib/pair/degree";
 import { PairMatrix } from "@/components/pair/pair-matrix";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/admin/pair/matrix">): Promise<Metadata> {
@@ -29,7 +30,11 @@ export default async function AdminPairMatrixPage({ params }: PageProps<"/[local
   const collator = new Intl.Collator(locale);
   const act = [...(data?.persons.values() ?? [])].sort((a, b) => collator.compare(a.full_name, b.full_name));
   const hist = history(data?.rounds ?? []);
-  const count = (a: string, b: string) => hist.counts.get(pairKey(a, b)) ?? 0;
+  const met = (a: string, b: string) => hist.counts.get(pairKey(a, b)) ?? 0;
+  // Same program and year count as having met (Yair, 29.11): "=" in the grid, never "not met yet".
+  const sameDegree = sameDegreeOf(data?.persons ?? new Map());
+  const same = (a: string, b: string) => !met(a, b) && sameDegree(a, b);
+  const count = (a: string, b: string) => met(a, b) || (same(a, b) ? 1 : 0);
   const Back = locale === "he" ? ArrowRight : ArrowLeft;
 
   return (
@@ -64,7 +69,7 @@ export default async function AdminPairMatrixPage({ params }: PageProps<"/[local
                     <br />
                     {met.length ? (
                       <span className="text-fg-muted">
-                        {met.map((o) => (count(p.id, o.id) > 1 ? `${o.full_name} ×${count(p.id, o.id)}` : o.full_name)).join(", ")}
+                        {met.map((o) => (same(p.id, o.id) ? `${o.full_name} (=)` : count(p.id, o.id) > 1 ? `${o.full_name} ×${count(p.id, o.id)}` : o.full_name)).join(", ")}
                       </span>
                     ) : (
                       <span className="text-fg-subtle">{t("metNobody")}</span>
@@ -78,7 +83,9 @@ export default async function AdminPairMatrixPage({ params }: PageProps<"/[local
           <PairMatrix
             people={act}
             count={count}
+            same={same}
             labels={{
+              cellSame: (a, b) => t("matrixCellSame", { a, b }),
               caption: t("matrixCaption"),
               cell: (a, b, n) => t("matrixCell", { a, b, n }),
               cellNot: (a, b) => t("matrixCellNot", { a, b }),

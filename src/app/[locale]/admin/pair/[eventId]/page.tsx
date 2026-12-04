@@ -1,17 +1,18 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { ArrowLeft, ArrowRight, Check, Megaphone, Shuffle, Sparkles, TriangleAlert, Undo2, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, CheckCheck, Megaphone, Shuffle, Sparkles, TriangleAlert, Undo2, X } from "lucide-react";
 import { Link } from "@/components/pair/site-nav";
-import { TIME_ZONE, type Locale, formatShortDate, loc, ActionForm, AdminHeader, dangerBtn, hintClass, panelClass, panelTitle, smallBtn, BidiText, MemberAvatar, ProfileSubline, cn } from "@/components/pair/site-ui";
+import { TIME_ZONE, type Locale, formatShortDate, loc, ActionForm, AdminHeader, dangerBtn, hintClass, inputClass, panelClass, panelTitle, smallBtn, BidiText, MemberAvatar, ProfileSubline, cn } from "@/components/pair/site-ui";
 import { requireAdmin, createClient, signPhotos } from "@/lib/pair/site";
 import { getPairAdminData, UUID, type PairEvent, type PairPerson } from "@/lib/pair/data";
-import { groupState, history, pairKey, repeatCount } from "@/lib/pair/match";
+import { groupState, history, pairKey, repeatCount, sameDegreeCount } from "@/lib/pair/match";
+import { sameDegreeOf } from "@/lib/pair/degree";
 import { groupCommon } from "@/lib/pair/common";
 import { CommonChips, GroupStateChip, PairChip, PairNum } from "@/components/pair/pair-bits";
 import { PeoplePicker } from "@/components/pair/people-picker";
 import { CopyTextButton } from "@/components/pair/copy-text-button";
-import { deleteRound, generateGroups, markGroup, openRound, publishRound, savePeople } from "../actions";
+import { deleteRound, editGroup, generateGroups, markAll, markGroup, openRound, publishRound, savePeople } from "../actions";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/admin/pair/[eventId]">): Promise<Metadata> {
   const { locale } = await params;
@@ -74,6 +75,8 @@ export default async function AdminPairRoundPage({ params }: PageProps<"/[locale
 
   const published = round.status === "published";
   const hist = history(data.rounds, round.id);
+  // Same program and year count as having met (Yair, 29.11).
+  const sameDegree = sameDegreeOf(persons);
   const person = (id: string): PairPerson | null => persons.get(id) ?? null;
   const name = (id: string) => person(id)?.full_name ?? t("removedPerson");
   // Everyone active, plus anyone on the list who is no longer active (so they can be removed).
@@ -89,6 +92,12 @@ export default async function AdminPairRoundPage({ params }: PageProps<"/[locale
     .sort((a, b) => collator.compare(a.name, b.name));
 
   const groups = round.groups;
+  const sameCount = sameDegreeCount(
+    round.groups.map((g) => g.members),
+    sameDegree,
+  );
+  const unmarked = round.groups.filter((g) => !g.mark).length;
+  const markedMet = round.groups.filter((g) => g.mark === "met").length;
   const repeats = repeatCount(
     groups.map((g) => g.members),
     hist,
@@ -191,7 +200,39 @@ export default async function AdminPairRoundPage({ params }: PageProps<"/[locale
             <p className="text-sm text-fg-muted">
               {t("groupsCount", { n: groups.length })} ·{" "}
               {repeats ? <b className="font-semibold text-fg">{t("repeats", { n: repeats })}</b> : <b className="font-semibold text-brand-purple-soft">{t("noRepeats")}</b>}
+              {sameCount > 0 && (
+                <>
+                  {" "}
+                  · <b className="font-semibold text-fg">{t("sameDegreeCount", { n: sameCount })}</b>
+                </>
+              )}
             </p>
+            {published && (unmarked > 0 || markedMet > 0) && (
+              <div className="flex flex-wrap items-center gap-3 rounded-md border border-border bg-bg-deep/45 px-3.5 py-3" data-testid="pair-mark-all">
+                {unmarked > 0 && (
+                  <ActionForm action={markAll} className="grid gap-2">
+                    <input type="hidden" name="round_id" value={round.id} />
+                    <input type="hidden" name="on" value="1" />
+                    <button type="submit" className="btn btn-primary h-10 px-3.5 text-sm">
+                      <CheckCheck aria-hidden />
+                      {t("markAll", { n: unmarked })}
+                    </button>
+                  </ActionForm>
+                )}
+                {markedMet > 0 && (
+                  <ActionForm action={markAll} className="grid gap-2" confirmText={t("markAllUndoConfirm")}>
+                    <input type="hidden" name="round_id" value={round.id} />
+                    <input type="hidden" name="on" value="0" />
+                    <button type="submit" className={smallBtn}>
+                      <Undo2 aria-hidden />
+                      {t("markAllUndo")}
+                    </button>
+                  </ActionForm>
+                )}
+                <span className={hintClass}>{t("markAllHint")}</span>
+              </div>
+            )}
+            {!published && groups.length > 1 && <p className={hintClass}>{t("editHint")}</p>}
             <ol className="grid gap-3">
               {groups.map((g, gi) => {
                 const st = published ? groupState(round, g) : null;
@@ -204,7 +245,19 @@ export default async function AdminPairRoundPage({ params }: PageProps<"/[locale
                       reps.push(
                         t("repeatLine", { a: name(g.members[i]), b: name(g.members[j]), n: c, last: lastDate.format(new Date(hist.last.get(k) ?? event.starts_at)) }),
                       );
+                    if (sameDegree(g.members[i], g.members[j])) reps.push(t("sameDegreeLine", { a: name(g.members[i]), b: name(g.members[j]) }));
                   }
+                // Hand edits (draft only): trade places with someone in another conversation, or
+                // leave a trio for a pair.
+                const editOptions = (id: string) =>
+                  [
+                    ...groups.flatMap((og, oi) =>
+                      oi === gi ? [] : og.members.map((o) => ({ value: `swap:${o}`, label: t("editSwap", { name: name(o), n: oi + 1 }) })),
+                    ),
+                    ...(g.members.length === 3
+                      ? groups.flatMap((og, oi) => (oi !== gi && og.members.length === 2 ? [{ value: `move:${oi}`, label: t("editMove", { n: oi + 1 }) }] : []))
+                      : []),
+                  ].filter((o) => o.value !== `swap:${id}`);
                 const common = commonFor(g.members);
                 return (
                   <li
@@ -232,6 +285,28 @@ export default async function AdminPairRoundPage({ params }: PageProps<"/[locale
                               <span className="font-semibold text-fg">{name(id)}</span>
                               {p && <ProfileSubline parts={[p.year ? tp("yearN", { n: p.year }) : null, p.faculty, p.program]} className="text-xs text-fg-subtle" />}
                               {bio && <p className="line-clamp-3 text-sm text-fg-muted">{bio}</p>}
+                              {!published && groups.length > 1 && (
+                                <ActionForm action={editGroup} className="mt-1.5 flex flex-wrap items-center gap-2">
+                                  <input type="hidden" name="round_id" value={round.id} />
+                                  <input type="hidden" name="member_id" value={id} />
+                                  <label className="sr-only" htmlFor={`edit-${id}`}>
+                                    {t("editLabel", { name: name(id) })}
+                                  </label>
+                                  <select id={`edit-${id}`} name="target" defaultValue="" className={cn(inputClass, "h-9 w-auto max-w-full py-1 text-sm")}>
+                                    <option value="" disabled>
+                                      {t("editPlaceholder")}
+                                    </option>
+                                    {editOptions(id).map((o) => (
+                                      <option key={o.value} value={o.value}>
+                                        {o.label}
+                                      </option>
+                                    ))}
+                                  </select>
+                                  <button type="submit" className={cn(smallBtn, "h-9")}>
+                                    {t("editApply")}
+                                  </button>
+                                </ActionForm>
+                              )}
                             </div>
                           </div>
                         );
