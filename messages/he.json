@@ -1879,6 +1879,7 @@
     },
     "reportNote": "פרטים (לא חובה)",
     "reportNotePlaceholder": "מה לא בסדר?",
-    "reportKindRequired": "בחרו סיבה."
+    "reportKindRequired": "בחרו סיבה.",
+    "imageWarning": "בלי מפתחות, סיסמאות או פרטים אישיים בתמונה. הסתרת פריט לא מוחקת את התמונות שלו."
   }
 }

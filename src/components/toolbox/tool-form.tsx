@@ -179,6 +179,11 @@ export function ToolForm({ action, tool, cancelHref, defaultTopic }: { action: F
               ))}
             </div>
             {mode === "images" && (
+              <p className="rounded-lg border border-dashed border-border-strong p-3 text-[0.8125rem] leading-relaxed text-fg-muted" data-testid="image-warning">
+                {t("imageWarning")}
+              </p>
+            )}
+            {mode === "images" && (
               <div className="grid gap-4 sm:grid-cols-2">
                 <ImageSlot name="before_path" label={t("beforeImage")} initial={tool?.before_path ?? null} />
                 <ImageSlot name="after_path" label={t("afterImage")} initial={tool?.after_path ?? null} />

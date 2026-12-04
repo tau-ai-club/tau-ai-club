@@ -25,7 +25,7 @@
 -- The example of an item is a BEFORE / AFTER (DECISIONS 04.12): two screenshots (a public Storage
 -- bucket, `tool-images`: jpeg / png / webp, 5 MB each), or two short text boxes. Images:
 --   * the site asks tool_upload_start() for a name (a random uuid + extension, recorded against the
---     member, max 12 a day); only that member may upload exactly that name (Storage insert policy), the
+--     member, max 8 a day); only that member may upload exactly that name (Storage insert policy), the
 --     server then checks the bytes, and tool_add / tool_update accept only names the caller uploaded
 --     (or the ones the item already has) that exist in the bucket;
 --   * delete: the member who uploaded it, or the tools job. Replaced images are removed by the site;
@@ -254,7 +254,7 @@ begin
   if p_ext not in ('jpg', 'png', 'webp') then
     raise exception 'bad type' using errcode = '22023';
   end if;
-  if (select count(*) from public.tool_uploads u where u.member_id = v_me and u.created_at > now() - interval '24 hours') >= 12 then
+  if (select count(*) from public.tool_uploads u where u.member_id = v_me and u.created_at > now() - interval '24 hours') >= 8 then
     raise exception 'too many uploads today' using errcode = '54000';
   end if;
   v_path := gen_random_uuid()::text || '.' || p_ext;

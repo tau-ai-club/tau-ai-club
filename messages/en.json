@@ -1879,6 +1879,7 @@
     },
     "reportNote": "Details (optional)",
     "reportNotePlaceholder": "What's wrong?",
-    "reportKindRequired": "Choose a reason."
+    "reportKindRequired": "Choose a reason.",
+    "imageWarning": "No keys, passwords or personal details in the picture. Hiding an item doesn't delete its pictures."
   }
 }

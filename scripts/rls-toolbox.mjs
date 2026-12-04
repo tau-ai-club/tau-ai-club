@@ -248,11 +248,11 @@ export async function runToolboxChecks(db, check) {
   check(denied(await up("uma", "folder/" + p1)), L("nor a name with a folder"));
   check(denied(await up("guest", p1)), L("a guest can't upload"));
   check(denied(await up("outsider", p1)), L("a signed-in non-member can't upload"));
-  // 12 names a day
+  // 8 names a day
   let issued = 3;
-  for (; issued < 12; issued++) await start("uma");
+  for (; issued < 8; issued++) await start("uma");
   const over = await start("uma");
-  check(err(over) && /too many uploads today/.test(over.error), L("the 13th name in a day is refused"));
+  check(err(over) && /too many uploads today/.test(over.error), L("the 9th name in a day is refused"));
 
   // Registering the images on an item.
   const IMG = (o) => add("uma", { title: "With pictures", bpath: p1, apath: p2, ...o });

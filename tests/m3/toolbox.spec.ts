@@ -232,7 +232,7 @@ test("the migration: public reads without added_by, RPC-only writes, the tools j
   expect(sql).toMatch(/values \('tool-images', 'tool-images', true, 5242880, array\['image\/jpeg', 'image\/png', 'image\/webp'\]\)/);
   for (const p of ["a member uploads the tool image name they were issued", "a member or the tools job deletes tool images"]) expect(sql).toContain(p);
   expect(sql).toMatch(/with check \(bucket_id = 'tool-images' and \(select public\.tool_upload_mine\(name\)\)\)/);
-  expect(sql).toMatch(/>= 12 then\s+raise exception 'too many uploads today'/);
+  expect(sql).toMatch(/>= 8 then\s+raise exception 'too many uploads today'/);
   expect(sql).not.toMatch(/on storage\.objects for (insert|update) to anon/);
   // The helpers are not handed to members.
   const grants = sql.slice(sql.lastIndexOf("grant execute on function"));

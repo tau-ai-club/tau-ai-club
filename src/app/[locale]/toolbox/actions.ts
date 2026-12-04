@@ -155,7 +155,7 @@ export async function hideMyTool(_: ActionState, fd: FormData): Promise<ActionSt
 /**
  * Before / after screenshots go from the member's browser straight to the public `tool-images` bucket:
  *   1. startToolImageUpload: checks the name and size, asks the database for a name issued to this
- *      member (tool_upload_start: a random uuid and the extension, max 12 a day), and signs an upload URL
+ *      member (tool_upload_start: a random uuid and the extension, max 8 a day), and signs an upload URL
  *      for exactly that name; the bucket only lets this member write it;
  *   2. the browser PUTs the file (the bucket enforces jpeg / png / webp and 5 MB);
  *   3. finishToolImageUpload: reads the object back, checks its size and its real bytes, and removes it
