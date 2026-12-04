@@ -195,7 +195,7 @@ export default async function MePage({ params }: PageProps<"/[locale]/me">) {
 
         {/* The season dial (speakers around the season): members only, since it shows the schedule. */}
         {season.status === "ok" && (
-          <SeasonTimeline events={season.events} now={season.now} cohortName={season.cohort ? loc(season.cohort, "name", locale) : null} embedded />
+          <SeasonTimeline events={season.events} now={season.now} embedded />
         )}
 
         <section aria-labelledby="upcoming-heading" className={cn(raisedPanelClass, "grid gap-4 p-5 sm:p-6")} data-testid="me-upcoming">

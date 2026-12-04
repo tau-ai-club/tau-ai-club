@@ -43,7 +43,6 @@
   "season": {
     "title": "The season",
     "empty": "No events in this season yet.",
-    "legendLabel": "Legend",
     "dialLabel": "Season meetups on the dial",
     "dialHint": "Spin the dial, or use the arrow keys",
     "backToNext": "Back to next meetup",
