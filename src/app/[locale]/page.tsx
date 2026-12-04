@@ -112,7 +112,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
       </div>
 
       <ClubAbout locale={l} />
-      {showSchedule && season.status === "ok" && <SeasonTimeline events={season.events} now={season.now} cohortName={cohort ? loc(cohort, "name", l) : null} />}
+      {showSchedule && season.status === "ok" && <SeasonTimeline events={season.events} now={season.now} />}
       {season.status === "ok" && <SeasonSpeakers events={season.events} locale={l} />}
       <ClubFounders team={team} locale={l} />
       <ClubPartners locale={l} />

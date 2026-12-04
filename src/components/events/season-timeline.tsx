@@ -14,7 +14,6 @@ import { dayToDate, jlmDay, monthStarts } from "@/lib/season-ruler";
 import { CalendarSync } from "lucide-react";
 import { calendarFeedLinks } from "@/lib/ics";
 import { RevealOnScroll } from "@/components/motion/reveal-on-scroll";
-import { Tag } from "./event-bits";
 import { SeasonDial, type DialEvent } from "./season-dial";
 import { initialsOf } from "./speaker-face";
 
@@ -30,12 +29,10 @@ const PAD_DAYS = 4;
 export async function SeasonTimeline({
   events,
   now,
-  cohortName,
   embedded = false,
 }: {
   events: SeasonEvent[];
   now: string;
-  cohortName?: string | null;
   /** Inside a page that already has the site container (/me): no own padding, no subscribe box (the page has its own). */
   embedded?: boolean;
 }) {
@@ -100,28 +97,15 @@ export async function SeasonTimeline({
       className={embedded ? "pt-4" : "mx-auto max-w-site px-4 pt-14 sm:px-8 lg:pt-24"}
     >
       <RevealOnScroll />
-      <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
-        <div>
-          <h2 id="season-heading" data-reveal className="text-[clamp(1.75rem,6vw,2.5rem)] leading-[1.1] font-bold">
-            {t("title")}
-          </h2>
-          {cohortName && (
-            <p data-reveal className="mt-2 text-[0.9375rem] text-fg-subtle">
-              {cohortName}
-            </p>
-          )}
-        </div>
-        <div data-reveal className="flex flex-wrap items-center gap-2" aria-label={t("legendLabel")} role="group">
-          <Tag>{te("past")}</Tag>
-          <Tag tone="next">{te("next")}</Tag>
-          {/* Past and Next only (user, 25.11); the events keep their own tentative / venue-TBD tags. */}
-        </div>
-      </div>
+      {/* No visible title bar (user, 04.12): the block starts at the dial. The heading stays for screen readers. */}
+      <h2 id="season-heading" className="sr-only">
+        {t("title")}
+      </h2>
 
       {events.length === 0 ? (
-        <p className="mt-6 text-fg-subtle">{t("empty")}</p>
+        <p className="text-fg-subtle">{t("empty")}</p>
       ) : (
-        <div data-reveal className="mt-10">
+        <div data-reveal>
           <SeasonDial
             key={events[nextIndex]?.slug ?? "season-over"}
             events={dialEvents}

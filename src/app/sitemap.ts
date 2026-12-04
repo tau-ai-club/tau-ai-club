@@ -5,6 +5,7 @@ import { contentKindOf } from "@/lib/content/sections";
 import { localizedPath } from "@/lib/seo";
 import { routing } from "@/i18n/routing";
 import { authEnabled } from "@/lib/supabase/config";
+import { getPublicTools } from "@/lib/toolbox/data";
 
 export const revalidate = 3600;
 
@@ -14,8 +15,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const events = season.status === "ok" ? season.events : [];
   // lastmod: each event's last edit; the home page changes whenever any event does.
   const latest = events.reduce<string | undefined>((m, e) => (!m || e.updated_at > m ? e.updated_at : m), undefined);
+  // The Toolbox is public once the members area is on (it lives in the database).
+  const toolbox = authEnabled() ? (await getPublicTools()).tools : [];
   const pages = [
     { path: "/", lastModified: latest },
+    ...(authEnabled() ? [{ path: "/toolbox", lastModified: toolbox[0]?.created_at }, ...toolbox.map((tl) => ({ path: `/toolbox/${tl.slug}`, lastModified: tl.created_at }))] : []),
     // Members area on: meetup pages are members only (the schedule isn't public).
     ...(authEnabled() ? [] : events.map((e) => ({ path: `/events/${e.slug}`, lastModified: e.updated_at }))),
     // Members area off: lectures have a public preview (blurb, speaker, date), so they're listed.

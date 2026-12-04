@@ -9,6 +9,7 @@ import { formatTimeRange, isoAttr, loc, venueLabel } from "@/lib/event-format";
 import { ICS_PATH, calendarFeedLinks } from "@/lib/ics";
 import { calendarFeedKey } from "@/lib/calendar-access";
 import { createClient } from "@/lib/supabase/server";
+import { MyTools } from "@/components/toolbox/my-tools";
 import { signPhotos } from "@/lib/members/photos";
 import { getMemberProfile, getMyContact, getMyLumaEmails } from "@/lib/members/profile";
 import { getMyMatches } from "@/lib/pair/data";
@@ -148,8 +149,8 @@ export default async function MePage({ params }: PageProps<"/[locale]/me">) {
     );
   };
 
-  // The order the user set on 18.11 (docs/DECISIONS.md): 1. hello + your details, 2. today (only on
-  // a meetup day), 3. the season dial, 4. upcoming meetups + calendar, 5. lectures, workshops, games.
+  // Order B (user, 04.12): 1. hello + your details, 2. today (only on a meetup day) + the season dial,
+  // 3. the meeting-games card in every state, 4. upcoming meetups + calendar, attendance, tools, sections.
   return (
     <div className="relative isolate">
       <div className="mx-auto grid max-w-site gap-10 px-4 pt-10 pb-20 sm:px-8 lg:pt-14" data-testid="me">
@@ -194,8 +195,18 @@ export default async function MePage({ params }: PageProps<"/[locale]/me">) {
 
         {/* The season dial (speakers around the season): members only, since it shows the schedule. */}
         {season.status === "ok" && (
-          <SeasonTimeline events={season.events} now={season.now} cohortName={season.cohort ? loc(season.cohort, "name", locale) : null} embedded />
+          <SeasonTimeline events={season.events} now={season.now} embedded />
         )}
+
+        {/* The meeting games (pAIr). The design the user chose on 18.11: the big card with the two
+            seats (docs/DECISIONS.md). It says "coming soon" until an admin publishes a pairing. */}
+        <IcebreakersTeaser
+          locale={locale}
+          embedded
+          matches={pairMatches}
+          me={{ name, photoSrc, bio_he: profile?.bio_he, bio_en: profile?.bio_en, faculty: profile?.faculty, program: profile?.program }}
+          photos={photos}
+        />
 
         <section aria-labelledby="upcoming-heading" className={cn(raisedPanelClass, "grid gap-4 p-5 sm:p-6")} data-testid="me-upcoming">
           <h2 id="upcoming-heading" className={cn(panelTitle, "flex items-center gap-2.5")}>
@@ -238,6 +249,9 @@ export default async function MePage({ params }: PageProps<"/[locale]/me">) {
         {/* My attendance (Luma check-ins), moved here from the old /profile page (user, 18.11). */}
         {supabase && <MyAttendance supabase={supabase} memberId={viewer.member.id} />}
 
+        {/* "הכלים שלי": what the member saved in the Toolbox and what they added (DECISIONS 04.12). */}
+        {supabase && <MyTools supabase={supabase} memberId={viewer.member.id} />}
+
         <section aria-labelledby="sections-heading" className="grid gap-3">
           <h2 id="sections-heading" className={panelTitle}>
             {t("sectionsTitle")}
@@ -271,15 +285,6 @@ export default async function MePage({ params }: PageProps<"/[locale]/me">) {
               </li>
             ))}
           </ul>
-          {/* The meeting games (pAIr). The design the user chose on 18.11: the big card with the two
-              seats (docs/DECISIONS.md). It says "coming soon" until an admin publishes a pairing. */}
-          <IcebreakersTeaser
-            locale={locale}
-            embedded
-            matches={pairMatches}
-            me={{ name, photoSrc, bio_he: profile?.bio_he, bio_en: profile?.bio_en, faculty: profile?.faculty, program: profile?.program }}
-            photos={photos}
-          />
         </section>
       </div>
     </div>

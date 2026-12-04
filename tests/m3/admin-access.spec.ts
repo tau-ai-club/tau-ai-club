@@ -18,21 +18,23 @@ const files = (dir: string): string[] =>
     return statSync(path.join(root, p)).isDirectory() ? files(p) : /\.tsx?$/.test(f) ? [p] : [];
   });
 
-const A = (full: boolean, material: boolean, pair: boolean, attendance = full, photos = full): AdminAccess => ({ full, material, pair, attendance, photos, founder: false, board: false });
-const AREAS: AdminArea[] = ["full", "material", "pair", "attendance", "photos", "any"];
+const A = (full: boolean, material: boolean, pair: boolean, attendance = full, photos = full, tools = full): AdminAccess => ({ full, material, pair, attendance, photos, tools, founder: false, board: false });
+const AREAS: AdminArea[] = ["full", "material", "pair", "attendance", "photos", "tools", "any"];
 
 test.describe("Admin access: areas", () => {
   test.skip(({ isMobile }) => isMobile, "pure check: desktop project only");
 
   test("allows(): full sees everything, a job only its own, nobody else anything", () => {
-    expect(AREAS.map((a) => allows(A(true, true, true), a))).toEqual([true, true, true, true, true, true]);
-    expect(AREAS.map((a) => allows(A(false, true, false), a))).toEqual([false, true, false, false, false, true]);
-    expect(AREAS.map((a) => allows(A(false, false, true), a))).toEqual([false, false, true, false, false, true]);
+    expect(AREAS.map((a) => allows(A(true, true, true), a))).toEqual([true, true, true, true, true, true, true]);
+    expect(AREAS.map((a) => allows(A(false, true, false), a))).toEqual([false, true, false, false, false, false, true]);
+    expect(AREAS.map((a) => allows(A(false, false, true), a))).toEqual([false, false, true, false, false, false, true]);
     // The attendance job (DECISIONS 02.12): attendance and nothing else.
-    expect(AREAS.map((a) => allows(A(false, false, false, true), a))).toEqual([false, false, false, true, false, true]);
+    expect(AREAS.map((a) => allows(A(false, false, false, true), a))).toEqual([false, false, false, true, false, false, true]);
     // The photos job (DECISIONS 03.12): photos and nothing else.
-    expect(AREAS.map((a) => allows(A(false, false, false, false, true), a))).toEqual([false, false, false, false, true, true]);
-    expect(AREAS.map((a) => allows(A(false, false, false), a))).toEqual([false, false, false, false, false, false]);
+    expect(AREAS.map((a) => allows(A(false, false, false, false, true), a))).toEqual([false, false, false, false, true, false, true]);
+    // The tools job (DECISIONS 04.12): the Toolbox admin and nothing else.
+    expect(AREAS.map((a) => allows(A(false, false, false, false, false, true), a))).toEqual([false, false, false, false, false, true, true]);
+    expect(AREAS.map((a) => allows(A(false, false, false), a))).toEqual([false, false, false, false, false, false, false]);
   });
 
   test("the migration: full = founder or owner, jobs by member id, pAIr RPCs per job, no owner API", () => {

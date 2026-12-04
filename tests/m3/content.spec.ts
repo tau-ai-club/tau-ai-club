@@ -90,7 +90,7 @@ test.describe("lectures (members only once the members area is on)", () => {
     await page.reload();
     await expect(page.getByTestId("nav-my-area")).toBeVisible();
     await expect(page.getByTestId("member-section-links").locator("visible=true").first()).toBeVisible();
-    await page.getByTestId("member-section-links").locator("visible=true").first().getByRole("link").first().click();
+    await page.getByTestId("member-section-links").locator("visible=true").first().locator('a[href$="/learn"]').click();
     await expect(page).toHaveURL(/\/en\/login\?next=%2Flearn$/);
   });
 

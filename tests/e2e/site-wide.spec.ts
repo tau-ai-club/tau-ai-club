@@ -57,14 +57,13 @@ test.describe("reduced motion", () => {
   });
 });
 
-test("the season legend shows only Past and Next", async ({ page }) => {
-  for (const [p, want] of [
-    ["/", ["עבר", "הבא"]],
-    ["/en", ["Past", "Next"]],
-  ] as const) {
+test("the season block has no title bar or legend, only a hidden heading", async ({ page }) => {
+  for (const p of ["/", "/en"]) {
     await page.goto(p);
-    const legend = page.getByRole("group", { name: p === "/" ? "מקרא" : "Legend" });
-    await expect(legend, p).toHaveCount(1);
-    expect((await legend.innerText()).split(/\s+/).filter(Boolean), p).toEqual([...want]);
+    const block = page.getByTestId("season-timeline");
+    await expect(block, p).toHaveCount(1);
+    await expect(block.getByRole("group", { name: /מקרא|Legend/ }), p).toHaveCount(0);
+    await expect(block.locator("#season-heading"), p).toHaveClass(/sr-only/);
+    await expect(block.getByRole("heading", { level: 2 }), p).toHaveCount(1);
   }
 });
