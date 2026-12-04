@@ -7,7 +7,8 @@ import { Link } from "@/i18n/navigation";
 import { ActionForm, type FormAction } from "@/components/admin/action-form";
 import { hintClass, inputClass, labelClass, raisedPanelClass } from "@/components/admin/styles";
 import { lookupGithub } from "@/app/[locale]/toolbox/actions";
-import { LIMITS, TOOL_KINDS, TOOL_LEVELS, TOOL_TOPICS, parseGithubRepo, type Tool } from "@/lib/toolbox/types";
+import { ImageSlot } from "@/components/toolbox/image-slot";
+import { LIMITS, TOOL_KINDS, TOOL_LEVELS, TOOL_TOPICS, parseGithubRepo, type Tool, type ToolKind, type ToolTopic } from "@/lib/toolbox/types";
 import { cn } from "@/lib/utils";
 
 /**
@@ -17,13 +18,15 @@ import { cn } from "@/lib/utils";
  * themselves are asked again on the server when the form is saved, never taken from the browser.
  * Plain text only; no images.
  */
-export function ToolForm({ action, tool, cancelHref }: { action: FormAction; tool?: Tool; cancelHref: string }) {
+export function ToolForm({ action, tool, cancelHref, defaultTopic }: { action: FormAction; tool?: Tool; cancelHref: string; defaultTopic?: ToolTopic }) {
   const t = useTranslations("toolbox");
   const form = useRef<HTMLDivElement>(null);
   const [source, setSource] = useState(tool?.source_url ?? "");
   const [pending, start] = useTransition();
   const [gh, setGh] = useState<{ ok: boolean; text: string } | null>(null);
   const isRepo = parseGithubRepo(source) !== null;
+  const [kind, setKind] = useState<ToolKind>(tool?.kind ?? "skill");
+  const [mode, setMode] = useState<"images" | "text" | "none">(tool?.before_text ? "text" : tool?.before_path || !tool ? "images" : "none");
 
   const field = (name: string) => form.current?.querySelector<HTMLInputElement | HTMLTextAreaElement>(`[name="${name}"]`) ?? null;
   const setField = (name: string, value: string, onlyIfEmpty = false) => {
@@ -102,7 +105,7 @@ export function ToolForm({ action, tool, cancelHref }: { action: FormAction; too
           <div className="flex flex-wrap gap-x-6 gap-y-2">
             {TOOL_KINDS.map((k) => (
               <label key={k} className="inline-flex min-h-9 items-center gap-2 text-fg">
-                <input type="radio" name="kind" value={k} defaultChecked={(tool?.kind ?? "skill") === k} required className={radio} />
+                <input type="radio" name="kind" value={k} checked={kind === k} onChange={() => setKind(k)} required className={radio} />
                 {t(`kinds.${k}`)}
               </label>
             ))}
@@ -129,7 +132,7 @@ export function ToolForm({ action, tool, cancelHref }: { action: FormAction; too
           <div className="flex flex-wrap gap-2">
             {TOOL_TOPICS.map((tp) => (
               <label key={tp} className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full border border-border-strong px-3.5 text-sm text-fg-muted has-[:checked]:border-brand-purple has-[:checked]:bg-brand-purple/25 has-[:checked]:text-fg">
-                <input type="checkbox" name="topics" value={tp} defaultChecked={tool?.topics.includes(tp)} className="size-4 accent-brand-purple" />
+                <input type="checkbox" name="topics" value={tp} defaultChecked={tool ? tool.topics.includes(tp) : tp === defaultTopic} className="size-4 accent-brand-purple" />
                 {t(`topics.${tp}`)}
               </label>
             ))}
@@ -155,13 +158,46 @@ export function ToolForm({ action, tool, cancelHref }: { action: FormAction; too
           </span>
         </label>
 
-        <label className={labelClass}>
-          {t("exampleFormLabel")}
-          <textarea name="example" maxLength={LIMITS.example} rows={5} defaultValue={tool?.example ?? ""} dir="auto" aria-describedby="tool-example-hint" className={cn(inputClass, "h-auto py-2 font-mono text-sm leading-relaxed")} data-testid="tool-example-input" />
-          <span id="tool-example-hint" className={hintClass}>
-            {t("exampleHint")}
-          </span>
-        </label>
+        {kind === "lesson" ? (
+          <label className={labelClass}>
+            {t("guideTextLabel")}
+            <textarea name="example" maxLength={LIMITS.example} rows={8} defaultValue={tool?.example ?? ""} dir="auto" aria-describedby="tool-example-hint" className={cn(inputClass, "h-auto py-2 leading-relaxed")} data-testid="tool-example-input" />
+            <span id="tool-example-hint" className={hintClass}>
+              {t("guideTextHint")}
+            </span>
+          </label>
+        ) : (
+          <fieldset className="grid gap-3 rounded-lg border border-border p-4" data-testid="tool-before-after">
+            <legend className="px-1 text-sm font-medium text-fg-muted">{t("baTitle")}</legend>
+            <p className={hintClass}>{t("baHint")}</p>
+            <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t("baTitle")}>
+              {(["images", "text", "none"] as const).map((m) => (
+                <label key={m} className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full border border-border-strong px-3.5 text-sm text-fg-muted has-[:checked]:border-brand-purple has-[:checked]:bg-brand-purple/25 has-[:checked]:text-fg">
+                  <input type="radio" name="ba_mode" value={m} checked={mode === m} onChange={() => setMode(m)} className="size-4 accent-brand-purple" />
+                  {m === "images" ? t("baModeImages") : m === "text" ? t("baModeText") : t("baModeNone")}
+                </label>
+              ))}
+            </div>
+            {mode === "images" && (
+              <div className="grid gap-4 sm:grid-cols-2">
+                <ImageSlot name="before_path" label={t("beforeImage")} initial={tool?.before_path ?? null} />
+                <ImageSlot name="after_path" label={t("afterImage")} initial={tool?.after_path ?? null} />
+              </div>
+            )}
+            {mode === "text" && (
+              <div className="grid gap-4 sm:grid-cols-2">
+                <label className={labelClass}>
+                  {t("beforeText")}
+                  <textarea name="before_text" maxLength={LIMITS.baText} rows={4} defaultValue={tool?.before_text ?? ""} dir="auto" placeholder={t("beforeTextPlaceholder")} className={cn(inputClass, "h-auto py-2")} data-testid="before-text" />
+                </label>
+                <label className={labelClass}>
+                  {t("afterText")}
+                  <textarea name="after_text" maxLength={LIMITS.baText} rows={4} defaultValue={tool?.after_text ?? ""} dir="auto" placeholder={t("afterTextPlaceholder")} className={cn(inputClass, "h-auto py-2")} data-testid="after-text" />
+                </label>
+              </div>
+            )}
+          </fieldset>
+        )}
 
         <div className="flex flex-wrap items-center gap-2 border-t border-border pt-5">
           <button type="submit" className="btn btn-primary h-11 w-full px-6 sm:w-fit" data-testid="tool-submit">

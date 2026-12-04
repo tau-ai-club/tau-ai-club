@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/admin/to
 }
 
 type Row = { id: string; slug: string; title: string; kind: string; status: "published" | "hidden"; added_by_name: string; created_at: string; vote_count: number };
-type Report = { id: string; tool_id: string; reason: string; created_at: string };
+type Report = { id: string; tool_id: string; kind: string; reason: string | null; created_at: string };
 
 /**
  * Toolbox admin (DECISIONS 04.12), for the 'tools' job (founders and the site owner hold it too):
@@ -36,7 +36,7 @@ export default async function AdminToolboxPage({ params }: PageProps<"/[locale]/
   const [rows, reps] = supabase
     ? await Promise.all([
         supabase.from("tools").select("id, slug, title, kind, status, added_by_name, created_at, vote_count").order("created_at", { ascending: false }).limit(500),
-        supabase.from("tool_reports").select("id, tool_id, reason, created_at").is("handled_at", null).order("created_at", { ascending: false }),
+        supabase.from("tool_reports").select("id, tool_id, kind, reason, created_at").is("handled_at", null).order("created_at", { ascending: false }),
       ])
     : [{ data: null, error: null }, { data: null, error: null }];
   const tools = (rows.data ?? []) as Row[];
@@ -88,7 +88,8 @@ export default async function AdminToolboxPage({ params }: PageProps<"/[locale]/
                 <ul className="grid gap-1.5 text-sm text-fg-muted">
                   {byTool.get(x.id)?.map((r) => (
                     <li key={r.id} dir="auto" className="rounded border border-border px-2.5 py-1.5">
-                      {r.reason}
+                      <strong className="text-fg">{t(`reportKinds.${r.kind as "spam"}`)}</strong>
+                      {r.reason ? <> · {r.reason}</> : null}
                     </li>
                   ))}
                 </ul>

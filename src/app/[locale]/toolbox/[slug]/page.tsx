@@ -8,13 +8,13 @@ import { routing, type Locale } from "@/i18n/routing";
 import { getNow } from "@/lib/events";
 import { alternatesFor, shareMetadata } from "@/lib/seo";
 import { getPublicTool } from "@/lib/toolbox/data";
-import { isNewTool, parseGithubRepo } from "@/lib/toolbox/types";
+import { guideSteps, isNewTool, parseGithubRepo, readMinutes } from "@/lib/toolbox/types";
 import { authEnabled } from "@/lib/supabase/config";
 import { raisedPanelClass } from "@/components/admin/styles";
 import { CopyButton } from "@/components/toolbox/copy-button";
 import { AddedBanner, ToolActions } from "@/components/toolbox/tool-actions";
 import { KindChip, NewTag } from "@/components/toolbox/tool-card";
-import { ToolExample } from "@/components/toolbox/tool-example";
+import { BeforeAfter } from "@/components/toolbox/before-after";
 import { cn } from "@/lib/utils";
 
 export const revalidate = 300;
@@ -37,11 +37,26 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/toolbox/
 const dateFmt = (iso: string, locale: Locale) =>
   new Intl.DateTimeFormat(locale === "he" ? "he-IL" : "en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Jerusalem" }).format(new Date(iso));
 
+function Step({ n, title, children }: { n: number; title: string; children: React.ReactNode }) {
+  return (
+    <li className={cn(raisedPanelClass, "grid grid-cols-[2.75rem_minmax(0,1fr)] gap-x-4 gap-y-3 rounded-2xl p-4 sm:p-5")} data-testid="tool-step">
+      <span aria-hidden className="grid size-11 place-items-center rounded-xl bg-brand-purple font-mono text-lg font-bold text-white">
+        {n}
+      </span>
+      <div className="grid min-w-0 content-start gap-3">
+        <h2 className="text-xl font-bold text-fg">{title}</h2>
+        {children}
+      </div>
+    </li>
+  );
+}
+
 /**
- * One item (look A): what it does and the example on the left; the sticky install card on the
- * right (command and a big copy button, the link to the source, the safety line, level, licence,
- * who added it, "שימושי" and save). Public and cached; members' actions are in a client island.
- * Everything a member wrote is plain text, escaped by React; links are http(s) (checked again here).
+ * One item (look C "המדריך", DECISIONS 04.12): a guide in three steps. For a tool: copy it (the command
+ * and a big copy button), paste it (where, and the link to the source with its real host), try it (the
+ * before / after of what it did). For a short guide: its paragraphs are the steps, and a prompt to
+ * copy comes last. Public and cached; the member's actions are in a client island. Everything a member
+ * wrote is plain text, escaped by React; links are http(s) (checked again here).
  */
 export default async function ToolPage({ params }: PageProps<"/[locale]/toolbox/[slug]">) {
   const { locale, slug } = await params;
@@ -54,102 +69,135 @@ export default async function ToolPage({ params }: PageProps<"/[locale]/toolbox/
   const l = locale as Locale;
   const fresh = isNewTool(tool.created_at, getNow().getTime());
   const safeSource = tool.source_url && /^https?:\/\/[^\s<>"']+$/.test(tool.source_url) ? tool.source_url : null;
+  let host = "";
+  try {
+    host = safeSource ? new URL(safeSource).hostname : "";
+  } catch {
+    host = "";
+  }
   const isGithub = safeSource ? parseGithubRepo(safeSource) !== null : false;
-  const sourceLabel = safeSource ? safeSource.replace(/^https?:\/\//, "").replace(/\/$/, "") : "";
-  const meta: [string, React.ReactNode][] = [
-    [t("levelLabel"), t(`levels.${tool.level}`)],
-    ...(tool.gh_repo ? ([[t("license"), tool.gh_license ?? t("noLicense")]] as [string, React.ReactNode][]) : []),
-    ...(tool.gh_pushed_at ? ([[t("updated"), <bdi key="u">{dateFmt(tool.gh_pushed_at, l)}</bdi>]] as [string, React.ReactNode][]) : []),
-    [t("addedOn"), <bdi key="a">{dateFmt(tool.created_at, l)}</bdi>],
-  ];
+  const lesson = tool.kind === "lesson";
+  const steps = guideSteps(tool.example);
+  const hasBA = Boolean((tool.before_path && tool.after_path) || (tool.before_text && tool.after_text));
+
+  const sourceLink = safeSource && (
+    <div className="grid gap-1.5">
+      <a href={safeSource} target="_blank" rel="ugc nofollow noopener noreferrer" className="btn btn-ghost min-h-11 w-fit gap-2 px-4 text-sm" data-testid="tool-source-link">
+        {isGithub ? t("sourceGithub") : t("source")}
+        <ArrowUpRight aria-hidden className="size-4 shrink-0 rtl:-scale-x-100" />
+      </a>
+      <p className="truncate text-xs text-fg-subtle" dir="ltr" title={host} data-testid="tool-source-host">
+        {host}
+      </p>
+    </div>
+  );
+  const copyBox = tool.install_text && (
+    <div className="grid gap-3">
+      <pre dir="auto" className="m-0 rounded-xl border border-border-accent bg-bg-deep px-3.5 py-3 text-start font-mono text-[0.9375rem] leading-relaxed break-words whitespace-pre-wrap text-fg" data-testid="tool-install-text">
+        {tool.install_text}
+      </pre>
+      <CopyButton text={tool.install_text} label={lesson ? t("copy") : undefined} className="sm:w-fit sm:min-w-64" />
+      <p className="flex gap-2 text-[0.8125rem] leading-relaxed text-fg-muted" data-testid="tool-unreviewed">
+        <ShieldCheck aria-hidden className="mt-0.5 size-4 shrink-0 text-brand-purple-soft" />
+        {t("unreviewed")}
+      </p>
+    </div>
+  );
 
   return (
     <div className="relative isolate">
-      <div className="mx-auto grid max-w-site gap-6 px-4 pt-8 pb-20 sm:px-8 lg:pt-12" data-testid="tool-page">
+      <div className="mx-auto grid max-w-4xl gap-6 px-4 pt-8 pb-20 sm:px-8 lg:pt-12" data-testid="tool-page">
         <Link href="/toolbox" className="inline-flex w-fit items-center gap-1 rounded-sm text-sm text-brand-purple-soft hover:underline">
           <ChevronLeft aria-hidden className="size-4 rtl:rotate-180" />
           {t("back")}
         </Link>
         <AddedBanner />
-        <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
-          <div className="grid min-w-0 gap-6">
-            <header className="grid gap-3">
-              <div className="flex flex-wrap items-center gap-2">
-                {tool.topics.map((tp) => (
-                  <span key={tp} className="rounded-md border border-border-strong px-2 py-0.5 text-xs text-fg-muted">
-                    {t(`topics.${tp}`)}
-                  </span>
-                ))}
-                {fresh && <NewTag label={t("newTag")} />}
-                <KindChip kind={tool.kind} />
-              </div>
-              <h1 className="text-[clamp(2rem,6vw,3.25rem)] leading-[1.05] font-extrabold break-words text-fg" dir="auto" data-testid="tool-title-h1">
-                {tool.title}
-              </h1>
-              <p className="max-w-[62ch] text-[1.0625rem] leading-relaxed text-fg-muted" dir="auto">
-                {tool.why}
-              </p>
-            </header>
-            {tool.example && (
-              <section className="grid gap-2" aria-labelledby="tool-example-h">
-                <h2 id="tool-example-h" className="text-lg font-bold text-fg">
-                  {tool.kind === "lesson" ? t("whatItDoes") : t("exampleLabel")}
-                </h2>
-                <ToolExample text={tool.example} large />
-              </section>
-            )}
+        <header className="grid gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <KindChip kind={tool.kind} />
+            {fresh && <NewTag label={t("newTag")} />}
+            <span className="rounded-md border border-border-strong px-2 py-0.5 text-xs text-fg-muted">{t(`levels.${tool.level}`)}</span>
+            {tool.topics.map((tp) => (
+              <span key={tp} className="rounded-md border border-border-strong px-2 py-0.5 text-xs text-fg-muted">
+                {t(`topics.${tp}`)}
+              </span>
+            ))}
+            {lesson && <span className="text-xs text-fg-subtle">{t("readMin", { n: readMinutes(tool.example, tool.install_text, tool.why) })}</span>}
           </div>
-
-          <aside className={cn(raisedPanelClass, "grid gap-4 rounded-2xl p-5 lg:sticky lg:top-6")} aria-label={t("installTitle")} data-testid="tool-install-card">
-            {tool.install_text && (
-              <section className="grid gap-3">
-                <h2 className="text-lg font-bold text-fg">{tool.kind === "lesson" ? t("lessonTitle") : t("installTitle")}</h2>
-                <pre dir="auto" className="m-0 rounded-xl border border-border-accent bg-bg-deep px-3.5 py-3 text-start font-mono text-[0.875rem] leading-relaxed break-words whitespace-pre-wrap text-fg" data-testid="tool-install-text">
-                  {tool.install_text}
-                </pre>
-                <CopyButton text={tool.install_text} label={tool.kind === "lesson" ? t("copy") : undefined} />
-              </section>
-            )}
-            {safeSource && (
-              <a href={safeSource} target="_blank" rel="noopener noreferrer nofollow ugc" className="btn btn-ghost min-h-11 justify-between gap-2 px-4 text-sm" data-testid="tool-source-link">
-                <span className="min-w-0 truncate">
-                  {isGithub ? t("sourceGithub") : t("source")}
-                </span>
-                <ArrowUpRight aria-hidden className="size-4 shrink-0 rtl:-scale-x-100" />
-              </a>
-            )}
-            {safeSource && (
-              <p className="-mt-2 truncate text-xs text-fg-subtle" dir="ltr" title={safeSource}>
-                {sourceLabel}
-              </p>
-            )}
+          <h1 className="text-[clamp(2rem,6vw,3.25rem)] leading-[1.05] font-extrabold break-words text-fg" dir="auto" data-testid="tool-title-h1">
+            {tool.title}
+          </h1>
+          <p className="max-w-[62ch] text-[1.0625rem] leading-relaxed text-fg-muted" dir="auto">
+            {tool.why}
+          </p>
+          <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-fg-subtle">
+            <span>
+              {t("addedByLabel")} <bdi className="text-fg-muted" dir="auto" data-testid="tool-added-by">{tool.added_by_name}</bdi>
+            </span>
+            <bdi>{dateFmt(tool.created_at, l)}</bdi>
             {tool.gh_stars !== null && (
-              <p className="flex items-center gap-1.5 text-sm text-fg-muted" data-testid="tool-stars">
+              <span className="inline-flex items-center gap-1.5" data-testid="tool-stars">
                 <Star aria-hidden className="size-4 text-brand-purple-soft" />
                 {t("stars", { n: tool.gh_stars })}
-              </p>
+              </span>
             )}
-            <p className="flex gap-2.5 rounded-xl border border-dashed border-border-strong p-3 text-[0.8125rem] leading-relaxed text-fg-muted">
-              <ShieldCheck aria-hidden className="mt-0.5 size-4 shrink-0 text-brand-purple-soft" />
-              {t("safety")}
-            </p>
-            <dl className="grid gap-2.5 text-sm">
-              {meta.map(([k, v]) => (
-                <div key={k} className="flex items-center justify-between gap-3 border-b border-border pb-2">
-                  <dt className="text-fg-subtle">{k}</dt>
-                  <dd className="text-fg">{v}</dd>
-                </div>
+            {tool.gh_repo && <span>{t("license")}: {tool.gh_license ?? t("noLicense")}</span>}
+            {tool.gh_pushed_at && (
+              <span>
+                {t("updated")} <bdi>{dateFmt(tool.gh_pushed_at, l)}</bdi>
+              </span>
+            )}
+          </p>
+          <ToolActions id={tool.id} slug={tool.slug} votes={tool.vote_count} />
+        </header>
+
+        <ol className="grid gap-4" data-testid="tool-steps">
+          {lesson ? (
+            <>
+              {steps.map((p, i) => (
+                <Step key={i} n={i + 1} title={t("stepNo", { n: i + 1 })}>
+                  <p dir="auto" className="m-0 text-[1.0625rem] leading-relaxed break-words whitespace-pre-wrap text-fg-muted">
+                    {p}
+                  </p>
+                </Step>
               ))}
-              <div className="flex items-center justify-between gap-3">
-                <dt className="text-fg-subtle">{t("addedByLabel")}</dt>
-                <dd className="text-fg" dir="auto" data-testid="tool-added-by">
-                  {tool.added_by_name}
-                </dd>
-              </div>
-            </dl>
-            <ToolActions id={tool.id} slug={tool.slug} votes={tool.vote_count} />
-          </aside>
-        </div>
+              {tool.install_text && (
+                <Step n={steps.length + 1} title={t("guideCopyStep")}>
+                  {copyBox}
+                </Step>
+              )}
+            </>
+          ) : (
+            <>
+              <Step n={1} title={t("stepCopy")}>
+                {copyBox || (
+                  <>
+                    <p className="m-0 text-fg-muted">{t("pasteBodyNoInstall")}</p>
+                    {sourceLink}
+                  </>
+                )}
+              </Step>
+              <Step n={2} title={t("stepPaste")}>
+                <p className="m-0 text-fg-muted">{tool.install_text ? t("pasteBody") : t("pasteBodyNoInstall")}</p>
+                {tool.install_text && sourceLink}
+                <p className="flex gap-2 text-[0.8125rem] leading-relaxed text-fg-muted">
+                  <ShieldCheck aria-hidden className="mt-0.5 size-4 shrink-0 text-brand-purple-soft" />
+                  {t("safety")}
+                </p>
+              </Step>
+              <Step n={3} title={t("stepTry")}>
+                <p className="m-0 text-fg-muted">{t("tryBody")}</p>
+                {hasBA && (
+                  <BeforeAfter
+                    title={tool.title}
+                    before={{ path: tool.before_path, text: tool.before_text }}
+                    after={{ path: tool.after_path, text: tool.after_text }}
+                  />
+                )}
+              </Step>
+            </>
+          )}
+        </ol>
       </div>
     </div>
   );

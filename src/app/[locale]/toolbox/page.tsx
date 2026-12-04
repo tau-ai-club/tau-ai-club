@@ -10,7 +10,7 @@ import { alternatesFor, shareMetadata } from "@/lib/seo";
 import { getPublicTools } from "@/lib/toolbox/data";
 import { authEnabled } from "@/lib/supabase/config";
 import { ContentIntro, Eyebrow } from "@/components/content/content-bits";
-import { ToolBrowser } from "@/components/toolbox/tool-browser";
+import { ToolHome } from "@/components/toolbox/tool-home";
 
 export const revalidate = 300;
 
@@ -46,14 +46,14 @@ export default async function ToolboxPage({ params }: PageProps<"/[locale]/toolb
       <div className="mx-auto grid max-w-site gap-8 px-4 pt-10 pb-20 sm:px-8 lg:pt-14" data-testid="toolbox-page">
         <div className="flex flex-wrap items-end justify-between gap-5">
           <div className="min-w-0 flex-1 basis-[28rem]">
-            <ContentIntro eyebrow={<Eyebrow he={t("eyebrow")} en={t("eyebrow")} />} title={t("title")} body={t("lead")} />
+            <ContentIntro eyebrow={<Eyebrow he={t("title")} en={t("title")} />} title={t("homeTitle")} body={t("homeLead")} />
           </div>
           <Link href="/toolbox/new" className="btn btn-primary h-12 gap-2 px-6 text-base" data-testid="toolbox-add">
             <Plus aria-hidden className="size-[18px]" />
             {t("add")}
           </Link>
         </div>
-        {available ? <ToolBrowser tools={tools} now={now} /> : <p className="rounded-lg border border-border p-6 text-fg-muted">{t("unavailable")}</p>}
+        {available ? <ToolHome tools={tools} now={now} /> : <p className="rounded-lg border border-border p-6 text-fg-muted">{t("unavailable")}</p>}
       </div>
     </div>
   );

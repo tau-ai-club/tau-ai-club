@@ -1,10 +1,9 @@
 "use client";
 
-import { ArrowUp, Bot, BookOpen, Puzzle, Sparkles, Star } from "lucide-react";
+import { ArrowUp, Bot, BookOpen, Images, Puzzle, Sparkles, Star } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { raisedPanelClass } from "@/components/admin/styles";
-import { ToolExample } from "@/components/toolbox/tool-example";
 import { isNewTool, type Tool, type ToolKind } from "@/lib/toolbox/types";
 import { cn } from "@/lib/utils";
 
@@ -39,45 +38,40 @@ export function Stars({ n }: { n: number }) {
 }
 
 /**
- * A card of the list (look A "הספרייה"): the example on top, the kind and level, the name, why it is
- * useful, then votes, stars and who added it. The whole card opens the item (the name is the link,
- * stretched over the card), so there is one tab stop per card.
+ * A card of the shelves (look C "המדריך"): the kind and level, the name, why it is useful, then votes,
+ * stars and who added it. A small mark says there is a before / after. The whole card opens the item
+ * (the name is the link, stretched over the card), so there is one tab stop per card.
  */
 export function ToolCard({ tool, now }: { tool: Tool; now: number }) {
   const t = useTranslations("toolbox");
   const fresh = isNewTool(tool.created_at, now);
+  const hasBA = Boolean((tool.before_path && tool.after_path) || (tool.before_text && tool.after_text));
   return (
     <article
-      className={cn(raisedPanelClass, "group relative grid content-start gap-3 rounded-2xl p-3.5 transition-colors duration-150 focus-within:border-brand-purple hover:border-brand-purple")}
+      className={cn(raisedPanelClass, "group relative grid h-full content-start gap-3 rounded-2xl p-4 transition-colors duration-150 focus-within:border-brand-purple hover:border-brand-purple")}
       data-testid="tool-card"
       data-slug={tool.slug}
     >
-      {tool.example ? (
-        <ToolExample text={tool.example} />
-      ) : tool.install_text ? (
-        <ToolExample text={tool.install_text} />
-      ) : (
-        <div aria-hidden className="grid h-16 place-items-center rounded-xl border border-border bg-bg-deep text-brand-purple-soft">
-          {(() => {
-            const Icon = KIND_ICON[tool.kind];
-            return <Icon className="size-6" />;
-          })()}
-        </div>
-      )}
       <div className="flex flex-wrap items-center gap-2">
         <KindChip kind={tool.kind} />
         {fresh && <NewTag label={t("newTag")} />}
+        {hasBA && (
+          <span className="inline-flex items-center gap-1 text-xs text-fg-subtle" title={t("hasBeforeAfter")}>
+            <Images aria-hidden className="size-3.5" />
+            <span className="sr-only">{t("hasBeforeAfter")}</span>
+          </span>
+        )}
         <span className="ms-auto text-xs text-fg-subtle">{t(`levels.${tool.level}`)}</span>
       </div>
-      <h2 className="text-[1.125rem] leading-snug font-bold text-fg" dir="auto">
+      <h3 className="text-[1.125rem] leading-snug font-bold text-fg" dir="auto">
         <Link href={`/toolbox/${tool.slug}`} className="rounded-sm outline-offset-4 after:absolute after:inset-0 after:content-['']">
           {tool.title}
         </Link>
-      </h2>
+      </h3>
       <p className="line-clamp-3 text-[0.9375rem] leading-relaxed text-fg-muted" dir="auto">
         {tool.why}
       </p>
-      <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-border pt-3 text-sm text-fg-muted">
+      <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-border pt-3 text-sm text-fg-muted">
         <span className="inline-flex items-center gap-1.5" title={t("usefulAria", { n: tool.vote_count })}>
           <ArrowUp aria-hidden className="size-4 text-brand-purple-soft" />
           <bdi className="font-mono text-fg">{tool.vote_count}</bdi>

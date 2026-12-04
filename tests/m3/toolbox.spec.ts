@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { expect, test } from "@playwright/test";
-import { isNewTool, isSafeUrl, parseGithubRepo, readToolFields, TOOL_TOPICS } from "../../src/lib/toolbox/types";
+import { guideSteps, isImageName, isNewTool, isSafeUrl, parseGithubRepo, readMinutes, readToolFields, toolImageUrl, TOOL_TOPICS } from "../../src/lib/toolbox/types";
 
 // The Toolbox (DECISIONS 04.12). This setup can't reach Supabase, so everyone is a guest here: the public
 // pages must work for a guest (the list says "not available" with no data), every member and admin page
@@ -19,7 +19,7 @@ for (const prefix of ["", "/en"]) {
     const res = await page.goto(`${prefix}/toolbox`);
     expect(res?.status()).toBe(200);
     await expect(page.getByTestId("toolbox-page")).toBeVisible();
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText(prefix ? "Toolbox" : "ארגז הכלים");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(prefix ? "What do you need help with?" : "במה צריך עזרה?");
     await expect(page.locator('header [data-testid="nav-toolbox"]:visible').first()).toContainText(prefix ? "Toolbox" : "ארגז הכלים");
     // The guest can start adding: the button leads to log-in, which comes back to the form.
     await page.getByTestId("toolbox-add").click();
@@ -114,6 +114,32 @@ test.describe("pure rules", () => {
     expect(typeof err({ kind: "lesson", install: "", source: "" })).toBe("object");
     expect(typeof err({ topics: ["writing", "writing"] })).toBe("object"); // duplicates collapse
     expect(TOOL_TOPICS).toHaveLength(8);
+    // The before / after: two different screenshots, or two short texts, or none; never a guide's.
+    const A = "0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d.png";
+    const B = "1a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d.webp";
+    expect(err({ ba_mode: "images", before_path: A, after_path: B })).toMatchObject({ p_before_path: A, p_after_path: B, p_before_text: null, p_after_text: null });
+    expect(err({ ba_mode: "images", before_path: A, after_path: A })).toBe("errorBeforeAfter");
+    expect(err({ ba_mode: "images", before_path: A, after_path: "" })).toBe("errorBeforeAfter");
+    expect(err({ ba_mode: "images", before_path: "../x.png", after_path: B })).toBe("errorBeforeAfter");
+    expect(err({ ba_mode: "images", before_path: "folder/" + A, after_path: B })).toBe("errorBeforeAfter");
+    expect(err({ ba_mode: "text", before_text: "three clicks", after_text: "one" })).toMatchObject({ p_before_text: "three clicks", p_after_text: "one", p_before_path: null });
+    expect(err({ ba_mode: "text", before_text: "only before", after_text: "" })).toBe("errorBeforeAfter");
+    expect(err({ ba_mode: "text", before_text: "x".repeat(301), after_text: "y" })).toBe("errorBeforeAfter");
+    expect(err({ ba_mode: "none", before_text: "ignored", after_text: "ignored" })).toMatchObject({ p_before_text: null, p_after_text: null });
+    expect(err({ kind: "lesson", install: "", ba_mode: "images", before_path: A, after_path: B })).toMatchObject({ p_before_path: null, p_after_path: null });
+  });
+
+  test("image names, public URLs and guide steps", () => {
+    const A = "0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d.png";
+    expect(isImageName(A)).toBe(true);
+    for (const bad of ["x.png", "../" + A, A + ".svg", "0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d.gif", "folder/" + A, ""]) expect(isImageName(bad), bad).toBe(false);
+    expect(toolImageUrl("../x")).toBe("");
+    expect(toolImageUrl(null)).toBe("");
+    expect(guideSteps("One.\n\nTwo.\n  \nThree.")).toEqual(["One.", "Two.", "Three."]);
+    expect(guideSteps(null)).toEqual([]);
+    expect(guideSteps(Array.from({ length: 12 }, (_, i) => "p" + i).join("\n\n"))).toHaveLength(8);
+    expect(readMinutes("word ".repeat(400))).toBe(3);
+    expect(readMinutes("")).toBe(1);
   });
 
   test("an item is new for 14 days", () => {
@@ -150,25 +176,35 @@ test("the actions check membership, take the GitHub numbers from the server and 
   expect(src).toMatch(/fetchGithubRepo\(source\)/);
   expect(src).not.toMatch(/fd\.get\("(stars|gh_|license)/);
   expect(src).toMatch(/mayAsk\(/);
+  // The lookup limit counts the save paths too (githubFields), and the link is set to the canonical repo address.
+  expect(src).toMatch(/async function githubFields[\s\S]*?mayAsk\(memberKey\)[\s\S]*?fetchGithubRepo\(source\)/);
+  expect(src).toMatch(/source: res\.info\.url/);
+  // Images: signed upload for a name the database issued; the real bytes are checked afterwards.
+  expect(src).toMatch(/rpc\("tool_upload_start"/);
+  expect(src).toMatch(/createSignedUploadUrl\(path\)/);
+  expect(src).toMatch(/checkPhotoBytes\(ext,/);
+  expect(src).toMatch(/revalidatePath\("\/\[locale\]\/toolbox\/\[slug\]", "page"\)/);
   const admin = code("src/app/[locale]/admin/toolbox/actions.ts");
   expect((admin.match(/adminClient\("tools"\)/g) ?? []).length).toBe(2);
 });
 
 test("members' text is never rendered as HTML, and links are http(s) with rel", () => {
-  for (const file of ["tool-card", "tool-example", "tool-actions", "tool-form", "tool-browser", "my-tools", "copy-button"]) {
+  for (const file of ["tool-card", "tool-actions", "tool-form", "tool-home", "my-tools", "copy-button", "before-after", "image-slot"]) {
     expect(read(`src/components/toolbox/${file}.tsx`), file).not.toMatch(/dangerouslySetInnerHTML/);
   }
   expect(read("src/app/[locale]/admin/toolbox/page.tsx")).not.toMatch(/dangerouslySetInnerHTML/);
   const page = read("src/app/[locale]/toolbox/[slug]/page.tsx");
   expect(page).not.toMatch(/dangerouslySetInnerHTML/);
-  expect(page).toMatch(/rel="noopener noreferrer nofollow ugc"/);
+  expect(page).toMatch(/rel="ugc nofollow noopener noreferrer"/);
+  // The real host is printed, never the raw link text.
+  expect(page).toMatch(/new URL\(safeSource\)\.hostname/);
   expect(page).toMatch(/\^https\?:\\\/\\\/\[\^\\s<>"'\]\+\$/);
 });
 
 test("the migration: public reads without added_by, RPC-only writes, the tools job, limits", () => {
   const sql = read(SQL);
   expect(sql).toMatch(/alter type public\.admin_job add value if not exists 'tools';/);
-  expect(sql).toMatch(/revoke all on public\.tools, public\.tool_saves, public\.tool_votes, public\.tool_reports from public, anon, authenticated;/);
+  expect(sql).toMatch(/revoke all on public\.tools, public\.tool_saves, public\.tool_votes, public\.tool_reports, public\.tool_uploads from public, anon, authenticated;/);
   // anon's column grant never names added_by; no insert / update / delete grant anywhere.
   const anonGrant = sql.match(/grant select \(([^)]*)\)\s+on public\.tools to anon;/);
   expect(anonGrant?.[1]).toBeTruthy();
@@ -177,7 +213,7 @@ test("the migration: public reads without added_by, RPC-only writes, the tools j
   for (const t of ["tools", "tool_saves", "tool_votes", "tool_reports"]) expect(sql).toMatch(new RegExp(`alter table public\\.${t}\\s+enable row level security;`));
   // Every function is security definer with an empty search path (the two small helpers are plain SQL).
   const fns = [...sql.matchAll(/create (?:or replace )?function public\.(\w+)[\s\S]*?\n\$\$;/g)];
-  expect(fns.length).toBeGreaterThanOrEqual(11);
+  expect(fns.length).toBeGreaterThanOrEqual(13);
   for (const m of fns) {
     if (m[1] === "tool_clean") continue;
     expect(m[0], m[1]).toMatch(/set search_path = ''/);
@@ -187,9 +223,20 @@ test("the migration: public reads without added_by, RPC-only writes, the tools j
   expect(sql).toMatch(/>= 8 then\s+raise exception 'too many tools today'/);
   expect(sql).toMatch(/>= 20 then\s+raise exception 'too many reports today'/);
   expect(sql).toMatch(/revoke all on function[\s\S]*?public\.tool_display_name\(uuid\), public\.tool_clean\(text\)/);
+  // M1 (orphans), M2 (numbers tied to the link), the images.
+  expect(sql).toMatch(/not coalesce\(v_owner = v_me and p_status = 'hidden', false\)/);
+  expect(sql).toMatch(/check \(gh_repo is null or \(source_url is not null[\s\S]*?'https:\/\/github\.com\/' \|\| lower\(gh_repo\)/);
+  expect(sql).toMatch(/gh_stars between 0 and 10000000/);
+  expect(sql).toMatch(/gh_repo !~ '\(\^\|\/\)\\\.'/);
+  expect(sql).toMatch(/least\(p_gh_pushed_at, now\(\)\)/);
+  expect(sql).toMatch(/values \('tool-images', 'tool-images', true, 5242880, array\['image\/jpeg', 'image\/png', 'image\/webp'\]\)/);
+  for (const p of ["a member uploads the tool image name they were issued", "a member or the tools job deletes tool images"]) expect(sql).toContain(p);
+  expect(sql).toMatch(/with check \(bucket_id = 'tool-images' and \(select public\.tool_upload_mine\(name\)\)\)/);
+  expect(sql).toMatch(/>= 12 then\s+raise exception 'too many uploads today'/);
+  expect(sql).not.toMatch(/on storage\.objects for (insert|update) to anon/);
   // The helpers are not handed to members.
   const grants = sql.slice(sql.lastIndexOf("grant execute on function"));
-  expect(grants).not.toMatch(/tool_display_name|tool_clean/);
+  expect(grants).not.toMatch(/tool_display_name|tool_clean|tool_image_ok/);
 });
 
 test("the nav item is public and the admin menu has the tools part", () => {
