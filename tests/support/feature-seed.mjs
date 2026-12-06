@@ -10,6 +10,7 @@ export const PERSONAS = {
   pair: { name: "נועה פייר", email: "pair@example.test", role: "admin" },
   material: { name: "מיכל חומר", email: "material@example.test", role: "admin" },
   editor: { name: "אילן עורך", email: "editor@example.test", role: "admin" },
+  feedbackjob: { name: "גל משוב", email: "feedbackjob@example.test", role: "member" },
   editor2: { name: "אסנת עורכת", email: "editor2@example.test", role: "admin" },
 };
 /** An address that signs in but is not on the club list. */
@@ -47,7 +48,7 @@ export async function seed(db) {
   await db.query("insert into auth.users (id, email, email_confirmed_at) values ($1, $2, now())", [authId.outsider, OUTSIDER.email]);
   await db.query("insert into public.founders (member_id) values ($1), ($2)", [ids.founder, ids.founder2]);
   await db.query("insert into public.site_owners (member_id) values ($1)", [ids.owner]);
-  await db.query("insert into public.admin_jobs (member_id, job) values ($1, 'pair'), ($2, 'material')", [ids.pair, ids.material]);
+  await db.query("insert into public.admin_jobs (member_id, job) values ($1, 'pair'), ($2, 'material'), ($3, 'feedback')", [ids.pair, ids.material, ids.feedbackjob]);
 
   // profiles for the viewer and a second member (the directory, the profile page, /me)
   const bio = { member: "בונה פרויקטים עם AI, אוהב קפה ודאטה.", member2: "מפתחת פרונטאנד שלומדת לבנות סוכנים." };

@@ -27,6 +27,7 @@ import { runLinkedinDateChecks } from "./rls-linkedin-dates.mjs";
 import { runWhatsNewChecks } from "./rls-whats-new.mjs";
 import { runFeedbackPhotosChecks } from "./rls-feedback-photos.mjs";
 import { runToolboxChecks } from "./rls-toolbox.mjs";
+import { runFeedbackJobChecks } from "./rls-feedback-job.mjs";
 
 const root = new URL("..", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1");
 const migrationsDir = join(root, "supabase", "migrations");
@@ -339,6 +340,7 @@ await runLinkedinDateChecks(db, check);
 await runWhatsNewChecks(db, check);
 await runFeedbackPhotosChecks(db, check);
 await runToolboxChecks(db, check);
+await runFeedbackJobChecks(db, check);
 
 console.log(failures ? `\n${failures} check(s) failed` : "\nAll checks passed");
 // QA's independent members-launch suite (its own PGlite instance), so db:check fails when it does.

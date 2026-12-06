@@ -29,7 +29,7 @@ type Result = {
 };
 
 /**
- * The feedback results (DECISIONS 03.12), founders and the site owner. Anonymous: the database
+ * The feedback results (DECISIONS 03.12, 06.12), founders, the site owner and the feedback job. Anonymous: the database
  * function behind this returns counts, the average, the spread and the notes, never a member id,
  * name, email or time, and the notes in an order that says nothing about who wrote them.
  */
@@ -37,7 +37,7 @@ export default async function AdminFeedbackPage({ params }: PageProps<"/[locale]
   const { locale: l } = await params;
   const locale = l as Locale;
   setRequestLocale(locale);
-  await requireAdmin("/admin/feedback", "full");
+  await requireAdmin("/admin/feedback", "feedback");
   const t = await getTranslations("feedback");
   const ta = await getTranslations("admin");
   const supabase = await createClient();

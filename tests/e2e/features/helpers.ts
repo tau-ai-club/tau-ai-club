@@ -14,7 +14,7 @@ export type Who = {
   initiatives: { clubInit: string; memberInit: string; waitingInit: string; returnedInit: string };
   toolSlug: string;
 };
-export type Persona = "member" | "member2" | "founder" | "founder2" | "owner" | "pair" | "material" | "editor" | "editor2" | "outsider";
+export type Persona = "member" | "member2" | "founder" | "founder2" | "owner" | "pair" | "material" | "editor" | "editor2" | "feedbackjob" | "outsider";
 
 /** Some tests change what they touch (a pop-up answered once, a proposal sent): the phone run uses its own people and items. */
 export const forProject = <T,>(info: { project: { name: string } }, desktop: T, mobile: T): T => (info.project.name === "desktop" ? desktop : mobile);

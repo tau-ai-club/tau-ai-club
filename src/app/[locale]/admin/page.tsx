@@ -25,7 +25,7 @@ export default async function AdminHome({ params, searchParams }: PageProps<"/[l
   setRequestLocale(locale);
   const viewer = await requireAdmin("/admin", "any");
   const access = await getAdminAccess();
-  if (!access.board) redirect({ href: access.material ? "/admin/content" : access.pair ? "/admin/pair" : access.attendance ? "/admin/attendance" : "/admin/photos", locale });
+  if (!access.board) redirect({ href: access.material ? "/admin/content" : access.pair ? "/admin/pair" : access.attendance ? "/admin/attendance" : access.photos ? "/admin/photos" : access.tools ? "/admin/toolbox" : "/admin/feedback", locale });
   if (viewer.kind !== "member") notFound();
   const guide = guideParam((await searchParams).guide);
   return <HomeView locale={locale} meId={viewer.member.id} firstName={viewer.member.firstName} guide={guide === "home" || guide === "task" ? guide : null} />;

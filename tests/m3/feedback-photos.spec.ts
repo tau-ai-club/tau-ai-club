@@ -196,11 +196,26 @@ test.describe("source and rules", () => {
     expect(code("src/app/[locale]/events/[slug]/page.tsx")).toMatch(/authOn && \(past \|\| live\) && <FeedbackCard eventId=\{event\.id\}/);
   });
 
-  test("the founders' results screen reads only the anonymous function, and is full access", () => {
+  test("the founders' results screen reads only the anonymous function, and needs the feedback job (or full)", () => {
     const p = code("src/app/[locale]/admin/feedback/page.tsx");
-    expect(p).toMatch(/requireAdmin\("\/admin\/feedback", "full"\)/);
+    expect(p).toMatch(/requireAdmin\("\/admin\/feedback", "feedback"\)/);
     expect(p).toMatch(/rpc\("admin_feedback_results"\)/);
     expect(p).not.toMatch(/\.from\("meeting_feedback"\)|member_id|full_name/);
+  });
+
+  test("the feedback job (DECISIONS 06.12): the results function checks the job, stays anonymous, and nothing else is opened", () => {
+    const sql = read("supabase/migrations/20261206120000_feedback_job.sql");
+    expect(sql).toMatch(/alter type public\.admin_job add value if not exists 'feedback';/);
+    expect(sql).toMatch(/j\.job::text = 'feedback'/);
+    const results = sql.slice(sql.indexOf("function public.admin_feedback_results"), sql.indexOf("-- Function privileges"));
+    expect(results).toMatch(/perform public\.assert_feedback_job\(\);/);
+    expect(results).not.toMatch(/member_id|full_name|email|created_at|updated_at/);
+    expect(results).toMatch(/order by md5\(f\.id::text\)/);
+    // No policy and no grant: the job reads the answers only through the function.
+    expect(sql).not.toMatch(/create policy/);
+    expect(sql).not.toMatch(/grant [^;]*meeting_feedback/);
+    expect(sql).toMatch(/grant execute on function public\.has_feedback_job\(\), public\.my_admin_access\(\) to authenticated;/);
+    expect(sql).not.toMatch(/grant execute on function [^;]*assert_feedback_job/);
   });
 
   test("the texts: both languages carry the same keys; no raw colours or physical sides in the new files", () => {

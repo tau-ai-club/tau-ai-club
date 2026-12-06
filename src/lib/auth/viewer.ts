@@ -82,6 +82,7 @@ export const getAdminAccess = cache(async (): Promise<AdminAccess> => {
     attendance: row.attendance === true || row.full_access === true,
     photos: row.photos === true || row.full_access === true,
     tools: row.tools === true || row.full_access === true,
+    feedback: row.feedback === true || row.full_access === true,
     founder: row.founder === true,
     board: row.board === true,
   };

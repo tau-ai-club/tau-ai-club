@@ -38,8 +38,8 @@ export const MANAGE_GROUPS: { key: string; parts: ManagePart[] }[] = [
       { href: "/admin/attendance", key: "attendanceTab", area: "attendance", quick: true },
       // The photos job (DECISIONS 03.12) sees only this part, like the attendance job; founders and the owner hold every job.
       { href: "/admin/photos", key: "photosTab", area: "photos" },
-      // Meeting feedback results (DECISIONS 03.12): anonymous, founders and the site owner only.
-      { href: "/admin/feedback", key: "feedbackTab", area: "full" },
+      // Meeting feedback results (DECISIONS 03.12, 06.12): anonymous; the feedback job sees only this part; founders and the owner hold every job.
+      { href: "/admin/feedback", key: "feedbackTab", area: "feedback" },
       { href: "/admin/events", key: "eventsTab", area: "full" },
       { href: "/admin/venues", key: "venuesTab", area: "full" },
       { href: "/admin/speaker-profiles", key: "speakerProfilesTab", area: "full" },
