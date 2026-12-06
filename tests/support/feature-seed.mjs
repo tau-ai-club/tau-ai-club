@@ -139,5 +139,7 @@ export async function seed(db) {
   // toolbox: one item by a member (visible to everyone)
   const toolSlug = await as("member2", async () => (await db.query("select public.tool_add('skill', 'סקיל לדוגמה: סיכום מאמרים', 'מסכם מאמר ארוך לחמש נקודות ברורות, וחוסך זמן קריאה.', array['studying','research'], 'beginner', 'לפני: מאמר של 20 עמודים. אחרי: חמש נקודות.', 'npx example-skill install', 'https://github.com/example/summarize-skill') as slug")).rows[0].slug);
 
-  return { initiatives: { clubInit, memberInit, waitingInit, returnedInit }, toolSlug, personas: PERSONAS, ids, authId, cohort, event: ev, pastEvent: pastEv, fakeIds, files: { pdf, lesson }, tasks: [t1, t2], storage };
+  // A project by member2, with member as a co-builder (the shared area, DECISIONS 06.12).
+  const projectSlug = await as("member2", async () => (await db.query("select public.project_add($1, $2, $3, $4::text[], $5, $6, null, $7::uuid[]) as slug", ["מתכנן מבחנים", "בונה לוח לימודים מתאריכי המבחנים ומשימות הקורס", "אתר קטן שמקבל את תאריכי המבחנים ובונה לוח לימוד שבועי.", ["Claude Code", "Supabase"], "https://studyplan.example.test", "https://github.com/example/studyplan", [ids.member]])).rows[0].slug);
+  return { initiatives: { clubInit, memberInit, waitingInit, returnedInit }, toolSlug, projectSlug, personas: PERSONAS, ids, authId, cohort, event: ev, pastEvent: pastEv, fakeIds, files: { pdf, lesson }, tasks: [t1, t2], storage };
 }

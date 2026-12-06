@@ -11,6 +11,8 @@ import { getPublicTools } from "@/lib/toolbox/data";
 import { getViewer } from "@/lib/auth/viewer";
 import { authEnabled } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
+import { getProjects, signProjectMedia } from "@/lib/projects/data";
+import { ProjectCard } from "@/components/projects/project-card";
 import { getInitiatives } from "@/lib/initiatives";
 import { getMembersShelf } from "@/lib/members/linkedin";
 import { isNewLink, israelDay } from "@/lib/members/linkedin-new";
@@ -58,6 +60,8 @@ export default async function SharedAreaPage({ params }: PageProps<"/[locale]/sh
   const now = getNow();
   const [{ tools }, supabase] = await Promise.all([getPublicTools(), isMember ? createClient() : Promise.resolve(null)]);
 
+  const projects = supabase ? ((await getProjects(supabase)) ?? []) : [];
+  const media = supabase && projects.length ? await signProjectMedia(supabase, projects.slice(0, SHELF_MAX)) : { covers: new Map<string, string>(), photos: new Map<string, string>() };
   const initiatives = supabase ? ((await getInitiatives(supabase)) ?? []).filter((i) => i.status === "published") : [];
   const roster = supabase && isMember ? ((await getMembersShelf(supabase, viewer.member.id)) ?? []) : [];
   const photos = supabase && roster.length ? await signPhotos(supabase, roster.slice(0, SHELF_MAX).map((m) => m.photo_url)) : new Map<string, string>();
@@ -90,13 +94,25 @@ export default async function SharedAreaPage({ params }: PageProps<"/[locale]/sh
         <SharedTabsBar />
 
         <div className="grid grid-cols-[minmax(0,1fr)] gap-12">
-          <Shelf id="projects" title={t("tabProjects")} icon={glyph("proj")} allHref="/projects">
-            <li>
-              <div className={cardCls} data-testid="shelf-projects-soon">
-                <span className="w-fit rounded-full bg-brand-purple px-2 py-0.5 text-xs font-semibold text-fg">{t("comingSoon")}</span>
-                <p className="text-fg-muted">{t("projectsSoonCard")}</p>
-              </div>
-            </li>
+          <Shelf id="projects" title={t("tabProjects")} count={isMember ? projects.length : null} icon={glyph("proj")} allHref="/projects">
+            {!isMember
+              ? locked
+              : projects.length === 0
+                ? [
+                    <li key="empty">
+                      <div className={cardCls} data-testid="shelf-projects-empty">
+                        <p className="text-fg-muted">{t("projectsEmpty")}</p>
+                        <Link href="/projects/new" prefetch={false} className="btn btn-primary mt-auto w-fit">
+                          {t("addProject")}
+                        </Link>
+                      </div>
+                    </li>,
+                  ]
+                : projects.slice(0, SHELF_MAX).map((p) => (
+                    <li key={p.id}>
+                      <ProjectCard project={p} coverSrc={p.cover_path ? (media.covers.get(p.cover_path) ?? null) : null} photos={media.photos} now={now.getTime()} />
+                    </li>
+                  ))}
           </Shelf>
 
           <Shelf id="toolbox" title={tb("nav")} count={tools.length} icon={glyph("tool")} allHref="/toolbox">

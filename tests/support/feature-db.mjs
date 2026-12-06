@@ -178,7 +178,7 @@ http.createServer((req, res) => {
     const raw = rawBuf.toString("utf8");
     try {
       if (req.method === "OPTIONS") return send(res, 204);
-      if (u.pathname === "/__who") return send(res, 200, { ids, authId, personas: PERSONAS, event: who.event, pastEvent: who.pastEvent, cohort: who.cohort, tasks: who.tasks, files: who.files, fakeIds: who.fakeIds, initiatives: who.initiatives, toolSlug: who.toolSlug });
+      if (u.pathname === "/__who") return send(res, 200, { ids, authId, personas: PERSONAS, event: who.event, pastEvent: who.pastEvent, cohort: who.cohort, tasks: who.tasks, files: who.files, fakeIds: who.fakeIds, initiatives: who.initiatives, toolSlug: who.toolSlug, projectSlug: who.projectSlug });
       if (u.pathname === "/__reset-flags") { who.flags = {}; return send(res, 200, {}); }
       if (u.pathname === "/auth/v1/user") {
         const c = claimsOf(req);
