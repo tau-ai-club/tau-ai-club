@@ -1,7 +1,7 @@
 // One command for every check. Run it from any worktree root:
 //
 //   node tests/run-all.mjs                 # db, typecheck + lint, then the m1, m2, m3 suites; stops at the first failure
-//   node tests/run-all.mjs --only=m1,m3    # just these steps (names: db, tsc, eslint, m1, m2, m3)
+//   node tests/run-all.mjs --only=m1,m3    # just these steps (names: db, tsc, eslint, m1, m2, m3, features)
 //   node tests/run-all.mjs --keep-going    # run every step even after a failure (the last line still says what failed)
 //
 // It ends with ONE result line: "ALL PASSED ..." with the counts, or "FAILED at <step> ...", and exits 0 / 1.
@@ -39,7 +39,7 @@ const free = (port) =>
     s.listen({ port, host: "0.0.0.0", exclusive: true }, () => s.close(() => ok(true)));
   });
 async function pickPorts() {
-  const wanted = 16; // [0] m1, [1] m2, [2] m3, [4..15] m1 clock dev servers (one per case, in order)
+  const wanted = 18; // [0] m1, [1] m2, [2] m3, [4..15] m1 clock dev servers (one per case, in order), [16] features site, [17] features backend
   let start = 4000 + (parseInt(createHash("sha1").update(root.toLowerCase()).digest("hex").slice(0, 6), 16) % 1500) * 16;
   for (let tries = 0; tries < 200; tries++, start += wanted) {
     if (start + wanted > 65000) start = 4000;
@@ -79,9 +79,9 @@ const tail = (out, n = 30) => out.trim().split("\n").slice(-n).join("\n");
 
 // ---------- the steps ----------
 const base = await pickPorts();
-const P = { m1: base, m2: base + 1, m3: base + 2, clock: base + 4 };
+const P = { m1: base, m2: base + 1, m3: base + 2, clock: base + 4, features: base + 16, featuresDb: base + 17 };
 const pw = (suite) => (suite === "m1" ? [PW, "test", "--reporter=line"] : [PW, "test", "-c", `tests/playwright.${suite}.config.ts`, "--reporter=line"]);
-const suiteEnv = { NEXT_BIN: NEXT, PW_PORT: String(P.m1), PW_CLOCK_PORT: String(P.clock), PW_M2_PORT: String(P.m2), PW_M3_PORT: String(P.m3) };
+const suiteEnv = { NEXT_BIN: NEXT, PW_PORT: String(P.m1), PW_CLOCK_PORT: String(P.clock), PW_M2_PORT: String(P.m2), PW_M3_PORT: String(P.m3), FEATURES_PORT: String(P.features), FEATURES_DB_PORT: String(P.featuresDb) };
 
 const steps = [
   { name: "db", run: () => run("db", "scripts/check-db.mjs", []), sum: () => "ok" },
@@ -96,7 +96,7 @@ const steps = [
     },
     sum: () => "tsc ok, eslint ok",
   },
-  ...["m1", "m2", "m3"].map((s) => ({ name: s, run: () => run(s, ...[pw(s)[0], pw(s).slice(1)], suiteEnv), sum: (r) => `${s} ${counts(r.out).passed}` })),
+  ...["m1", "m2", "m3", "features"].map((s) => ({ name: s, run: () => run(s, ...[pw(s)[0], pw(s).slice(1)], suiteEnv), sum: (r) => `${s} ${counts(r.out).passed}` })),
 ].filter((s) => !only || only.includes(s.name) || (s.group && only.some((o) => ["tsc", "eslint"].includes(o))));
 
 console.log(`run-all in ${root}  (ports ${P.m1}, ${P.m2}, ${P.m3}, clock ${P.clock}+; logs in node_modules/.cache/run-all/)`);
@@ -110,7 +110,7 @@ for (const s of steps) {
   const r = await s.run();
   const c = counts(r.out);
   const bad = !r.ok;
-  console.log(`${bad ? "FAILED" : "ok"} (${mins(Date.now() - t)}${["m1", "m2", "m3"].includes(s.name) ? `, ${c.passed} passed${c.failed ? `, ${c.failed} failed` : ""}${c.skipped ? `, ${c.skipped} skipped` : ""}${c.flaky ? `, ${c.flaky} flaky` : ""}` : ""})`);
+  console.log(`${bad ? "FAILED" : "ok"} (${mins(Date.now() - t)}${["m1", "m2", "m3", "features"].includes(s.name) ? `, ${c.passed} passed${c.failed ? `, ${c.failed} failed` : ""}${c.skipped ? `, ${c.skipped} skipped` : ""}${c.flaky ? `, ${c.flaky} flaky` : ""}` : ""})`);
   if (bad) {
     console.log(tail(r.out));
     failed.push(r.which ?? s.name);

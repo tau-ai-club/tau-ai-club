@@ -75,7 +75,8 @@ export default async function AdminPhotosPage({ params, searchParams }: PageProp
               key={e.id}
               href={{ pathname: "/admin/photos", query: { event: e.slug } }}
               aria-current={current?.id === e.id ? "page" : undefined}
-              className={cn(smallBtn, current?.id === e.id && "border-brand-purple text-fg")}
+              // A long meeting title wraps inside the chip instead of widening the page on a phone (A17).
+              className={cn(smallBtn, "h-auto min-h-10 max-w-full py-2 text-start leading-snug whitespace-normal", current?.id === e.id && "border-brand-purple text-fg")}
             >
               {loc(e, "title", locale)} · <bdi>{updateDate(e.starts_at, locale)}</bdi>
               {e.status !== "published" && ` · ${t("draftMeeting")}`}
