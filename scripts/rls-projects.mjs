@@ -201,6 +201,19 @@ export async function runProjectsChecks(db, check) {
   const listed = (who) => as(who, "select name from storage.objects where bucket_id = 'project-covers'");
   check(ok(await listed("dan")) && (await listed("dan")).rows.some((r) => r.name === p1), L("a member reads covers"));
   check(none(await listed("guest")) && none(await listed("outsider")), L("guests and non-members read no cover"));
+  // Who may read which cover (security M1): published project's cover, builders, the uploader, the tools job; not the rest.
+  const sees = async (who, name) => (await listed(who)).rows?.some((r) => r.name === name) === true;
+  const signs = async (who, name) => !none(await as(who, "select name from storage.objects where bucket_id = 'project-covers' and name = $1", [name]));
+  check((await sees("nim", p1)) && (await signs("nim", p1)), L("another member reads and signs the cover of a published project"));
+  const pLoose = (await start("dan")).rows[0].p;
+  check(ok(await up("dan", pLoose)), L("dan uploads a file and attaches it to nothing"));
+  check(!(await sees("nim", pLoose)) && !(await signs("nim", pLoose)), L("another member can't read or sign an unattached file they didn't upload"));
+  check((await sees("dan", pLoose)) && (await sees("jo", pLoose)), L("the uploader and the tools job read it"));
+  check(ok(await as("pat", "select public.project_set_status($1, 'hidden')", [coverId])), L("a builder hides the project that has the cover"));
+  check(!(await sees("nim", p1)) && !(await signs("nim", p1)) && !(await sees("dan", p1)), L("members can't read or sign the cover of a hidden project"));
+  check((await sees("pat", p1)) && (await signs("pat", p1)), L("its builder still reads it"));
+  check((await sees("jo", p1)) && (await sees("fay", p1)), L("the tools job and founders read it"));
+  check(ok(await as("jo", "select public.project_set_status($1, 'published')", [coverId])) && (await sees("nim", p1)), L("shown again, members read the cover again"));
   const pNew = (await start("cleo")).rows[0].p;
   await up("cleo", pNew);
   const swap = await as("cleo", UPD, [coverId, "With a cover", "Now edited by a co-builder.", null, [], null, null, pNew, [cleo]]);

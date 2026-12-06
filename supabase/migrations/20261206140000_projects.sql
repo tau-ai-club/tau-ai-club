@@ -470,10 +470,32 @@ on conflict (id) do update
       file_size_limit = excluded.file_size_limit,
       allowed_mime_types = excluded.allowed_mime_types;
 
--- Members read the covers (the site signs a short-lived URL); guests read nothing.
-create policy "members read project covers"
+-- Reading (and listing, and signing a URL, which all go through this select policy): a member reads a cover only if a
+-- PUBLISHED project uses it; the builders of a project read its cover even when the project is hidden; the member who
+-- uploaded a file reads their own upload; the tools job reads everything. Guests read nothing. (A function, so the
+-- policy needs no grant on the projects table.)
+create or replace function public.project_cover_readable(p_path text)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select public.is_member()
+     and (public.has_tools_job()
+          or public.project_upload_mine(p_path)
+          or exists (
+            select 1 from public.projects p
+            where p.cover_path = p_path
+              and (p.status = 'published' or public.is_project_builder(p.id))
+          ))
+$$;
+revoke all on function public.project_cover_readable(text) from public, anon, authenticated;
+grant execute on function public.project_cover_readable(text) to authenticated;
+
+create policy "members read the project covers they may see"
   on storage.objects for select to authenticated
-  using (bucket_id = 'project-covers' and (select public.is_member()));
+  using (bucket_id = 'project-covers' and (select public.project_cover_readable(name)));
 create policy "a member uploads the project cover name they were issued"
   on storage.objects for insert to authenticated
   with check (bucket_id = 'project-covers' and (select public.project_upload_mine(name)));
