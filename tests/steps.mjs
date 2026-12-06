@@ -12,4 +12,6 @@ export const steps = [
   { name: "m2", cmd: "node tests/suites.mjs --only=m2", timeoutSec: 1200 },
   { name: "m3", cmd: "node tests/suites.mjs --only=m3", timeoutSec: 1200 },
   { name: "features", cmd: "node tests/suites.mjs --only=features", timeoutSec: 1200 },
+  // Word check (Playbook 1.4): tests/e2e/copy.spec.mjs on the feature server, own ports from the run. Wordy live screens are test.fail (tests/COPY.json).
+  { name: "copy", cmd: "node node_modules/@playwright/test/cli.js test -c tests/playwright.copy.config.ts", env: (p) => ({ FEATURES_PORT: p.PORT_3, FEATURES_DB_PORT: p.PORT_4 }), timeoutSec: 1200 },
 ];

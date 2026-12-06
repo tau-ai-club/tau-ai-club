@@ -148,3 +148,15 @@ test("feature: pAIr, the member's conversation partner (confirm the meeting and 
   await slot.getByTestId("pair-undo").click();
   await expect(slot.getByRole("button", { name: /הפגישה התקיימה/ })).toBeVisible();
 });
+
+test("feature: the meeting games card before a conversation is published (teaser, nothing to click)", async ({ page, context }, info) => {
+  await signIn(context, "founder2"); // not in any published pAIr round
+  await page.goto("/me");
+  const slot = page.getByTestId("me-game-slot");
+  await expect(slot).toBeVisible();
+  await expect(slot).toContainText("משחקי היכרות");
+  await expect(slot.getByRole("link")).toHaveCount(0);
+  await expect(slot.getByRole("button")).toHaveCount(0);
+  await expectNoOverflow(page);
+  await shot(page, info, "games-teaser");
+});

@@ -62,6 +62,7 @@ Seeded people: **member** (the usual signed-in member), **member2**, **founder**
 | M21 | pAIr: my conversation partner | `/me` → the game card | partner's name and bio, a conversation starter; "הפגישה התקיימה" confirms, undo takes it back | ★★ | `feature: pAIr, the member's conversation partner (confirm the meeting and undo)` · existing: `tests/m3/pair.spec.ts` |
 | M22 | Shared area navigation | header "מפגשים" + "אזור שיתופי" → sub-tabs סקירה · פרויקטים · ארגז הכלים · יוזמות · חברים | two header tabs; each sub-tab opens its section with the bar on top and itself marked; old addresses (/toolbox, /initiatives, /members) still work | ★★★ | `feature: shared area (a member: two header tabs, sub-tabs, old links still work)` |
 | M23 | No sideways scroll | any page at 360, 390, 768, 1024, 1440 px, he and en | the page never scrolls sideways, for a guest, a member and an admin (the 768px header overflow is closed) | ★★ | `feature: no sideways scroll at any width (guest / member / founder)` |
+| M24 | Shelves scroll sideways | `/shared` → a shelf → its arrows, or the keyboard | the shelf moves with "הבא / הקודם", can be focused with Tab, and works with reduced motion; the page itself never scrolls sideways | ★★ | `feature: a shelf scrolls sideways with its arrows and by keyboard (reduced motion too)` |
 
 ## 3. My personal area (`/me`)
 
@@ -77,6 +78,7 @@ Seeded people: **member** (the usual signed-in member), **member2**, **founder**
 | E08 | Sign out | "יציאה" | signed out; `/me` asks to log in again | ★★ | `feature: sign out` |
 | E09 | Profile photo | edit → choose a picture → upload; remove | "התמונה עודכנה."; remove works | ★★ | `feature: upload a profile photo` |
 | E10 | "New on LinkedIn" card | `/me` → card with new people → "להתחבר" / "לא עכשיו" | links to the directory; "not now" hides it on this device | ★★ | `feature: the new-on-LinkedIn card on the personal area` |
+| E11 | Meeting games card before a round is published | `/me` → the games card for someone with no conversation yet | a dashed "coming soon" card: title and short text, no button, no link | ★ | `feature: the meeting games card before a conversation is published (teaser, nothing to click)` |
 
 ## 4. Admin and founders (management area)
 
@@ -109,6 +111,7 @@ The tests below sign in as a **founder**.
 | A22 | Founders' board | admin → tasks → new → move → comment → delete | task on the board, moves columns, comment shown | ★★★ | `feature: founders' board (create a task, move it, comment, delete it)` · existing: `tests/m3/founders-tasks.spec.ts`, `founders-board.spec.ts` |
 | A23 | Tracking overview | admin → "מעקב" | what needs attention, next meeting, members, attendance per meeting | ★★ | `feature: tracking overview (what needs attention, next meeting, members, attendance per meeting)` |
 | A24 | Roles and jobs | job holders see only their area; the owner reads the board but can't change it | other pages are 404 | ★★ | existing: `tests/m3/admin-access.spec.ts`, `tests/db/launch-rls.qa.mjs` (`pnpm db:check`) |
+| A25 | Feedback job | a member with the "feedback" job → admin | the admin home sends them to the anonymous results (no names, no emails); every other admin page is a 404; founders still see the results; someone off the club list sees nothing | ★★ | `feature: feedback job (sees the results, anonymous, with the feedback tab in the menu)` · `feature: feedback job (nothing else in admin opens)` · `feature: founders still see the feedback results` · `feature: feedback results are not shown to someone not on the club list` |
 
 ## 5. Not click-tested here (and why)
 
