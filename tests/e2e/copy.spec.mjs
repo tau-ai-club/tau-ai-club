@@ -65,7 +65,7 @@ for (const route of cfg.routes.filter((r) => !skip.has(r.path))) {
     }
     const w = await who();
     const path = route.path
-      .replace("{event}", w.event).replace("{tool}", w.toolSlug).replace("{member}", w.ids.member)
+      .replace("{event}", w.event).replace("{tool}", w.toolSlug).replace(/\{project\}/g, w.projectSlug).replace("{member}", w.ids.member)
       .replace("{initiative}", w.initiatives.memberInit).replace("{lecture}", "entrepreneurship-tech-or-maccabi").replace("{workshop}", "zero-to-hero-2");
     const as = route.as || "member";
     if (as !== "guest") await signIn(context, as); // helpers.signIn also silences the feedback pop-up

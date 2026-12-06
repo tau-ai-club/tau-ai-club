@@ -13,8 +13,6 @@ export async function SharedTabsBar() {
     <SharedTabs
       ariaLabel={t("tabsLabel")}
       lockedLabel={t("lockedTab")}
-      soonLabel={t("soon")}
-      projectsLive={false}
       labels={{ overview: t("tabOverview"), projects: t("tabProjects"), toolbox: tb("nav"), initiatives: ti("nav"), members: td("nav") }}
     />
   );
