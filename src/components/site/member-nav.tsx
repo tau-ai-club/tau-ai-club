@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { ShieldCheck } from "lucide-react";
+import { PixelIcon } from "@/components/home/pixel-icon";
 import { Link } from "@/i18n/navigation";
 import { viewerIsAdmin } from "./admin-nav-action";
 import { LinkedinNavBadge } from "./linkedin-nav-badge";
@@ -16,23 +16,20 @@ import { LinkedinNavBadge } from "./linkedin-nav-badge";
  */
 const subscribe = () => () => {};
 const isMember = () => /(?:^|;\s*)tau_member=1(?:;|$)/.test(document.cookie);
-const useMemberHint = () => useSyncExternalStore(subscribe, isMember, () => false);
+export const useMemberHint = () => useSyncExternalStore(subscribe, isMember, () => false);
 
 export function MemberSectionLinks({
-  toolbox,
-  lessons,
-  members,
-  initiatives,
+  meetups,
+  shared,
   admin,
   className,
   linkClassName,
 }: {
-  /** "ארגז הכלים / Toolbox" (DECISIONS 04.12): public, so every viewer sees it; the rest wait for the member hint. */
-  toolbox: string;
-  lessons: string;
-  /** "חברים / Members": the members directory (DECISIONS 25.11); the page itself checks membership. */
-  members: string;
-  initiatives: string;
+  /** "מפגשים / Meetups" (the lessons pages): members only, shown after the member hint. */
+  meetups: string;
+  /** "אזור שיתופי / Shared area" (DECISIONS 06.12, layout A): the one other header tab. Everyone sees it; the hub and
+   *  its Toolbox are public, the other sections check membership on the server. */
+  shared: string;
   /** Label of the admins' own link (DECISIONS 25.11); shown only after the server says so. */
   admin: string;
   className: string;
@@ -41,41 +38,23 @@ export function MemberSectionLinks({
   const member = useMemberHint();
   return (
     <ul className={className} data-testid="member-section-links">
+      {member && (
+        <li>
+          <Link href="/learn" className={linkClassName}>
+            {meetups}
+          </Link>
+        </li>
+      )}
       <li>
-        {/* No prefetch: the page asks the database, and a prefetch from every page isn't worth it. */}
-        <Link href="/toolbox" prefetch={false} className={linkClassName} data-testid="nav-toolbox">
-          {toolbox}
+        {/* No prefetch: the hub asks the database for the viewer's counts, and a prefetch from every page isn't worth it. */}
+        <Link href="/shared" prefetch={false} className={linkClassName} data-testid="nav-shared">
+          {shared}
+          {/* A dot (not the long label) when there are new people on LinkedIn (DECISIONS 03.12); the count sits on the "חברים" tab. */}
+          {member && <LinkedinNavBadge variant="dot" />}
         </Link>
       </li>
-      {member && <MemberLinks lessons={lessons} members={members} initiatives={initiatives} admin={admin} linkClassName={linkClassName} />}
+      {member && <AdminNavItem label={admin} className={linkClassName} />}
     </ul>
-  );
-}
-
-function MemberLinks({ lessons, members, initiatives, admin, linkClassName }: { lessons: string; members: string; initiatives: string; admin: string; linkClassName: string }) {
-  return (
-    <>
-      <li>
-        <Link href="/learn" className={linkClassName}>
-          {lessons}
-        </Link>
-      </li>
-      <li>
-        {/* No prefetch: for a guest with a stale hint, prefetching /members (a redirect to log-in)
-            left the header's /me prefetches hanging (seen in the m3 run); a click loads it. */}
-        <Link href="/members" prefetch={false} className={linkClassName} data-testid="nav-members">
-          {members}
-          {/* "n new on LinkedIn" (DECISIONS 03.12): asked from the server, for the caller only. */}
-          <LinkedinNavBadge />
-        </Link>
-      </li>
-      <li>
-        <Link href="/initiatives" className={linkClassName}>
-          {initiatives}
-        </Link>
-      </li>
-      <AdminNavItem label={admin} className={linkClassName} />
-    </>
   );
 }
 
@@ -103,7 +82,7 @@ function AdminNavItem({ label, className }: { label: string; className: string }
   return (
     <li>
       <Link href="/admin" className={className} data-testid="nav-admin">
-        <ShieldCheck aria-hidden className="size-4 text-brand-purple-soft" />
+        <PixelIcon glyph="shield" className="h-4 w-auto" />
         {label}
       </Link>
     </li>

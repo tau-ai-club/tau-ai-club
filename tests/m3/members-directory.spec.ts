@@ -23,7 +23,7 @@ for (const prefix of ["", "/en"]) {
 
   test(`a forged member hint shows the Members link, but ${prefix}/members still refuses`, async ({ page, context, baseURL }) => {
     await context.addCookies([{ name: "tau_member", value: "1", url: baseURL! }]);
-    await page.goto(`${prefix}/`);
+    await page.goto(`${prefix}/shared`);
     const link = page.locator('[data-testid="nav-members"]:visible').first();
     await expect(link).toBeVisible();
     await expect(link).toHaveAttribute("href", `${prefix}/members`);

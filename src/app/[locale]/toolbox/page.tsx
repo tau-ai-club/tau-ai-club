@@ -11,6 +11,7 @@ import { getPublicTools } from "@/lib/toolbox/data";
 import { authEnabled } from "@/lib/supabase/config";
 import { ContentIntro, Eyebrow } from "@/components/content/content-bits";
 import { ToolHome } from "@/components/toolbox/tool-home";
+import { SharedTabsBar } from "@/components/shared/shared-tabs-server";
 
 export const revalidate = 300;
 
@@ -44,6 +45,7 @@ export default async function ToolboxPage({ params }: PageProps<"/[locale]/toolb
   return (
     <div className="relative isolate">
       <div className="mx-auto grid max-w-site gap-8 px-4 pt-10 pb-20 sm:px-8 lg:pt-14" data-testid="toolbox-page">
+        <SharedTabsBar />
         <div className="flex flex-wrap items-end justify-between gap-5">
           <div className="min-w-0 flex-1 basis-[28rem]">
             <ContentIntro eyebrow={<Eyebrow he={t("title")} en={t("title")} />} title={t("homeTitle")} body={t("homeLead")} />

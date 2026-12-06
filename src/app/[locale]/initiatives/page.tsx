@@ -18,6 +18,7 @@ import { BidiText } from "@/components/events/bidi-text";
 import { MembersEyebrow } from "@/components/members/members-eyebrow";
 import { cn } from "@/lib/utils";
 import { withdrawInitiative } from "./actions";
+import { SharedTabsBar } from "@/components/shared/shared-tabs-server";
 
 const FILTERS = ["all", "club", "member", "mine"] as const;
 type Filter = (typeof FILTERS)[number];
@@ -86,6 +87,7 @@ export default async function InitiativesPage({ params, searchParams }: PageProp
   return (
     <div className="relative isolate">
       <div className="mx-auto grid max-w-site gap-10 px-4 pt-10 pb-20 sm:px-8 lg:pt-14">
+        <SharedTabsBar />
         <header className="grid gap-5 sm:grid-cols-[1fr_auto] sm:items-end">
           <div className="grid gap-3">
             <MembersEyebrow />
