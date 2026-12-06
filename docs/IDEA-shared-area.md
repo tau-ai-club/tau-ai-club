@@ -10,9 +10,10 @@ Members build things (Skills, agents, projects) and there is no single place to 
 - Projects: members post, members see. Live right away, with a report button, like the Toolbox.
 - Tabs: Yonatan is thinking of "מפגשים" plus one members' area that holds initiatives, the Toolbox and projects. He asked for a recommended tab setup, with pictures.
 
+## Picked (06.12)
+- Layout A, area name "אזור שיתופי", section name "פרויקטים" (DECISIONS 06.12).
+
 ## Open questions (next interview round)
-1. Tab layout: options A/B/C as clickable mock-ups (designer).
-2. Name of the shared area.
 3. What a project card holds (name, one line, picture or video, link to the live site or GitHub, who built it, tools used?).
 4. Can several members be on one project? Does a project link to an initiative?
 5. Comments or "useful" likes on projects, or just view?
