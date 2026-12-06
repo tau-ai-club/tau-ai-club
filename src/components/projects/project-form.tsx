@@ -35,6 +35,16 @@ export function ProjectForm({
   const t = useTranslations("projects");
   const owner = project?.builders[0]?.id;
   const mine = project?.builders.filter((b) => b.id !== owner && b.id !== selfId).map((b) => b.id) ?? [];
+  // Controlled fields: after an error React resets a form to its defaults, and a member must not lose what they typed.
+  const [f, setF] = useState({
+    title: project?.title ?? "",
+    tagline: project?.tagline ?? "",
+    description: project?.description ?? "",
+    tools: project?.tools.join(", ") ?? "",
+    live: project?.live_url ?? "",
+    github: project?.github_url ?? "",
+  });
+  const on = (k: keyof typeof f) => ({ value: f[k], onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setF((x) => ({ ...x, [k]: e.target.value })) });
   const [picked, setPicked] = useState<string[]>(mine);
   const [filter, setFilter] = useState("");
   const shown = members.filter((m) => !filter || m.name.toLowerCase().includes(filter.trim().toLowerCase()));
@@ -48,12 +58,12 @@ export function ProjectForm({
 
         <label className={labelClass}>
           {t("titleLabel")}
-          <input name="title" required minLength={2} maxLength={PROJECT_LIMITS.title} defaultValue={project?.title ?? ""} dir="auto" className={inputClass} data-testid="project-title" />
+          <input name="title" required minLength={2} maxLength={PROJECT_LIMITS.title} {...on("title")} dir="auto" className={inputClass} data-testid="project-title" />
         </label>
 
         <label className={labelClass}>
           {t("taglineLabel")}
-          <input name="tagline" required minLength={10} maxLength={PROJECT_LIMITS.tagline} defaultValue={project?.tagline ?? ""} dir="auto" aria-describedby="project-tagline-hint" className={inputClass} data-testid="project-tagline" />
+          <input name="tagline" required minLength={10} maxLength={PROJECT_LIMITS.tagline} {...on("tagline")} dir="auto" aria-describedby="project-tagline-hint" className={inputClass} data-testid="project-tagline" />
           <span id="project-tagline-hint" className={hintClass}>
             {t("taglineHint")}
           </span>
@@ -61,12 +71,12 @@ export function ProjectForm({
 
         <label className={labelClass}>
           {t("descriptionLabel")}
-          <textarea name="description" maxLength={PROJECT_LIMITS.description} rows={7} defaultValue={project?.description ?? ""} dir="auto" className={cn(inputClass, "h-auto py-2 leading-relaxed")} data-testid="project-description" />
+          <textarea name="description" maxLength={PROJECT_LIMITS.description} rows={7} {...on("description")} dir="auto" className={cn(inputClass, "h-auto py-2 leading-relaxed")} data-testid="project-description" />
         </label>
 
         <label className={labelClass}>
           {t("toolsLabel")}
-          <input name="tools" defaultValue={project?.tools.join(", ") ?? ""} dir="auto" aria-describedby="project-tools-hint" placeholder="Claude Code, Supabase, Next.js" className={inputClass} data-testid="project-tools" />
+          <input name="tools" {...on("tools")} dir="auto" aria-describedby="project-tools-hint" placeholder="Claude Code, Supabase, Next.js" className={inputClass} data-testid="project-tools" />
           <span id="project-tools-hint" className={hintClass}>
             {t("toolsHint")}
           </span>
@@ -75,11 +85,11 @@ export function ProjectForm({
         <div className="grid gap-5 sm:grid-cols-2">
           <label className={labelClass}>
             {t("liveLabel")}
-            <input name="live_url" type="url" inputMode="url" dir="ltr" maxLength={PROJECT_LIMITS.link} defaultValue={project?.live_url ?? ""} placeholder="https://" className={cn(inputClass, "text-start")} data-testid="project-live" />
+            <input name="live_url" type="url" inputMode="url" dir="ltr" maxLength={PROJECT_LIMITS.link} {...on("live")} placeholder="https://" className={cn(inputClass, "text-start")} data-testid="project-live" />
           </label>
           <label className={labelClass}>
             {t("githubLabel")}
-            <input name="github_url" type="url" inputMode="url" dir="ltr" maxLength={200} defaultValue={project?.github_url ?? ""} placeholder="https://github.com/…" className={cn(inputClass, "text-start")} data-testid="project-github" />
+            <input name="github_url" type="url" inputMode="url" dir="ltr" maxLength={200} {...on("github")} placeholder="https://github.com/…" className={cn(inputClass, "text-start")} data-testid="project-github" />
           </label>
         </div>
 
@@ -98,15 +108,15 @@ export function ProjectForm({
           <input type="search" value={filter} onChange={(e) => setFilter(e.target.value)} placeholder={t("buildersSearch")} aria-label={t("buildersSearch")} className={inputClass} data-testid="project-builders-search" />
           <ul className="grid max-h-56 gap-1 overflow-y-auto">
             {shown.map((m) => {
-              const on = picked.includes(m.id);
+              const sel = picked.includes(m.id);
               return (
                 <li key={m.id}>
                   <label className="flex min-h-10 cursor-pointer items-center gap-3 rounded-md px-2 text-fg-muted hover:bg-surface-hover has-[:checked]:text-fg">
                     <input
                       type="checkbox"
-                      checked={on}
-                      disabled={!on && full}
-                      onChange={() => setPicked((p) => (on ? p.filter((x) => x !== m.id) : [...p, m.id]))}
+                      checked={sel}
+                      disabled={!sel && full}
+                      onChange={() => setPicked((p) => (sel ? p.filter((x) => x !== m.id) : [...p, m.id]))}
                       className="size-4 accent-brand-purple"
                       data-testid="project-builder-option"
                     />

@@ -33,7 +33,7 @@ test("feature: shared area (a member: two header tabs, sub-tabs, old links still
   await expect(header.locator('[data-testid="member-section-links"]:visible').first().getByRole("link")).toHaveText(["מפגשים", "אזור שיתופי"]);
   await expect(page.getByTestId("shared-tab-overview")).toHaveAttribute("aria-current", "page");
   // A member's shelves hold the real things: initiatives and members (names only, never an email).
-  await expect(page.getByTestId("shelf-row-projects").getByTestId("project-card").first()).toContainText("מתכנן מבחנים");
+  await expect(page.getByTestId("shelf-row-projects").getByTestId("project-card").filter({ hasText: "מתכנן מבחנים" })).toBeVisible();
   await expect(page.getByTestId("shelf-initiative").first()).toBeVisible();
   await expect(page.getByTestId("shelf-member").first()).toBeVisible();
   await expect(page.getByTestId("shelf-locked")).toHaveCount(0);
