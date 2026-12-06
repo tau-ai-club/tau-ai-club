@@ -1,103 +1,49 @@
-# TAU AI Club website: project rules
+# TAU AI Club website: map for agents
 
 The official site of the TAU AI Club (Tel Aviv University), Cohort 02, 2026–27.
-Plan and scope: `docs/PLAN.md`. Hosting: `docs/hosting-options.md`. Handover: `HANDOVER.md`.
+Stack: Next.js 16 + React 19 + Tailwind 4 + Supabase, pnpm. Languages: Hebrew (default, RTL) and English. Hosting: Vercel (main = production, `https://tauaiclub.com`).
+Read this map, then only the files your job touches. Spec: `docs/SPEC.md`. Plan: `docs/PLAN.md`. Board: `tasks/BOARD.md`. Team and lanes: `docs/TEAM.md`. Words: `GLOSSARY.md`. Your facts: `docs/AGENT-FACTS.md`. Full rules (stack, folders, content, i18n/RTL, caching, security, design, git, agents): **`docs/RULES.md`**.
 
-**Before any task, read `docs/TEAM.md` (who does what, your lane, your own worktree and branch, only the manager merges to main) and `docs/WORK-BOARD.md` (only work on a task that is on the board with your name, only on its files).** **Before any task, read `docs/DECISIONS.md`.** It lists what the user already approved (designs, copy, behaviour). Don't change or replace any of it without asking the user first. If a doc elsewhere (HANDOVER, PLAN, a mockup) disagrees with DECISIONS.md, DECISIONS.md wins; say so in your report.
+**Before any task, read `docs/DECISIONS.md`.** It lists what the user already approved. Don't change or replace any of it without asking. If another doc disagrees, DECISIONS.md wins; say so in your report. Only work on a task that is on the board with your name, only on its files. Only the manager merges to main.
 
 @AGENTS.md
 
-## Stack
-- Next.js 16 (App Router, Turbopack), TypeScript strict, React 19.
-- Tailwind CSS 4 + shadcn/ui (`base-nova` style on Base UI, RTL enabled). Icons: lucide-react.
-- next-intl 4: Hebrew (default, RTL) and English (LTR).
-- Supabase: Postgres + RLS, Auth from Milestone 2. Access through `@supabase/ssr`.
-- Hosting: Vercel Hobby. Production: `https://tauaiclub.com` (www redirects to apex), fallback `tau-ai-club.vercel.app`; site URL comes from `NEXT_PUBLIC_SITE_URL`. Package manager: **pnpm** (`packageManager` is pinned in package.json).
-
-Next 16 differs from older versions. Read `node_modules/next/dist/docs/` before using an API you're unsure of. `middleware.ts` is now `src/proxy.ts`.
-
 ## Commands
-| | |
-|---|---|
-| `pnpm dev` | dev server (needs `.env.local`; see `.env.example`) |
-| `pnpm dev:fixtures` | dev server on seed fixtures, no Supabase needed |
-| `pnpm build` / `pnpm start` | production build / serve (use these for QA, not `dev`) |
-| `pnpm lint` · `pnpm typecheck` · `pnpm check` | ESLint · `next typegen && tsc` · both |
-| `pnpm db:check` | apply migrations + seed to in-memory Postgres (PGlite) and run RLS checks as `anon` |
-| `pnpm db:fixtures` | same, and regenerate `src/lib/data/fixtures.json` |
+- `npm run check`: everything (db, tsc+eslint, e2e m1/m2/m3, owners). The last line is PASS or FAIL.
+- `npm run check:fast`: owners + db check. Runs by itself when an agent says "done".
+- One step: `node tests/run-all.mjs --only=<name>`. Old runner with its suites: `node tests/suites.mjs --only=db,tsc,eslint,m1,m2,m3`.
+- `pnpm dev` (needs `.env.local`) · `pnpm dev:fixtures` (seed data, no Supabase) · `pnpm db:check` after any SQL.
+- pnpm on this Windows machine: `npx pnpm@12.18.0 …`. A hook runs ESLint + `tsc --noEmit` after every Edit/Write.
 
-On this Windows machine pnpm lives in `%LOCALAPPDATA%\pnpm-cli` (corepack can't write to Program Files). `npx pnpm@12.18.0 …` also works.
+## Who owns what
+`docs/OWNERS.json` is the source; the check fails on a file with no owner.
 
-A `.claude/settings.json` hook runs ESLint on the edited file plus `tsc --noEmit` after every Edit/Write and blocks on errors.
-
-## Folders
-```
-src/app/[locale]/         routes (layout sets <html lang dir>; every page calls setRequestLocale)
-src/app/tokens.css        brand tokens: the ONLY place brand values live in code
-src/app/globals.css       maps tokens onto Tailwind + shadcn names (no raw values here)
-src/components/ui/        shadcn primitives (generated; restyle via tokens, not by forking)
-src/components/site/      header, footer, language switch
-src/components/events/    Next event card, timeline, event bits
-src/i18n/                 routing (locales, TIME_ZONE), request config, navigation helpers
-src/lib/events.ts         data layer: getSeason / getNextEvent / getEventBySlug
-src/lib/event-format.ts   localized fields, dates (Asia/Jerusalem), Google Calendar URL
-src/lib/supabase/         public.ts (cookie-less, for ISR pages) · server.ts (cookie-aware, M2+)
-src/config/site.ts        configuration constants (site URL, social links, revalidate)
-messages/{he,en}.json     UI microcopy only (labels, buttons, empty states)
-supabase/migrations/      SQL migrations, timestamped, never edited after they're applied to prod
-supabase/seed.sql         season seed (`-- REVIEW` marks unconfirmed facts/spellings)
-scripts/check-db.mjs      PGlite SQL + RLS check, fixture export
-brand/  design/           OWNED BY THE DESIGNER. Builder doesn't edit these.
-docs/  qa/                plan, hosting note · QA test plan (owned by QA)
-```
-
-## Content
-- **All content (events, speakers, venues, cohort taglines) lives in Supabase.** Never hardcode it in components or messages.
-- `messages/*.json` holds only interface microcopy, in both languages, with the same keys.
-- Bilingual columns are `<field>_he` / `<field>_en`. Read them with `loc(row, "field", locale)`, which falls back to the other language.
-- Fixtures (`USE_FIXTURES=1`) are generated from `seed.sql`, never edited by hand, and are ignored in production.
-
-## i18n and RTL
-- Hebrew is the default at `/`. English is at `/en/...` (`localePrefix: "as-needed"`). `/he/...` redirects to `/...`.
-- `<html lang dir>` is set per locale in `src/app/[locale]/layout.tsx`.
-- **Logical properties only:** `ms-/me-/ps-/pe-/start-/end-/border-s/text-start`. Never `ml-/mr-/pl-/pr-/left-/right-/text-left`.
-- Directional icons (arrows, chevrons) are swapped per locale. The logo is never mirrored.
-- Numbers, dates, times, URLs and codes inside Hebrew text go in `<bdi>` (and `dir="ltr"` where order matters), so they don't reorder.
-- Silkscreen (`.eyebrow-pixel`) is Latin only. Hebrew eyebrows use `.eyebrow-he` (Rubik 500, no letter-spacing).
-- Times are always Israel time (`TIME_ZONE = "Asia/Jerusalem"`), whatever the viewer's timezone. Use the helpers in `event-format.ts`.
-
-## Data and caching
-- Public pages use ISR: `export const revalidate = 300` with the cookie-less client in `lib/supabase/public.ts`. Calling `cookies()`/`headers()` on a public page makes it dynamic, so don't.
-- **Cache Components is deliberately off** (`cacheComponents: false`). next-intl's static rendering is proven on the classic model. Revisit once next-intl's `next/root-params` support is stable.
-- **Next event** = the first published event with `ends_at > now`. It is "live" while it's running and switches at 20:00 (it can lag by up to 300s). `classifyEvents()` in `lib/events.ts` is pure; test against it.
-- `DEBUG_NOW=<ISO>` pins "now" outside production (for QA boundary tests).
-
-## Security (RLS first)
-- RLS is on for every table. The UI is never the security boundary.
-- The anon role can only SELECT published content. In M1, writes go through the service role only. M2 adds `is_admin()` policies.
-- **Speaker contact data (email, phone, private LinkedIn) never reaches public responses, page source, `generateMetadata`, OG tags or client components.** It will live in `speaker_contacts` (M2), readable only through security-definer RPCs.
-- Secrets live only in env vars (Vercel / `.env.local`). Never commit `.env*` other than `.env.example`. The service-role key never goes in `NEXT_PUBLIC_*` or client code.
-- Every migration must pass `pnpm db:check` (add a check for each new policy).
-- There are two separate Supabase projects: `tau-ai-club-dev` (local + Vercel Preview) and `tau-ai-club-prod` (Vercel Production only).
-
-## Design and motion
-- Dark, near-black indigo (`--bg #0B0A1F`, never `#000`). Purple `#8A2BFF` only for CTAs, focus and highlights. Accent text uses `--brand-purple-soft`. Body text is `--fg-muted`, at 60–75ch.
-- Use tokens through Tailwind (`bg-bg`, `text-fg-muted`, `border-border-accent`, `text-brand-purple-soft`, `rounded-lg`, `font-pixel`, `font-mono`). No raw hex in components.
-- Motion (motion.dev, added by the designer): fade plus an 8–12px slide, ease-out-quint, 400–600ms, nothing bouncy. `prefers-reduced-motion` means static.
-- **The Next event card is server-rendered, visible at first paint and never animated in.** Keep it a server component with no entrance animation.
-- WCAG AA contrast, visible focus (2px purple outline), real labels, and states shown with text as well as color.
-
-## Git
-- Branch from `main`: `feat/…`, `fix/…`, `chore/…`. Keep commits small, with an imperative subject line.
-- Before committing, run `pnpm check`. After touching SQL, also run `pnpm db:check`.
-- `main` → Vercel Production. Every other branch gets a Preview deployment.
-- Never commit secrets, `.env.local` or real member data.
-
-## Agents (`.claude/agents/`)
-| Agent | Owns | Doesn't touch |
+| File(s) | What | Owner |
 |---|---|---|
-| `builder` | app code, schema, migrations, RLS, data layer, deploy config, `CLAUDE.md`, `HANDOVER.md` | `brand/`, `design/`, approved tokens |
-| `designer` | `brand/`, `design/`, `src/app/tokens.css` values, visual pass on components, motion, copy tone | schema, RLS, data logic |
-| `qa` | `qa/`, Playwright specs, reports (pass/fail with repro steps) | app code (reports only, never fixes) |
+| `docs/`, `tasks/`, `CLAUDE.md`, `HANDOVER.md`, `GLOSSARY.md`, `.claude/` | the written plan | manager |
+| `brand/`, `design/`, `src/app/tokens.css` | look and brand | designer |
+| `tests/`, `qa/`, `playwright.config.ts` | checks and journeys | qa |
+| auth routes and helpers | sign-in and access | auth, builder |
+| `src/`, `public/`, `scripts/`, `supabase/`, `messages/` | app code | builder |
 
-Build only the approved milestone. Hand finished work to `qa` before calling it done.
+## Two lanes
+- **Full lane** (new feature, database, sign-in, member data): spec with "Done when", failing test, smallest change, `npm run check`, security check, design check, review, ask before deploy.
+- **Fast lane** (small change inside one owner's files): failing test, change, `npm run check`, one review.
+
+## Rules easy to break
+- **Tests are never deleted, skipped or loosened to go green.** Fix the code, or ask.
+- **No secret in any file, ever.** `.env*` and `.mcp.json` stay out of git (a hook blocks them).
+- **Applied migrations are never edited** (listed in `supabase/migrations/.applied`). Add a new one.
+- **One change, under about 300 lines, on its own branch.**
+- **Deploys and database changes always ask first.** Rollback: `docs/DEPLOY.md`.
+- **Write each decision down in the same step** in `docs/DECISIONS.md`.
+- **"Success" is not proof.** Read back the file, row or live page before saying done.
+- **Speaker contact data never reaches public responses.** RLS on every table; the UI is never the boundary.
+- **Logical CSS only** (`ms-/me-/ps-/pe-/start-/end-`), times in Asia/Jerusalem, content lives in Supabase, never hardcoded.
+- **Founder names and real member data never go in git, tests or screenshots.**
+- **Windows:** no `node_modules` links between copies; tests run isolated (`tests/run-isolated.mjs`).
+
+## This project
+- Two Supabase projects: dev (local + Preview) and prod (Production only).
+- Next 16 differs from older versions: read `node_modules/next/dist/docs/` first; `middleware.ts` is `src/proxy.ts`.
+- Handover: `HANDOVER.md`. Old board (history): `docs/WORK-BOARD.md`.

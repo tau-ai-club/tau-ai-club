@@ -1,34 +1,34 @@
-// One command for every check. Run it from any worktree root:
+// Playbook file v1.0.1 — change it through playbook-update, not by hand.
+// Source: tau-ai-club-build/tests/run-all.mjs (port block per worktree, kill tree, one last line) and
+//         meal-planner-app/tests/run-all.mjs (simple suites). Generic: the steps live in tests/steps.mjs.
 //
-//   node tests/run-all.mjs                 # db, typecheck + lint, then the m1, m2, m3 suites; stops at the first failure
-//   node tests/run-all.mjs --only=m1,m3    # just these steps (names: db, tsc, eslint, m1, m2, m3)
-//   node tests/run-all.mjs --keep-going    # run every step even after a failure (the last line still says what failed)
+// One command for every check. Run it from the project root:
+//   node tests/run-all.mjs                  all steps in order; stops at the first failure
+//   node tests/run-all.mjs --fast           only steps marked fast (unit tests, quick static checks)
+//   node tests/run-all.mjs --only=unit,lint just these steps (names come from tests/steps.mjs)
+//   node tests/run-all.mjs --keep-going     run every step even after a failure
 //
-// It ends with ONE result line: "ALL PASSED ..." with the counts, or "FAILED at <step> ...", and exits 0 / 1.
-//
-// Two worktrees can run it at the same time: every run picks its own block of free ports (a hash of the worktree
-// path decides where it starts looking, then each port is checked), and hands them to the suites through
-// PW_PORT (m1), PW_CLOCK_PORT (m1 clock tests), PW_M2_PORT and PW_M3_PORT. Builds and the dev lock live in the
-// worktree's own .next, so they never meet. Full logs of each step: node_modules/.cache/run-all/<step>.log.
-//
-// Fast first: the cheap static steps run before the slow browser suites, and typecheck + lint run side by side.
-// (m1 and m3 each need their own production build, because m3 builds with the members area switched on.)
+// The LAST line is always "PASS ..." (exit 0) or "FAIL ..." (exit 1; exit 2 if the call itself was wrong).
+// A step is { name, cmd, fast?, env?, timeoutSec? }. cmd runs through the shell in the project root.
+// env is an object, or a function (ports) => object for a suite that reads its own port name:
+//   env: (p) => ({ E2E_PORT: p.PORT })
+// Parallel copies (worktrees): every run picks its own block of free ports (a hash of the folder path decides where
+// to start looking) and gives them to each step as PORT, PORT_2, PORT_3, PORT_4 (and PORT_BASE).
+// Full logs of each step: node_modules/.cache/run-all/<step>.log
 import { spawn, execSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdirSync, createWriteStream, readFileSync } from "node:fs";
+import { mkdirSync, createWriteStream } from "node:fs";
 import net from "node:net";
-import { join, resolve } from "node:path";
+import { join, resolve, dirname } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
-const root = resolve(new URL("..", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1"));
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 process.chdir(root);
 const args = process.argv.slice(2);
-const only = args.find((a) => a.startsWith("--only="))?.slice(7).split(",");
+const fast = args.includes("--fast");
 const keepGoing = args.includes("--keep-going");
-const node = process.execPath;
-const bin = (...p) => join(root, "node_modules", ...p);
-const NEXT = bin("next", "dist", "bin", "next");
-const PW = bin("@playwright", "test", "cli.js");
-const logDir = join(root, "node_modules", ".cache", "run-all"); // not test-results/: Playwright empties that folder at every start
+const only = args.find((a) => a.startsWith("--only="))?.slice(7).split(",").filter(Boolean);
+const logDir = join(root, "node_modules", ".cache", "run-all");
 mkdirSync(logDir, { recursive: true });
 
 // ---------- ports ----------
@@ -39,8 +39,8 @@ const free = (port) =>
     s.listen({ port, host: "0.0.0.0", exclusive: true }, () => s.close(() => ok(true)));
   });
 async function pickPorts() {
-  const wanted = 16; // [0] m1, [1] m2, [2] m3, [4..15] m1 clock dev servers (one per case, in order)
-  let start = 4000 + (parseInt(createHash("sha1").update(root.toLowerCase()).digest("hex").slice(0, 6), 16) % 1500) * 16;
+  const wanted = 8;
+  let start = 4000 + (parseInt(createHash("sha1").update(root.toLowerCase()).digest("hex").slice(0, 6), 16) % 1500) * wanted;
   for (let tries = 0; tries < 200; tries++, start += wanted) {
     if (start + wanted > 65000) start = 4000;
     const checks = await Promise.all(Array.from({ length: wanted }, (_, i) => free(start + i)));
@@ -59,67 +59,69 @@ const killTree = (c) => {
 };
 for (const sig of ["SIGINT", "SIGTERM"]) process.on(sig, () => { kids.forEach(killTree); process.exit(130); });
 
-function run(name, file, fileArgs, env = {}) {
+function run(step, env) {
   return new Promise((done) => {
-    const log = createWriteStream(join(logDir, `${name}.log`));
+    const log = createWriteStream(join(logDir, `${step.name}.log`));
     let out = "";
-    const c = spawn(node, [file, ...fileArgs], { cwd: root, env: { ...process.env, NEXT_TELEMETRY_DISABLED: "1", ...env }, stdio: ["ignore", "pipe", "pipe"] });
+    let timedOut = false;
+    const c = spawn(step.cmd, { cwd: root, shell: true, env: { ...process.env, ...env, ...((typeof step.env === "function" ? step.env(env) : step.env) ?? {}) }, stdio: ["ignore", "pipe", "pipe"] });
     kids.add(c);
+    const timer = setTimeout(() => { timedOut = true; killTree(c); }, (step.timeoutSec ?? 900) * 1000);
     const take = (d) => { log.write(d); out = (out + d).slice(-200_000); };
     c.stdout.on("data", take);
     c.stderr.on("data", take);
-    c.on("close", (code) => { kids.delete(c); log.end(); done({ ok: code === 0, code, out }); });
+    c.on("close", (code) => {
+      clearTimeout(timer);
+      kids.delete(c);
+      log.end();
+      if (timedOut) out += `\n[run-all] step "${step.name}" was stopped after ${step.timeoutSec ?? 900} s`;
+      done({ ok: code === 0 && !timedOut, out });
+    });
   });
 }
-const counts = (out) => {
-  const n = (w) => Number((out.match(new RegExp(`(\\d+) ${w}`, "g")) ?? []).pop()?.match(/\d+/)?.[0] ?? 0);
-  return { passed: n("passed"), failed: n("failed"), skipped: n("skipped"), flaky: n("flaky") };
-};
-const tail = (out, n = 30) => out.trim().split("\n").slice(-n).join("\n");
+const tail = (out, n = 25) => out.trim().split("\n").slice(-n).join("\n");
+const secs = (ms) => `${(ms / 1000).toFixed(1)}s`;
 
 // ---------- the steps ----------
+let steps;
+try {
+  steps = (await import(pathToFileURL(join(root, "tests", "steps.mjs")).href)).steps;
+  if (!Array.isArray(steps)) throw new Error("tests/steps.mjs must export `steps` (an array)");
+} catch (e) {
+  console.log(`\nFAIL: cannot read tests/steps.mjs: ${e.message}`);
+  process.exit(2);
+}
+if (only) {
+  const unknown = only.filter((n) => !steps.some((s) => s.name === n));
+  if (unknown.length) {
+    console.log(`\nFAIL: unknown step(s) ${unknown.join(", ")}. Known: ${steps.map((s) => s.name).join(", ") || "none"}`);
+    process.exit(2);
+  }
+}
+const chosen = steps.filter((s) => (!only || only.includes(s.name)) && (!fast || s.fast));
+
 const base = await pickPorts();
-const P = { m1: base, m2: base + 1, m3: base + 2, clock: base + 4 };
-const pw = (suite) => (suite === "m1" ? [PW, "test", "--reporter=line"] : [PW, "test", "-c", `tests/playwright.${suite}.config.ts`, "--reporter=line"]);
-const suiteEnv = { NEXT_BIN: NEXT, PW_PORT: String(P.m1), PW_CLOCK_PORT: String(P.clock), PW_M2_PORT: String(P.m2), PW_M3_PORT: String(P.m3) };
+const env = { PORT_BASE: String(base), PORT: String(base), PORT_2: String(base + 1), PORT_3: String(base + 2), PORT_4: String(base + 3), NODE_ENV: "test" };
+console.log(`run-all in ${root}  (${fast ? "fast, " : ""}${chosen.length} step(s), ports ${base}-${base + 7}; logs in node_modules/.cache/run-all/)`);
 
-const steps = [
-  { name: "db", run: () => run("db", "scripts/check-db.mjs", []), sum: () => "ok" },
-  {
-    name: "tsc+eslint",
-    group: true,
-    run: async () => {
-      const typecheck = run("tsc", NEXT, ["typegen"]).then((r) => (r.ok ? run("tsc", bin("typescript", "bin", "tsc"), ["--noEmit"]) : r));
-      const lint = run("eslint", bin("eslint", "bin", "eslint.js"), []);
-      const [a, b] = await Promise.all([typecheck, lint]);
-      return { ok: a.ok && b.ok, out: `${a.ok ? "" : "TYPECHECK FAILED\n" + tail(a.out)}\n${b.ok ? "" : "ESLINT FAILED\n" + tail(b.out)}`, which: [!a.ok && "tsc", !b.ok && "eslint"].filter(Boolean).join("+") };
-    },
-    sum: () => "tsc ok, eslint ok",
-  },
-  ...["m1", "m2", "m3"].map((s) => ({ name: s, run: () => run(s, ...[pw(s)[0], pw(s).slice(1)], suiteEnv), sum: (r) => `${s} ${counts(r.out).passed}` })),
-].filter((s) => !only || only.includes(s.name) || (s.group && only.some((o) => ["tsc", "eslint"].includes(o))));
-
-console.log(`run-all in ${root}  (ports ${P.m1}, ${P.m2}, ${P.m3}, clock ${P.clock}+; logs in node_modules/.cache/run-all/)`);
 const t0 = Date.now();
-const mins = (ms) => `${Math.floor(ms / 60000)}m${String(Math.round((ms % 60000) / 1000)).padStart(2, "0")}s`;
 const passed = [];
 const failed = [];
-for (const s of steps) {
+for (const s of chosen) {
   const t = Date.now();
   process.stdout.write(`> ${s.name} ... `);
-  const r = await s.run();
-  const c = counts(r.out);
-  const bad = !r.ok;
-  console.log(`${bad ? "FAILED" : "ok"} (${mins(Date.now() - t)}${["m1", "m2", "m3"].includes(s.name) ? `, ${c.passed} passed${c.failed ? `, ${c.failed} failed` : ""}${c.skipped ? `, ${c.skipped} skipped` : ""}${c.flaky ? `, ${c.flaky} flaky` : ""}` : ""})`);
-  if (bad) {
+  const r = await run(s, env);
+  console.log(`${r.ok ? "ok" : "FAILED"} (${secs(Date.now() - t)})`);
+  if (r.ok) passed.push(s.name);
+  else {
     console.log(tail(r.out));
-    failed.push(r.which ?? s.name);
+    failed.push(s.name);
     if (!keepGoing) break;
-  } else passed.push(s.sum(r));
+  }
 }
-const total = mins(Date.now() - t0);
+const total = secs(Date.now() - t0);
 if (failed.length) {
-  console.log(`\nFAILED at ${failed.join(", ")} after ${total}. Passed before that: ${passed.join(", ") || "nothing"}. Log: node_modules/.cache/run-all/${failed[0].split("+")[0]}.log`);
+  console.log(`\nFAIL at ${failed.join(", ")} after ${total}. Passed before that: ${passed.join(", ") || "nothing"}. Log: node_modules/.cache/run-all/${failed[0]}.log`);
   process.exit(1);
 }
-console.log(`\nALL PASSED in ${total}: ${passed.join(", ")}`);
+console.log(`\nPASS in ${total}: ${passed.length ? passed.join(", ") : "no steps to run"}`);

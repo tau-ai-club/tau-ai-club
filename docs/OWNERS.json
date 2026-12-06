@@ -1,0 +1,12 @@
+{
+  "_about": "Playbook template v1.3.0, filled by playbook-adopt 06.12.2026 from the CLAUDE.md agents table and docs/TEAM.md. Who may change which files; read by tests/check-owners.mjs. Change it together with the CLAUDE.md table. First match wins, so catch-alls are last. Owner: manager.",
+  "areas": [
+    { "name": "Plans and records", "owners": ["manager"], "files": ["docs/**", "tasks/**", "CLAUDE.md", "AGENTS.md", "HANDOVER.md", "GLOSSARY.md", "PRODUCT.md", "CONTRIBUTING.md", ".claude/**", ".playbook.json"] },
+    { "name": "Brand and design", "owners": ["designer"], "files": ["brand/**", "design/**", "src/app/tokens.css"] },
+    { "name": "Tests and QA", "owners": ["qa"], "files": ["tests/**", "qa/**", "playwright.config.ts"] },
+    { "name": "Sign-in and access", "owners": ["auth", "builder"], "files": ["src/app/api/auth/**", "src/lib/auth/**", "src/proxy.ts"] },
+    { "name": "Styles and motion", "owners": ["designer", "builder"], "files": ["src/app/globals.css", "src/components/motion/**"] },
+    { "name": "App code", "owners": ["builder"], "files": ["src/**", "public/**", "scripts/**", "supabase/**", "messages/**"] },
+    { "name": "Project files", "owners": ["manager", "builder"], "files": ["package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml", ".gitignore", ".github/**", "*.config.*", "*.json", "*.md", "vercel.json", "next-env.d.ts"] }
+  ]
+}

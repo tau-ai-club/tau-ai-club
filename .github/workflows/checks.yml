@@ -37,7 +37,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       # ESLint, `next typegen` + tsc, and the SQL migrations + row-level-security checks.
-      - run: node tests/run-all.mjs --only=db,tsc,eslint
+      - run: node tests/suites.mjs --only=db,tsc,eslint
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
@@ -59,7 +59,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium
       # The three Playwright suites (m1, m2, m3) on production builds and the fake season data.
-      - run: node tests/run-all.mjs --only=m1,m2,m3
+      - run: node tests/suites.mjs --only=m1,m2,m3
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

@@ -60,3 +60,11 @@ supabase/.branches/
 *guests*.csv
 *Luma*.csv
 *Guests*.csv
+
+# Added by playbook-adopt (06.12.2026), from the Playbook's .gitignore
+.mcp.json
+**/.dev.vars
+.worktrees/
+.qa-snapshot/
+.claude/settings.local.json
+.claude/last-compact.md

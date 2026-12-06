@@ -1,0 +1,27 @@
+# Migrations already applied to prod (tau-ai-club-prod). guard-files.mjs blocks edits to these. Add a line after each apply.
+20261112000000_m1_content.sql
+20261116000000_m2_access.sql
+20261116120000_m2_profiles_admin.sql
+20261116130000_m2_speaker_photos.sql
+20261117000000_m2_attendance.sql
+20261118000000_m3_event_content.sql
+20261118120000_speaker_linkedin_photos.sql
+20261118130000_club_team.sql
+20261119000000_members_launch.sql
+20261120000000_initiatives.sql
+20261122000000_pair_icebreakers.sql
+20261124000000_event_lessons.sql
+20261125000000_attendance_phases.sql
+20261125120000_attendance_phase_counts.sql
+20261126000000_attendance_email_matching.sql
+20261126120000_event_file_category.sql
+20261126180000_event_file_pptx.sql
+20261130120000_founder_tasks.sql
+20261130200000_admin_access.sql
+20261201120000_session_checklist.sql
+20261202120000_attendance_job.sql
+20261202180000_linkedin_dates.sql
+20261203120000_whats_new.sql
+20261203180000_linkedin_new_14_days.sql
+20261204120000_feedback_and_photos.sql
+20261205120000_toolbox.sql

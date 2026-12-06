@@ -1,3 +1,5 @@
+> Moved to tasks/BOARD.md on 06.12.2026.
+
 # Work board
 
 The manager keeps this current. One line per task. An agent only works on a task that's on this

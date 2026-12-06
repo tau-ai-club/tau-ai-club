@@ -1,0 +1,170 @@
+{
+  "playbook": "1.3.0",
+  "createdBy": "playbook-adopt",
+  "project": {
+    "name": "TAU AI Club website",
+    "slug": "tau-ai-club",
+    "oneLine": "The official site of the TAU AI Club (Tel Aviv University).",
+    "port": 3010
+  },
+  "answers": {
+    "stack": "next-supabase",
+    "hebrew": true,
+    "signIn": "supabase-auth",
+    "sensitiveData": "member data",
+    "hosting": "vercel",
+    "ai": false,
+    "issueReports": false
+  },
+  "placeholders": {
+    "PROJECT_NAME": "tau-ai-club",
+    "LANGS": "Hebrew (default, RTL) and English",
+    "HOSTING": "Vercel: main = production, branches = previews",
+    "PORT": "3010"
+  },
+  "modules": [
+    "next-supabase",
+    "supabase",
+    "hebrew-rtl",
+    "vercel",
+    "dates",
+    "a11y"
+  ],
+  "agents": {
+    "core": [
+      "manager",
+      "reviewer",
+      "security-checker",
+      "rules-checker",
+      "pre-deploy"
+    ],
+    "project": [
+      "auth",
+      "builder",
+      "designer",
+      "qa"
+    ]
+  },
+  "owned": {
+    "tests/run-all.mjs": {
+      "from": "base",
+      "sha256": "67eb8f3a87250ef71532755d3735df4c85af56d09129b03ee67cd112383a6d2f"
+    },
+    "tests/check-owners.mjs": {
+      "from": "base",
+      "sha256": "171f6d19cc11fe3adf3e50e376bc068319d06fdad28c86cc7f145befc3f4339a"
+    },
+    "tests/check-features.mjs": {
+      "from": "base",
+      "sha256": "2bb68d91355738f9b9f680c297cc085cb5b023fdbc619bf9ada3857598d6ff97"
+    },
+    "tests/cleanup-report.mjs": {
+      "from": "base",
+      "sha256": "ccd89330c3cae00512c1610945d2c929010838d20f3e8fdfcceab93dcfcaeaf6"
+    },
+    ".claude/hooks/check-on-stop.mjs": {
+      "from": "base",
+      "sha256": "7e1c90e3f0b78a3acce56a50639a4a157fe4abb4dd991a42bc0d253711e2347d"
+    },
+    ".claude/hooks/guard-files.mjs": {
+      "from": "base",
+      "sha256": "440daa9a73d445b23edd0674bb70206dcc270a6effd5e647b921ba16d5f3c8a6"
+    },
+    ".claude/skills/add-feature/SKILL.md": {
+      "from": "base",
+      "sha256": "0994f4e3f12bf501f0dc3cb79589e06468ac0bb26a3ef5880d6dc0444e4cdc7b"
+    },
+    "tasks/_TEMPLATE.md": {
+      "from": "base",
+      "sha256": "b01a051808499f89c89e328f9178f10cc7e856fa55a08bee01e0ff38799fc3a4"
+    },
+    ".claude/settings.json": {
+      "from": "base",
+      "sha256": "9d7400fecc9b63fba3d2efc1ccc47d65efa9bad6faa837bfb7c75fce554d81c2"
+    },
+    ".claude/agents/manager.md": {
+      "from": "agents/core",
+      "sha256": "3801e96d63943b39482e62a4636509f114f0c2b44d12b2666db339e6c2c41f3f"
+    },
+    ".claude/agents/reviewer.md": {
+      "from": "agents/core",
+      "sha256": "834a45ae4798d6a7d01418e03816aa0b7bc589f3bf2940707f75936d708da5ac"
+    },
+    ".claude/agents/security-checker.md": {
+      "from": "agents/core",
+      "sha256": "568044f3f9f6a108d2f26c6f28a2620e2890eb39fb2d7788e916926a51193d76"
+    },
+    ".claude/agents/rules-checker.md": {
+      "from": "agents/core",
+      "sha256": "3cb20da3b8b0da10a9ff5d6e2e99b06659bddcaf0495789b44677ff4f1660a81"
+    },
+    ".claude/agents/pre-deploy.md": {
+      "from": "agents/core",
+      "sha256": "876b41d778f9597bbc64b49230cfea5c32aa2726d538d9f470b43fc8006801aa"
+    }
+  },
+  "adopted": {
+    "CLAUDE.md": "project's own, trimmed to a map; Playbook Commands, lanes and rules added; long sections moved to docs/RULES.md",
+    "tests/suites.mjs": "the old tests/run-all.mjs, moved unchanged; each suite is a step in tests/steps.mjs",
+    "tests/run-isolated.mjs": "project's own isolated runner, kept (covers run-snapshot)",
+    "tests/steps.mjs": "project file: owners, db, tsc+eslint, m1, m2, m3",
+    "playwright.config.ts": "project's own, kept",
+    ".github/workflows/checks.yml": "project's own CI, now calls tests/suites.mjs",
+    ".claude/hooks/lint-typecheck.mjs": "project's own PostToolUse hook, kept",
+    ".claude/agents/qa.md": "project's own; covers the Playbook tester role",
+    ".claude/agents/designer.md": "project's own; covers the Playbook design-checker role",
+    ".claude/agents/builder.md": "project's own",
+    ".claude/agents/auth.md": "project's own",
+    "docs/WORK-BOARD.md": "kept as history; rows merged into tasks/BOARD.md on 2026-12-06",
+    "docs/OPEN-QUESTIONS.md": "project's own (Hebrew); Playbook rows added as section 4",
+    "docs/DECISIONS.md": "project's own",
+    "HANDOVER.md": "project's own",
+    "docs/PLAN.md": "project's own",
+    "package.json": "seeded: check, check:fast, test, test:e2e, check:static, start:e2e added",
+    ".claude/launch.json": "seeded: dev:fixtures on port 3010"
+  },
+  "optOuts": [
+    {
+      "part": ".github/workflows/check.yml",
+      "reason": "project has its own checks.yml",
+      "date": "2026-12-06"
+    },
+    {
+      "part": "scripts/check-rls.mjs, scripts/check-secrets.mjs",
+      "reason": "pnpm db:check already runs RLS checks; secrets guarded by hooks and .gitignore",
+      "date": "2026-12-06"
+    },
+    {
+      "part": "scripts/check-strings.mjs",
+      "reason": "English words inside Hebrew on purpose; OPEN-QUESTIONS 4.1",
+      "date": "2026-12-06"
+    },
+    {
+      "part": "modules/issue-reports",
+      "reason": "a new feature, not part of adopting; OPEN-QUESTIONS 4.2",
+      "date": "2026-12-06"
+    },
+    {
+      "part": "tests/run-snapshot.mjs",
+      "reason": "tests/run-isolated.mjs covers it",
+      "date": "2026-12-06"
+    },
+    {
+      "part": "playwright.config.mjs",
+      "reason": "project's own playwright.config.ts kept",
+      "date": "2026-12-06"
+    },
+    {
+      "part": "agents/core tester, design-checker",
+      "reason": "qa and designer cover these roles",
+      "date": "2026-12-06"
+    }
+  ],
+  "history": [
+    {
+      "version": "1.3.0",
+      "date": "2026-12-06",
+      "by": "playbook-adopt"
+    }
+  ]
+}

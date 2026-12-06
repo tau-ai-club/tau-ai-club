@@ -8,10 +8,15 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
-    "check": "pnpm lint && pnpm typecheck",
+    "check": "node tests/run-all.mjs",
     "db:check": "node scripts/check-db.mjs",
     "db:fixtures": "node scripts/check-db.mjs --fixtures",
-    "dev:fixtures": "cross-env USE_FIXTURES=1 next dev"
+    "dev:fixtures": "cross-env USE_FIXTURES=1 next dev",
+    "check:fast": "node tests/run-all.mjs --fast",
+    "test": "node tests/run-all.mjs",
+    "test:e2e": "node tests/suites.mjs --only=m1,m2,m3",
+    "check:static": "pnpm lint && pnpm typecheck",
+    "start:e2e": "next build && next start"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
