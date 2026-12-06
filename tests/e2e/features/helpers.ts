@@ -13,6 +13,7 @@ export type Who = {
   fakeIds: string[];
   initiatives: { clubInit: string; memberInit: string; waitingInit: string; returnedInit: string };
   toolSlug: string;
+  projectSlug: string;
 };
 export type Persona = "member" | "member2" | "founder" | "founder2" | "owner" | "pair" | "material" | "editor" | "editor2" | "feedbackjob" | "outsider";
 

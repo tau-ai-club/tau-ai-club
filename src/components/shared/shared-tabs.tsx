@@ -10,7 +10,7 @@ type Tab = { key: "overview" | "projects" | "toolbox" | "initiatives" | "members
 
 const TABS: Tab[] = [
   { key: "overview", href: "/shared", open: true },
-  { key: "projects", href: "/projects", open: true },
+  { key: "projects", href: "/projects", open: false },
   { key: "toolbox", href: "/toolbox", open: true },
   { key: "initiatives", href: "/initiatives", open: false },
   { key: "members", href: "/members", open: false },
@@ -26,15 +26,10 @@ export function SharedTabs({
   labels,
   ariaLabel,
   lockedLabel,
-  soonLabel,
-  projectsLive,
 }: {
   labels: Record<Tab["key"], string>;
   ariaLabel: string;
   lockedLabel: string;
-  soonLabel: string;
-  /** False until the projects pages exist: the tab shows "soon" and is not a link. */
-  projectsLive: boolean;
 }) {
   const member = useMemberHint();
   const path = usePathname();
@@ -46,15 +41,6 @@ export function SharedTabs({
         {TABS.map((t) => {
           const on = active(t);
           const cls = cn(base, on ? "border-brand-purple-soft text-fg" : "border-transparent text-fg-muted hover:text-fg");
-          if (t.key === "projects" && !projectsLive)
-            return (
-              <li key={t.key}>
-                <span className={cn(base, "border-transparent text-fg-subtle")} aria-disabled="true" data-testid="shared-tab-projects">
-                  {labels.projects}
-                  <span className="rounded-full bg-surface-hover px-2 py-0.5 text-xs font-semibold text-fg-muted">{soonLabel}</span>
-                </span>
-              </li>
-            );
           return (
             <li key={t.key}>
               <Link

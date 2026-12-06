@@ -11,9 +11,8 @@ test("feature: shared area hub (a guest sees the cards and one header tab)", asy
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("אזור שיתופי");
   // One shelf per section, in this order. A guest reads the Toolbox shelf; the other two sections show a "members only" card.
   await expect(page.getByTestId("shared-page").getByRole("heading", { level: 2 })).toContainText(["פרויקטים", "ארגז הכלים", "יוזמות", "חברים"]);
-  await expect(page.getByTestId("shelf-projects-soon")).toBeVisible();
   await expect(page.getByTestId("shelf-row-toolbox").getByTestId("tool-card")).not.toHaveCount(0);
-  await expect(page.getByTestId("shelf-locked")).toHaveCount(2);
+  await expect(page.getByTestId("shelf-locked")).toHaveCount(3);
   await expect(page.getByTestId("shelf-initiative")).toHaveCount(0);
   await expect(page.getByTestId("shelf-member")).toHaveCount(0);
   // The header: the guest sees only the shared-area tab (the Toolbox stays public inside it); the old tabs are gone.
@@ -34,14 +33,14 @@ test("feature: shared area (a member: two header tabs, sub-tabs, old links still
   await expect(header.locator('[data-testid="member-section-links"]:visible').first().getByRole("link")).toHaveText(["מפגשים", "אזור שיתופי"]);
   await expect(page.getByTestId("shared-tab-overview")).toHaveAttribute("aria-current", "page");
   // A member's shelves hold the real things: initiatives and members (names only, never an email).
+  await expect(page.getByTestId("shelf-row-projects").getByTestId("project-card").first()).toContainText("מתכנן מבחנים");
   await expect(page.getByTestId("shelf-initiative").first()).toBeVisible();
   await expect(page.getByTestId("shelf-member").first()).toBeVisible();
   await expect(page.getByTestId("shelf-locked")).toHaveCount(0);
   expect(await page.getByTestId("shelf-row-members").innerText()).not.toContain("@");
   await expectNoOverflow(page);
-  // Projects are not built yet: the tab says so and is not a link.
-  await expect(page.getByTestId("shared-tab-projects")).toContainText("בקרוב");
   for (const [tab, url, marker] of [
+    ["shared-tab-projects", /\/projects$/, "projects-page"],
     ["shared-tab-toolbox", /\/toolbox$/, "toolbox-page"],
     ["shared-tab-initiatives", /\/initiatives$/, undefined],
     ["nav-members", /\/members$/, "members-directory"],
