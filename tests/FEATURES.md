@@ -33,6 +33,7 @@ Seeded people: **member** (the usual signed-in member), **member2**, **founder**
 | P10 | Toolbox item page | open a tool | three steps: copy, paste, try; source link with its real host; "not yet reviewed" note | ★★ | `feature: open a toolbox item (copy, paste, try, and where it comes from)` |
 | P11 | Speaker consent form (single-use link) | admin makes a speaker link (A18) → the speaker opens `/speaker/<token>` | consent form; after sending, the link no longer works | ★ | `feature: a speaker opens the private link, consents, and the admin sees it` |
 | P12 | Members area off ("coming soon") | open a members route while the area is switched off | calm "coming soon" page, nothing about members | ★ | existing: `tests/e2e/auth-off.spec.ts` |
+| P13 | Shared area hub (public) | header "אזור שיתופי" | cards for projects (soon), Toolbox (latest titles), initiatives, members; the sub-tab bar; a guest sees only this one header tab; a members-only tab leads to log-in | ★★★ | `feature: shared area hub (a guest sees the cards and one header tab)` |
 
 ## 2. Members
 
@@ -59,6 +60,8 @@ Seeded people: **member** (the usual signed-in member), **member2**, **founder**
 | M19 | Edit my own tool | my tool → "עריכה" | form saves; someone else gets a 404 on the edit address | ★ | `feature: edit my own toolbox item (and others can't)` |
 | M20 | Upvote, save, report a tool | tool page buttons | count goes up and down; saved; report box sends | ★★ | `feature: upvote, save and report a toolbox item` |
 | M21 | pAIr: my conversation partner | `/me` → the game card | partner's name and bio, a conversation starter; "הפגישה התקיימה" confirms, undo takes it back | ★★ | `feature: pAIr, the member's conversation partner (confirm the meeting and undo)` · existing: `tests/m3/pair.spec.ts` |
+| M22 | Shared area navigation | header "מפגשים" + "אזור שיתופי" → sub-tabs סקירה · פרויקטים · ארגז הכלים · יוזמות · חברים | two header tabs; each sub-tab opens its section with the bar on top and itself marked; old addresses (/toolbox, /initiatives, /members) still work | ★★★ | `feature: shared area (a member: two header tabs, sub-tabs, old links still work)` |
+| M23 | No sideways scroll | any page at 360, 390, 768, 1024, 1440 px, he and en | the page never scrolls sideways, for a guest, a member and an admin (the 768px header overflow is closed) | ★★ | `feature: no sideways scroll at any width (guest / member / founder)` |
 
 ## 3. My personal area (`/me`)
 

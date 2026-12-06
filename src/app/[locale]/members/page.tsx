@@ -11,6 +11,7 @@ import { signPhotos } from "@/lib/members/photos";
 import { MembersEyebrow } from "@/components/members/members-eyebrow";
 import { MembersShelf } from "@/components/members/members-shelf";
 import { PixelIcon } from "@/components/home/pixel-icon";
+import { SharedTabsBar } from "@/components/shared/shared-tabs-server";
 
 // Members only: no member's name or link goes into the title or any metadata.
 export async function generateMetadata({ params }: PageProps<"/[locale]/members">): Promise<Metadata> {
@@ -64,6 +65,7 @@ export default async function MembersPage({ params }: PageProps<"/[locale]/membe
   return (
     <div className="relative isolate">
       <div className="mx-auto grid max-w-3xl gap-6 px-4 pt-10 pb-20 sm:px-8 lg:pt-14" data-testid="members-directory">
+        <SharedTabsBar />
         <header className="grid gap-3">
           <MembersEyebrow />
           <h1 className="flex items-center gap-3 text-[clamp(1.875rem,6vw,2.5rem)] leading-[1.1] font-extrabold text-balance text-fg">

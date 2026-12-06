@@ -196,7 +196,7 @@ test("keyboard: the new header links are reachable in a sensible order and show 
     if (s.href) seen.push(s.href);
   }
   const iL = seen.findIndex((h) => h.endsWith("/learn"));
-  const iI = seen.findIndex((h) => h.endsWith("/initiatives"));
+  const iI = seen.findIndex((h) => h.endsWith("/shared"));
   expect(iL, JSON.stringify(seen)).toBeGreaterThan(-1);
   expect(iI, JSON.stringify(seen)).toBeGreaterThan(iL);
 });

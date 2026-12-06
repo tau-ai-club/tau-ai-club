@@ -19,7 +19,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const toolbox = authEnabled() ? (await getPublicTools()).tools : [];
   const pages = [
     { path: "/", lastModified: latest },
-    ...(authEnabled() ? [{ path: "/toolbox", lastModified: toolbox[0]?.created_at }, ...toolbox.map((tl) => ({ path: `/toolbox/${tl.slug}`, lastModified: tl.created_at }))] : []),
+    ...(authEnabled() ? [{ path: "/shared" }, { path: "/toolbox", lastModified: toolbox[0]?.created_at }, ...toolbox.map((tl) => ({ path: `/toolbox/${tl.slug}`, lastModified: tl.created_at }))] : []),
     // Members area on: meetup pages are members only (the schedule isn't public).
     ...(authEnabled() ? [] : events.map((e) => ({ path: `/events/${e.slug}`, lastModified: e.updated_at }))),
     // Members area off: lectures have a public preview (blurb, speaker, date), so they're listed.

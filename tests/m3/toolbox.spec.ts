@@ -15,12 +15,13 @@ const code = (p: string) => read(p).replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\
 const SQL = "supabase/migrations/20261205120000_toolbox.sql";
 
 for (const prefix of ["", "/en"]) {
-  test(`${prefix}/toolbox is public: a guest gets the page and the Toolbox item in the header`, async ({ page }) => {
+  test(`${prefix}/toolbox is public: a guest gets the page and the Shared area item in the header`, async ({ page }) => {
     const res = await page.goto(`${prefix}/toolbox`);
     expect(res?.status()).toBe(200);
     await expect(page.getByTestId("toolbox-page")).toBeVisible();
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(prefix ? "What do you need help with?" : "במה צריך עזרה?");
-    await expect(page.locator('header [data-testid="nav-toolbox"]:visible').first()).toContainText(prefix ? "Toolbox" : "ארגז הכלים");
+    await expect(page.locator('header [data-testid="nav-shared"]:visible').first()).toContainText(prefix ? "Shared area" : "אזור שיתופי");
+    await expect(page.getByTestId("shared-tab-toolbox")).toHaveAttribute("aria-current", "page");
     // The guest can start adding: the button leads to log-in, which comes back to the form.
     await page.getByTestId("toolbox-add").click();
     await expect(page).toHaveURL(new RegExp(`${prefix}/login\\?next=%2Ftoolbox%2Fnew$`));
@@ -240,6 +241,8 @@ test("the migration: public reads without added_by, RPC-only writes, the tools j
 });
 
 test("the nav item is public and the admin menu has the tools part", () => {
-  expect(read("src/components/site/member-nav.tsx")).toMatch(/href="\/toolbox"[\s\S]*?\{member && <MemberLinks/);
+  // The header has the Shared area tab for everyone; the Toolbox is its public sub-tab (members-only ones are marked open: false).
+  expect(read("src/components/site/member-nav.tsx")).toMatch(/href="\/shared"/);
+  expect(read("src/components/shared/shared-tabs.tsx")).toMatch(/key: "toolbox", href: "\/toolbox", open: true/);
   expect(read("src/app/[locale]/admin/menu.ts")).toMatch(/href: "\/admin\/toolbox", key: "toolsTab", area: "tools"/);
 });
