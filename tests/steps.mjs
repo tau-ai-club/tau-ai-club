@@ -11,4 +11,5 @@ export const steps = [
   { name: "m1", cmd: "node tests/suites.mjs --only=m1", timeoutSec: 2400 },
   { name: "m2", cmd: "node tests/suites.mjs --only=m2", timeoutSec: 1200 },
   { name: "m3", cmd: "node tests/suites.mjs --only=m3", timeoutSec: 1200 },
+  { name: "features", cmd: "node tests/suites.mjs --only=features", timeoutSec: 1200 },
 ];

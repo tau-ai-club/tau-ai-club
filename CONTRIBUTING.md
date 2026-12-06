@@ -28,8 +28,8 @@ node tests/run-all.mjs
 
 That runs the database checks, ESLint, TypeScript, then the browser tests. It takes several minutes,
 stops at the first failure and ends with one line: `ALL PASSED` or `FAILED at <step>`. Logs are in
-`node_modules/.cache/run-all/`. To run only some steps: `node tests/run-all.mjs --only=db,tsc,eslint`
-(names: `db`, `tsc`, `eslint`, `m1`, `m2`, `m3`). If you changed anything under `supabase/`,
+`node_modules/.cache/run-all/`. To run only some steps: `node tests/run-all.mjs --only=db,tsc`
+(names: `db`, `tsc`, `eslint`, `m1`, `m2`, `m3`, `features`; `features` is the click-through of every feature, listed in `tests/FEATURES.md`). If you changed anything under `supabase/`,
 run `pnpm db:check` too.
 
 ## Open a pull request

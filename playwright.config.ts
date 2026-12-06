@@ -27,10 +27,11 @@ export default defineConfig({
     env: { USE_FIXTURES: "1", DATA_SOURCE: "seed", DEBUG_NOW: BASE_NOW },
   },
   projects: [
-    { name: "desktop", testIgnore: /clock\.spec/, use: { viewport: { width: 1440, height: 900 } } },
+    // (the feature click-throughs in tests/e2e/features have their own config and server: tests/playwright.features.config.ts)
+    { name: "desktop", testIgnore: [/clock\.spec/, "**/e2e/features/**"], use: { viewport: { width: 1440, height: 900 } } },
     {
       name: "mobile",
-      testIgnore: /clock\.spec/,
+      testIgnore: [/clock\.spec/, "**/e2e/features/**"],
       use: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
     },
     // Edge-case clock tests start their own `next dev` servers one at a time (helpers/server.ts).

@@ -158,6 +158,11 @@
       "part": "agents/core tester, design-checker",
       "reason": "qa and designer cover these roles",
       "date": "2026-12-06"
+    },
+    {
+      "part": "tests/check-features.mjs as a check step",
+      "reason": "tests/FEATURES.md puts the ID in the first column and the test title in the Test column, so the script reads no names; the features step runs every feature test instead",
+      "date": "2026-12-06"
     }
   ],
   "history": [
