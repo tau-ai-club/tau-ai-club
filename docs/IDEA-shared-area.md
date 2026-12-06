@@ -1,6 +1,6 @@
 # IDEA: shared area (initiatives, Toolbox, projects) and new tabs
 
-Status: interview in progress (06.12.2026). No code until the tab layout is picked and this file says "approved".
+Status: **approved** (06.12.2026). Build in two parts: (1) header + shared-area hub, (2) projects.
 
 ## Problem
 Members build things (Skills, agents, projects) and there is no single place to share them. The Toolbox (live 04.12) already takes Skills, agents, plugins and short lessons, and initiatives are a separate tab, but there is no place for "here is a project I built". The header also has too many tabs: at 768px a signed-in admin's header is 70-120px too wide (builder finding 06.12).
@@ -13,11 +13,13 @@ Members build things (Skills, agents, projects) and there is no single place to 
 ## Picked (06.12)
 - Layout A, area name "אזור שיתופי", section name "פרויקטים" (DECISIONS 06.12).
 
-## Open questions (next interview round)
-3. What a project card holds (name, one line, picture or video, link to the live site or GitHub, who built it, tools used?).
-4. Can several members be on one project? Does a project link to an initiative?
-5. Comments or "useful" likes on projects, or just view?
-6. Where the members' directory ("חברים") goes.
+## Project details (picked 06.12)
+- Card like the mock: name, one line, optional cover picture, tools used, live-site and/or GitHub link, who built it; a project page with a longer description.
+- Teammates: whoever posts adds other members as co-builders; each sees it on their profile and can edit it.
+- Reactions: one "שימושי" like per member plus a report flag (same as the Toolbox). No comments.
+
+## Still open (not blocking)
+- Does a project link to an initiative? (default: no, for now)
 
 ## Build plan (after approval)
 Tabs first (fixes the 768px header too), then projects (new table + RLS, security review), then a what's-new entry.
