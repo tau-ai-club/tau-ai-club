@@ -13,6 +13,7 @@ Open questions (not decided yet) live in `docs/OPEN-QUESTIONS.md`.
 
 | Date | Decision | Area | Where it lives |
 |---|---|---|---|
+| 07.12 | **/shared hub shelves follow the tab order**: members → initiatives → projects → toolbox (was projects, toolbox, initiatives, members). | Shared area | src/app/[locale]/shared/page.tsx |
 | 07.12 | **All 23 short-words cuts approved** as proposed on the review page (items 1-23: photos, members, toolbox-tool x2, initiatives, admin home, checklist, event speaker link / Luma help behind "איך זה עובד" / privacy line, speaker profiles, members CSV, attendance x2, content, pair, pair matrix, admin toolbox, photos drive, whats-new icon help, tasks help, opening-lecture blurb in the DB, members-only screen limit 75). English mirrors the same cuts. Admin feedback intro not cut (keeps founders). | Copy | messages/*.json, events blurb (DB), tests/COPY.json |
 | 07.12 | **Pixel icons spread + partners in the footer** (asked by Yonatan in the builder chat): the lesson photos tab and the Toolbox topic tiles/buttons use pixel glyphs; the "בשיתוף" partners strip moves from the home page to the site footer (every page). Branch agent/photos-pixel-icon 53540ce. | Look | lesson-tabs.tsx, tool-home.tsx, site-footer.tsx |
 | 07.12 | **Shared area tab order**: סקירה → חברים → יוזמות → פרויקטים → ארגז כלים (was overview, projects, toolbox, initiatives, members). | Shared area | src/components/shared/shared-tabs.tsx |
