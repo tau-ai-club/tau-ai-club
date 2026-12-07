@@ -23,7 +23,7 @@ Result: ✅ done and checked · 🔁n sent back n times · 🐞 bug found, see t
 | T11 | 34 short-words proposals, one by one; change nothing without his yes | manager | | | 23 cuts approved, live b0980ed 07.12 | done | |
 | T12 | Co-builder "I'm not part of this" button (after release) | tau-builder | [sonnet] | release pushed | | open | |
 | T13 | Admin screen for reported projects, picture first (after release) | tau-designer → tau-builder | [sonnet] | release pushed | | open | |
-| T14 | Video: member feedback after a meeting + /admin/feedback (seed data only) | tau-video | [sonnet] | release pushed | | open | |
+| T14 | Video: member feedback after a meeting + /admin/feedback (seed data only) | tau-video | [sonnet] | | 4 videos (Noga + club), sent by Yonatan 07.12 | done | |
 
 ## Done before the Playbook
 
