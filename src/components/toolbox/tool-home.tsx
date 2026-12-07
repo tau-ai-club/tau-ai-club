@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ArrowLeft, ChevronLeft, GitPullRequest, GraduationCap, Boxes, PenLine, Palette, Plus, Search, ShieldCheck, Sparkles, Zap } from "lucide-react";
+import { PixelIcon, type PixelGlyph } from "@/components/home/pixel-icon";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { raisedPanelClass, inputClass } from "@/components/admin/styles";
@@ -9,15 +9,15 @@ import { KindChip, NewTag, ToolCard } from "@/components/toolbox/tool-card";
 import { TOOL_TOPICS, isNewTool, readMinutes, type Tool, type ToolTopic } from "@/lib/toolbox/types";
 import { cn } from "@/lib/utils";
 
-const TOPIC_ICON: Record<ToolTopic, typeof Sparkles> = {
-  "ui-ux": Palette,
-  "code-review": GitPullRequest,
-  "app-review": ShieldCheck,
-  writing: PenLine,
-  studying: GraduationCap,
-  research: Search,
-  automation: Zap,
-  other: Boxes,
+const TOPIC_ICON: Record<ToolTopic, PixelGlyph> = {
+  "ui-ux": "ux",
+  "code-review": "check",
+  "app-review": "shield",
+  writing: "write",
+  studying: "study",
+  research: "search",
+  automation: "auto",
+  other: "grid",
 };
 const FEW = 4;
 const SHELF = 8;
@@ -60,7 +60,6 @@ export function ToolHome({ tools, now }: { tools: Tool[]; now: number }) {
   const featured = guides[0] ?? null;
   const few = tools.length > 0 && tools.length < FEW;
 
-  const Arrow = ArrowLeft;
   const shelf = (key: string, title: string, items: Tool[], invite = false) => {
     if (items.length === 0 && !invite) return null;
     const expanded = open[key] === true;
@@ -86,7 +85,7 @@ export function ToolHome({ tools, now }: { tools: Tool[]; now: number }) {
                 className="grid h-full place-items-center content-center gap-3 rounded-2xl border border-dashed border-border-accent p-6 text-center transition-colors hover:border-brand-purple hover:bg-brand-purple/10"
               >
                 <span className="grid size-11 place-items-center rounded-xl bg-brand-purple text-white">
-                  <Plus aria-hidden className="size-5" />
+                  <PixelIcon glyph="add" className="h-5 w-auto" />
                 </span>
                 <span className="text-lg font-bold text-fg">{t("inviteTitle")}</span>
                 <span className="text-sm text-fg-muted">{t("inviteBody")}</span>
@@ -107,7 +106,7 @@ export function ToolHome({ tools, now }: { tools: Tool[]; now: number }) {
     <div className="grid gap-8" data-testid="toolbox-home">
       <label className="relative block">
         <span className="sr-only">{t("searchLabel")}</span>
-        <Search aria-hidden className="pointer-events-none absolute inset-y-0 start-3.5 my-auto size-[18px] text-fg-subtle" />
+        <PixelIcon glyph="search" className="pointer-events-none absolute inset-y-0 start-3.5 my-auto h-[18px] w-auto" />
         <input
           type="search"
           value={query}
@@ -121,12 +120,12 @@ export function ToolHome({ tools, now }: { tools: Tool[]; now: number }) {
 
       <div role="group" aria-label={t("filterLabel")} className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4" data-testid="topic-tiles">
         {TOOL_TOPICS.map((tp) => {
-          const Icon = TOPIC_ICON[tp];
+          const glyph = TOPIC_ICON[tp];
           const n = counts[tp] ?? 0;
           const body = (
             <>
               <span className="grid size-10 place-items-center rounded-lg border border-border-strong bg-bg-deep text-brand-purple-soft">
-                <Icon aria-hidden className="size-5" />
+                <PixelIcon glyph={glyph} className="h-5 w-auto" />
               </span>
               <span className="grid gap-0.5">
                 <span className="text-lg font-bold text-fg">{t(`topics.${tp}`)}</span>
@@ -168,7 +167,7 @@ export function ToolHome({ tools, now }: { tools: Tool[]; now: number }) {
               className="inline-flex min-h-10 items-center gap-1 text-sm font-semibold text-brand-purple-soft underline-offset-4 hover:underline"
               data-testid="toolbox-back"
             >
-              <ChevronLeft aria-hidden className="size-4 rtl:rotate-180" />
+              <PixelIcon glyph="chevron" className="h-4 w-auto rtl:-scale-x-100" />
               {t("backToTopics")}
             </button>
           </div>
@@ -190,12 +189,12 @@ export function ToolHome({ tools, now }: { tools: Tool[]; now: number }) {
       ) : tools.length === 0 ? (
         <section className="grid justify-items-center gap-4 rounded-2xl border border-dashed border-border-accent p-10 text-center" data-testid="toolbox-empty">
           <span className="grid size-14 place-items-center rounded-2xl bg-brand-purple text-white">
-            <Plus aria-hidden className="size-6" />
+            <PixelIcon glyph="add" className="h-6 w-auto" />
           </span>
           <h2 className="text-2xl font-bold text-fg">{t("emptyHeroTitle")}</h2>
           <p className="max-w-[46ch] text-fg-muted">{t("emptyHeroBody")}</p>
           <Link href="/toolbox/new" className="btn btn-primary h-12 gap-2 px-6 text-base">
-            <Plus aria-hidden className="size-[18px]" />
+            <PixelIcon glyph="add" className="h-[18px] w-auto" />
             {t("add")}
           </Link>
         </section>
@@ -203,7 +202,7 @@ export function ToolHome({ tools, now }: { tools: Tool[]; now: number }) {
         <>
           {few && (
             <p className="flex items-start gap-2.5 rounded-xl border border-border-accent bg-brand-purple/10 px-4 py-3 text-fg-muted" data-testid="toolbox-few">
-              <Sparkles aria-hidden className="mt-0.5 size-4 shrink-0 text-brand-purple-soft" />
+              <PixelIcon glyph="sparkle" className="mt-0.5 h-4 w-auto shrink-0" />
               {t("fewBanner", { n: tools.length })}
             </p>
           )}
@@ -228,7 +227,7 @@ export function ToolHome({ tools, now }: { tools: Tool[]; now: number }) {
               </div>
               <div className="grid gap-3">
                 <Link href={`/toolbox/${featured.slug}`} className="btn btn-primary h-14 gap-2 px-6 text-base" data-testid="featured-cta">
-                  <Arrow aria-hidden className="size-[18px] ltr:rotate-180" />
+                  <PixelIcon glyph="arrow" className="h-[18px] w-auto ltr:-scale-x-100" />
                   {t("guideCta", { n: readMinutes(featured.example, featured.install_text, featured.why) })}
                 </Link>
                 <p className="flex items-center justify-between gap-3 text-sm text-fg-subtle">

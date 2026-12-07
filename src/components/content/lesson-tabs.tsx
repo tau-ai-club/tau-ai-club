@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { Images } from "@phosphor-icons/react";
 import { PixelIcon } from "@/components/home/pixel-icon";
 
 export type LessonTab = "lectures" | "workshops" | "photos";
@@ -83,7 +82,7 @@ export function LessonTabs({
   }
 
   // The home page's pixel glyphs (DECISIONS 25.11).
-  const glyph = { lectures: "lecture", workshops: "build" } as const;
+  const glyph = { lectures: "lecture", workshops: "build", photos: "image" } as const;
   // Selected look from the page mark, so it's right from the first paint.
   // From lg up both lists show together, so both tabs are lit unless the photos tab is chosen.
   const selectedLook = {
@@ -127,7 +126,7 @@ export function LessonTabs({
                 selectedLook[id],
               )}
             >
-              {id === "photos" ? <Images aria-hidden weight="duotone" className="size-4 shrink-0" /> : <PixelIcon glyph={glyph[id]} className="h-4 w-auto shrink-0" />}
+              <PixelIcon glyph={glyph[id]} className="h-4 w-auto shrink-0" />
               {labels[id]}
             </button>
           );
