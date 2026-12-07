@@ -46,28 +46,27 @@ for (const [prefix, newTab, alt] of [
   });
 }
 
-// DECISIONS 03.12: the "בשיתוף" partners line is the last thing on the home page before the footer, and the
-// "met with last year" strip is gone.
+// DECISIONS 0134d63: the "בשיתוף" partners strip lives in the site footer, so it shows once on every page, inside the
+// footer; the "met with last year" strip is gone and there is no marquee.
 for (const prefix of ["", "/en"]) {
-  test(`${prefix || "/"}: the partners line is at the end of the page, before the footer; no 'met with' strip`, async ({ page }) => {
-    await page.goto(prefix || "/");
-    const order = await page.evaluate(() => {
-      const p = document.querySelector('[data-testid="club-partners"]');
-      const about = document.querySelector('[data-testid="club-about"]');
-      const founders = [...document.querySelectorAll("section")].filter((s) => s !== p && s !== about).pop();
-      const footer = document.querySelector("footer");
-      return {
-        one: document.querySelectorAll('[data-testid="club-partners"]').length,
-        afterEverything: !!(founders && founders.compareDocumentPosition(p!) & Node.DOCUMENT_POSITION_FOLLOWING),
-        beforeFooter: !!(p!.compareDocumentPosition(footer!) & Node.DOCUMENT_POSITION_FOLLOWING),
-        notInAbout: !about!.contains(p),
-        noMarquee: document.querySelector('[data-testid="logo-marquee"]') === null,
-      };
+  for (const route of ["/", "/lectures", "/login"]) {
+    const path = prefix + (prefix && route === "/" ? "" : route);
+    test(`${path}: the partners strip is once, inside the footer; no 'met with' strip`, async ({ page }) => {
+      await page.goto(path);
+      const state = await page.evaluate(() => {
+        const all = document.querySelectorAll('[data-testid="club-partners"]');
+        const p = all[0];
+        return {
+          one: all.length,
+          inFooter: !!p && !!p.closest("footer"),
+          noMarquee: document.querySelector('[data-testid="logo-marquee"]') === null,
+        };
+      });
+      expect(state).toEqual({ one: 1, inFooter: true, noMarquee: true });
+      await expect(page.getByText(/נפגשנו עם|we met with/i)).toHaveCount(0);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     });
-    expect(order).toEqual({ one: 1, afterEverything: true, beforeFooter: true, notInAbout: true, noMarquee: true });
-    await expect(page.getByText(/נפגשנו עם|we met with/i)).toHaveCount(0);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-  });
+  }
 }
 
 // DECISIONS 03.12 (follow-up): the partners line is centred in the middle of the page, label and logos.
