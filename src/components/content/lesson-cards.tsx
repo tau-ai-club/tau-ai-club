@@ -35,7 +35,7 @@ export function LectureCard({
         <time dateTime={isoAttr(e.starts_at)}>{formatEventDate(e.starts_at, l)}</time>
         {e.state === "past" ? <Tag>{labels.past}</Tag> : <Tag tone={e.state === "next" || e.state === "live" ? "next" : "neutral"}>{labels.upcoming}</Tag>}
       </div>
-      <h3 className="text-xl font-bold text-balance text-fg sm:text-2xl">
+      <h3 data-copy="data" className="text-xl font-bold text-balance text-fg sm:text-2xl">
         <Link href={`/lectures/${e.slug}`} className="rounded-sm after:absolute after:inset-0 after:rounded-lg">
           <BidiText text={title} />
         </Link>
@@ -78,7 +78,7 @@ export function WorkshopCard({
         {w.state === "past" && <Tag>{labels.past}</Tag>}
         {(w.state === "next" || w.state === "live") && <Tag tone="next">{w.state === "live" ? labels.happeningNow : labels.next}</Tag>}
       </div>
-      <h3 className="text-xl font-bold text-balance text-fg">
+      <h3 data-copy="data" className="text-xl font-bold text-balance text-fg">
         <Link href={`/workshops/${w.slug}`} className="rounded-sm after:absolute after:inset-0 after:rounded-lg">
           <BidiText text={loc(w, "title", l) ?? w.slug} />
         </Link>

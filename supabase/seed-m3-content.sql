@@ -17,8 +17,8 @@ select e.id, c.section::public.content_section, c.body_he, c.body_en,
 from public.events e
 cross join (values
   ('blurb',
-$md$ההרצאה של שי יהל פתחה את מחזור 02 בסיור בשאלה מהי אינטליגנציה: ממבחן טיורינג ו-Deep Blue, דרך למידת מכונה והמעבר ל-Deep Learning, ועד סוכני ה-LLM של היום (המודל כמנוע, ה-Harness כשלדה) והבעיות שעדיין פתוחות: אליגנמנט, הגאו-פוליטיקה של ה-GPUs ושאלת התודעה.$md$,
-$md$Shay Yahal opened Cohort 02 with a tour of what we mean by "intelligence": from Turing's imitation game and Deep Blue, through classic machine learning and the deep learning shift, to today's LLM agents (the model as the engine, the harness as the chassis) and the problems still open: alignment, the geopolitics of GPUs, and consciousness.$md$,
+$md$ההרצאה של שי יהל פתחה את מחזור 02: ממבחן טיורינג ולמידת מכונה, דרך Deep Learning וסוכני LLM, ועד הבעיות הפתוחות: אליגנמנט, GPUs ותודעה.$md$,
+$md$Shay Yahal opened Cohort 02: from Turing and classic machine learning, through deep learning and LLM agents, to the open problems: alignment, GPUs and consciousness.$md$,
    'public'),
 
   ('summary',

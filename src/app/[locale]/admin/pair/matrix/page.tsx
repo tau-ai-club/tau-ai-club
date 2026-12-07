@@ -58,7 +58,7 @@ export default async function AdminPairMatrixPage({ params }: PageProps<"/[local
               {act.map((p) => {
                 const met = act.filter((o) => o.id !== p.id && count(p.id, o.id));
                 return (
-                  <li key={p.id} className="text-sm">
+                  <li key={p.id} data-copy="data" className="text-sm">
                     <b className="font-semibold text-fg">{p.full_name}</b>{" "}
                     <bdi className="font-mono text-fg-subtle">({met.length})</bdi>
                     <br />
@@ -93,7 +93,7 @@ export default async function AdminPairMatrixPage({ params }: PageProps<"/[local
               {act.map((p) => {
                 const left = act.filter((o) => o.id !== p.id && !count(p.id, o.id));
                 return (
-                  <li key={p.id} className="text-sm">
+                  <li key={p.id} data-copy="data" className="text-sm">
                     <b className="font-semibold text-fg">{p.full_name}</b>{" "}
                     <bdi className="font-mono text-fg-subtle">({left.length})</bdi>
                     <br />

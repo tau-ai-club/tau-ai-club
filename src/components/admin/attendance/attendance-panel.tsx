@@ -32,7 +32,14 @@ export async function AttendancePanel({ supabase, eventId, endsAt }: { supabase:
           <UsersRound aria-hidden className="size-5 text-brand-purple-soft" />
           {t("title")}
         </h2>
-        <p className={hintClass}>{t("body")}</p>
+        <p className={hintClass}>{t("bodyShort")}</p>
+        {/* The long explanation sits behind a toggle (copy check, DECISIONS 07.12): one short line stays open. */}
+        <details className="group text-sm text-fg-muted" data-testid="attendance-how">
+          <summary className="inline-flex min-h-10 w-fit cursor-pointer items-center rounded-sm font-semibold text-brand-purple-soft underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-purple">
+            {t("howTitle")}
+          </summary>
+          <p className={cn(hintClass, "pt-1")}>{t("body")}</p>
+        </details>
       </div>
 
       <UploadSteps before={times.before} after={times.after} phase={phase} endsAt={endsAt} counts={uploadCounts(info)} />

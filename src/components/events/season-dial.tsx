@@ -281,7 +281,7 @@ export function SeasonDial({ events, startDay, endDay, nowDay, nextIndex, dayLab
               {selected.tentative && <span className="tag tag-tentative">{te("tentative")}</span>}
               {selected.venueTbd && <span className="tag tag-tbd">{te("venueTbd")}</span>}
             </div>
-            <h3 className="mt-3 text-[1.375rem] leading-tight font-bold text-balance text-fg"><BidiText text={selected.title} /></h3>
+            <h3 data-copy="data" className="mt-3 text-[1.375rem] leading-tight font-bold text-balance text-fg"><BidiText text={selected.title} /></h3>
             <p className="mt-2 text-fg-muted">
               {selected.fullDate}
               <span aria-hidden className="mx-1.5 text-fg-faint">
@@ -514,6 +514,7 @@ export function SeasonDial({ events, startDay, endDay, nowDay, nextIndex, dayLab
 
                 <h3
                   id="dial-pop-title"
+                  data-copy="data"
                   className={cn("text-lg leading-snug font-bold text-balance text-fg", selected.speakers.length === 0 && "pe-8")}
                 >
                   <BidiText text={selected.title} />

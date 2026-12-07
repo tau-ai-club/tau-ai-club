@@ -39,6 +39,7 @@ export async function SessionUploadsList({ sessions }: { sessions: SessionUpload
               key={s.event.id}
               className={cn(panelClass, "grid gap-3 p-4 sm:p-5", !s.next && "border-border")}
               data-testid="session-uploads"
+              data-copy="data"
               data-event={s.event.slug}
               data-phase={s.phase}
             >

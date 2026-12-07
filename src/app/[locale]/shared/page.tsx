@@ -94,60 +94,6 @@ export default async function SharedAreaPage({ params }: PageProps<"/[locale]/sh
         <SharedTabsBar />
 
         <div className="grid grid-cols-[minmax(0,1fr)] gap-12">
-          <Shelf id="projects" title={t("tabProjects")} count={isMember ? projects.length : null} icon={glyph("proj")} allHref="/projects">
-            {!isMember
-              ? locked
-              : projects.length === 0
-                ? [
-                    <li key="empty">
-                      <div className={cardCls} data-testid="shelf-projects-empty">
-                        <p className="text-fg-muted">{t("projectsEmpty")}</p>
-                        <Link href="/projects/new" prefetch={false} className="btn btn-primary mt-auto w-fit">
-                          {t("addProject")}
-                        </Link>
-                      </div>
-                    </li>,
-                  ]
-                : projects.slice(0, SHELF_MAX).map((p) => (
-                    <li key={p.id}>
-                      <ProjectCard project={p} coverSrc={p.cover_path ? (media.covers.get(p.cover_path) ?? null) : null} photos={media.photos} now={now.getTime()} />
-                    </li>
-                  ))}
-          </Shelf>
-
-          <Shelf id="toolbox" title={tb("nav")} count={tools.length} icon={glyph("tool")} allHref="/toolbox">
-            {tools.length === 0
-              ? empty
-              : tools.slice(0, SHELF_MAX).map((tool) => (
-                  <li key={tool.id}>
-                    <ToolCard tool={tool} now={now.getTime()} />
-                  </li>
-                ))}
-          </Shelf>
-
-          <Shelf id="initiatives" title={ti("nav")} count={isMember ? initiatives.length : null} icon={glyph("ini")} allHref="/initiatives">
-            {!isMember
-              ? locked
-              : initiatives.length === 0
-                ? empty
-                : initiatives.slice(0, SHELF_MAX).map((i) => (
-                    <li key={i.id}>
-                      <article className={cardCls} data-testid="shelf-initiative">
-                        <span className="w-fit rounded-md border border-border-accent px-2 py-0.5 text-xs font-medium text-brand-purple-soft">
-                          {i.kind === "club" ? t("kindClub") : t("kindMember")}
-                        </span>
-                        <h3 className="text-lg leading-snug font-bold text-fg">
-                          <Link href={`/initiatives/${i.id}`} prefetch={false} className="rounded-sm after:absolute after:inset-0 hover:text-brand-purple-softer">
-                            <BidiText text={loc(i, "title", locale) ?? ""} />
-                          </Link>
-                        </h3>
-                        {loc(i, "summary", locale) && <p className="line-clamp-3 text-[0.9375rem] text-fg-muted">{loc(i, "summary", locale)}</p>}
-                        <p className="mt-auto text-sm text-fg-subtle">{t("joinedN", { n: i.joined_count })}</p>
-                      </article>
-                    </li>
-                  ))}
-          </Shelf>
-
           <Shelf id="members" title={td("nav")} count={isMember ? roster.length : null} icon={glyph("people")} allHref="/members">
             {!isMember
               ? locked
@@ -178,6 +124,60 @@ export default async function SharedAreaPage({ params }: PageProps<"/[locale]/sh
                       </li>
                     );
                   })}
+          </Shelf>
+
+          <Shelf id="initiatives" title={ti("nav")} count={isMember ? initiatives.length : null} icon={glyph("ini")} allHref="/initiatives">
+            {!isMember
+              ? locked
+              : initiatives.length === 0
+                ? empty
+                : initiatives.slice(0, SHELF_MAX).map((i) => (
+                    <li key={i.id}>
+                      <article className={cardCls} data-testid="shelf-initiative">
+                        <span className="w-fit rounded-md border border-border-accent px-2 py-0.5 text-xs font-medium text-brand-purple-soft">
+                          {i.kind === "club" ? t("kindClub") : t("kindMember")}
+                        </span>
+                        <h3 className="text-lg leading-snug font-bold text-fg">
+                          <Link href={`/initiatives/${i.id}`} prefetch={false} className="rounded-sm after:absolute after:inset-0 hover:text-brand-purple-softer">
+                            <BidiText text={loc(i, "title", locale) ?? ""} />
+                          </Link>
+                        </h3>
+                        {loc(i, "summary", locale) && <p className="line-clamp-3 text-[0.9375rem] text-fg-muted">{loc(i, "summary", locale)}</p>}
+                        <p className="mt-auto text-sm text-fg-subtle">{t("joinedN", { n: i.joined_count })}</p>
+                      </article>
+                    </li>
+                  ))}
+          </Shelf>
+
+          <Shelf id="projects" title={t("tabProjects")} count={isMember ? projects.length : null} icon={glyph("proj")} allHref="/projects">
+            {!isMember
+              ? locked
+              : projects.length === 0
+                ? [
+                    <li key="empty">
+                      <div className={cardCls} data-testid="shelf-projects-empty">
+                        <p className="text-fg-muted">{t("projectsEmpty")}</p>
+                        <Link href="/projects/new" prefetch={false} className="btn btn-primary mt-auto w-fit">
+                          {t("addProject")}
+                        </Link>
+                      </div>
+                    </li>,
+                  ]
+                : projects.slice(0, SHELF_MAX).map((p) => (
+                    <li key={p.id}>
+                      <ProjectCard project={p} coverSrc={p.cover_path ? (media.covers.get(p.cover_path) ?? null) : null} photos={media.photos} now={now.getTime()} />
+                    </li>
+                  ))}
+          </Shelf>
+
+          <Shelf id="toolbox" title={tb("nav")} count={tools.length} icon={glyph("tool")} allHref="/toolbox">
+            {tools.length === 0
+              ? empty
+              : tools.slice(0, SHELF_MAX).map((tool) => (
+                  <li key={tool.id}>
+                    <ToolCard tool={tool} now={now.getTime()} />
+                  </li>
+                ))}
           </Shelf>
         </div>
       </div>
