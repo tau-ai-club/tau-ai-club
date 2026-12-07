@@ -13,6 +13,7 @@ Open questions (not decided yet) live in `docs/OPEN-QUESTIONS.md`.
 
 | Date | Decision | Area | Where it lives |
 |---|---|---|---|
+| 07.12 | **Pixel icons spread + partners in the footer** (asked by Yonatan in the builder chat): the lesson photos tab and the Toolbox topic tiles/buttons use pixel glyphs; the "בשיתוף" partners strip moves from the home page to the site footer (every page). Branch agent/photos-pixel-icon 53540ce. | Look | lesson-tabs.tsx, tool-home.tsx, site-footer.tsx |
 | 07.12 | **Shared area tab order**: סקירה → חברים → יוזמות → פרויקטים → ארגז כלים (was overview, projects, toolbox, initiatives, members). | Shared area | src/components/shared/shared-tabs.tsx |
 | 07.12 | **Word check skips user data**: cards, lists, rows and DB titles get `data-copy="data"` (invisible, no text or look change), per the list in the short-words proposals. Real text cuts still go one by one with his yes. | Copy | tests/COPY.json, src (data areas) |
 | 07.12 | **Feedback texts keep "the founders"** (he: המייסדים) on /admin/feedback, the anonymous pill and the thanks note, even though the feedback job holder also sees answers. No change. | Feedback | messages feedback.* |
