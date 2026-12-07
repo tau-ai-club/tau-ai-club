@@ -66,6 +66,7 @@ Seeded people: **member** (the usual signed-in member), **member2**, **founder**
 | M25 | Projects: add and co-build | "הוסיפו פרויקט" → form (cover, tools, links, co-builders) → publish | a bad link is refused with a message; it goes live at once with a banner; tags tidied; a co-builder can edit; others get no edit button and a 404 | ★★★ | `feature: add a project with a cover and a co-builder, who can then edit it` |
 | M26 | Projects: like and report | project page → "שימושי" / flag | one like each (press again takes it back); a report needs a reason | ★★ | `feature: like a project once, report it, and a builder can hide it` |
 | M27 | Projects are members only | guest or non-member opens /projects | log-in redirect / members-only door, nothing of the project shown | ★★ | `feature: projects are for members only (a guest and someone off the club list are turned away)` · database: `pnpm db:check` (projects) |
+| M28 | Shelves scroll sideways | `/shared` → a shelf → its arrows, or the keyboard | the shelf moves with "הבא / הקודם", can be focused with Tab, and works with reduced motion; the page itself never scrolls sideways | ★★ | `feature: a shelf scrolls sideways with its arrows and by keyboard (reduced motion too)` |
 
 ## 3. My personal area (`/me`)
 
@@ -81,6 +82,7 @@ Seeded people: **member** (the usual signed-in member), **member2**, **founder**
 | E08 | Sign out | "יציאה" | signed out; `/me` asks to log in again | ★★ | `feature: sign out` |
 | E09 | Profile photo | edit → choose a picture → upload; remove | "התמונה עודכנה."; remove works | ★★ | `feature: upload a profile photo` |
 | E10 | "New on LinkedIn" card | `/me` → card with new people → "להתחבר" / "לא עכשיו" | links to the directory; "not now" hides it on this device | ★★ | `feature: the new-on-LinkedIn card on the personal area` |
+| E11 | Meeting games card before a round is published | `/me` → the games card for someone with no conversation yet | a dashed "coming soon" card: title and short text, no button, no link | ★ | `feature: the meeting games card before a conversation is published (teaser, nothing to click)` |
 
 ## 4. Admin and founders (management area)
 
@@ -113,6 +115,7 @@ The tests below sign in as a **founder**.
 | A22 | Founders' board | admin → tasks → new → move → comment → delete | task on the board, moves columns, comment shown | ★★★ | `feature: founders' board (create a task, move it, comment, delete it)` · existing: `tests/m3/founders-tasks.spec.ts`, `founders-board.spec.ts` |
 | A23 | Tracking overview | admin → "מעקב" | what needs attention, next meeting, members, attendance per meeting | ★★ | `feature: tracking overview (what needs attention, next meeting, members, attendance per meeting)` |
 | A24 | Roles and jobs | job holders see only their area; the owner reads the board but can't change it | other pages are 404 | ★★ | existing: `tests/m3/admin-access.spec.ts`, `tests/db/launch-rls.qa.mjs` (`pnpm db:check`) |
+| A25 | Feedback job | a member with the "feedback" job → admin | the admin home sends them to the anonymous results (no names, no emails); every other admin page is a 404; founders still see the results; someone off the club list sees nothing | ★★ | `feature: feedback job (sees the results, anonymous, with the feedback tab in the menu)` · `feature: feedback job (nothing else in admin opens)` · `feature: founders still see the feedback results` · `feature: feedback results are not shown to someone not on the club list` |
 
 ## 5. Not click-tested here (and why)
 

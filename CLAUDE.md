@@ -41,6 +41,7 @@ Read this map, then only the files your job touches. Spec: `docs/SPEC.md`. Plan:
 - **Speaker contact data never reaches public responses.** RLS on every table; the UI is never the boundary.
 - **Logical CSS only** (`ms-/me-/ps-/pe-/start-/end-`), times in Asia/Jerusalem, content lives in Supabase, never hardcoded.
 - **Founder names and real member data never go in git, tests or screenshots.**
+- **Short words.** One line beats a paragraph; limits in `docs/SHORT-WORDS.md`, checked by `tests/COPY.json`. Text on live screens is never cut without Yonatan's yes.
 - **Windows:** no `node_modules` links between copies; tests run isolated (`tests/run-isolated.mjs`).
 
 ## This project
