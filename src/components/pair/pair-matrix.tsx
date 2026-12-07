@@ -22,7 +22,7 @@ export function PairMatrix({
   const stickyCell = "sticky start-0 z-10 border-b border-border bg-bg [background-image:linear-gradient(var(--surface),var(--surface))]";
   return (
     <div className={cn(panelClass, "relative hidden max-w-full overflow-x-auto overscroll-x-contain sm:block")} data-testid="pair-matrix-scroll">
-      <table className="border-separate border-spacing-0 text-sm" data-testid="pair-matrix">
+      <table className="border-separate border-spacing-0 text-sm" data-testid="pair-matrix" data-copy="data">
         <caption className="sr-only">{labels.caption}</caption>
         <thead>
           <tr>

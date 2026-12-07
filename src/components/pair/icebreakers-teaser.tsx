@@ -132,7 +132,7 @@ async function MatchCard({
               const bio = loc(p, "bio", locale);
               const linkedin = p.links?.linkedin;
               return (
-                <li key={p.id} className="flex items-start gap-4 rounded-md border border-border bg-bg-raised p-4">
+                <li key={p.id} data-copy="data" className="flex items-start gap-4 rounded-md border border-border bg-bg-raised p-4">
                   <MemberAvatar name={p.full_name} src={photo(p.photo_url)} size={56} />
                   <div className="grid min-w-0 flex-1 gap-1.5">
                     <div>

@@ -71,9 +71,9 @@ export default async function AdminFeedbackPage({ params }: PageProps<"/[locale]
       ) : (
         <ul className="grid gap-6" data-testid="feedback-results">
           {results.map((r) => (
-            <li key={r.event_id} className={cn(panelClass, "grid gap-4 p-4 sm:p-5")} data-testid="feedback-result">
+            <li key={r.event_id} className={cn(panelClass, "grid gap-4 p-4 sm:p-5")} data-testid="feedback-result" data-copy="data">
               <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                <h2 className={panelTitle}>{loc(r, "title", locale)}</h2>
+                <h2 className={panelTitle} data-copy="data">{loc(r, "title", locale)}</h2>
                 <p className="text-sm text-fg-subtle">
                   <bdi>{updateDate(r.starts_at, locale)}</bdi>
                 </p>

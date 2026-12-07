@@ -69,7 +69,7 @@ export default async function InitiativesPage({ params, searchParams }: PageProp
   const cards = (list: Initiative[]) => (
     <ul className={listClass}>
       {list.map((i) => (
-        <li key={i.id}>
+        <li key={i.id} data-copy="data">
           <InitiativeCard initiative={i} locale={locale} viewerId={me} today={today} photoSrc={photoOf(i)} />
         </li>
       ))}
@@ -137,7 +137,7 @@ export default async function InitiativesPage({ params, searchParams }: PageProp
               {mine.length ? (
                 <ul className={listClass}>
                   {mine.map((i) => (
-                    <li key={i.id}>
+                    <li key={i.id} data-copy="data">
                       <MyProposal initiative={i} locale={locale} />
                     </li>
                   ))}

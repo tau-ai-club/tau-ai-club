@@ -70,7 +70,7 @@ export default async function AdminEventsPage({ params }: PageProps<"/[locale]/a
       ) : (
         <ul className={cn(panelClass, "divide-y divide-border overflow-hidden")} data-testid="admin-events">
           {rows.map((e) => (
-            <li key={e.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 p-4 transition-colors duration-150 hover:bg-surface-hover sm:px-5">
+            <li key={e.id} data-copy="data" className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 p-4 transition-colors duration-150 hover:bg-surface-hover sm:px-5">
               <div className="grid min-w-0 gap-1.5">
                 <p className="font-bold text-fg"><BidiText text={loc(e, "title", locale) ?? e.slug} /></p>
                 <p className="text-sm text-fg-muted">

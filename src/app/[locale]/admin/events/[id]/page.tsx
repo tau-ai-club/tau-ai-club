@@ -125,7 +125,7 @@ export default async function AdminEventPage({ params, searchParams }: PageProps
             {t("backToEvents")}
           </Link>
         }
-        title={isNew ? t("newEvent") : loc(ev!, "title", locale)}
+        title={isNew ? t("newEvent") : <span data-copy="data">{loc(ev!, "title", locale)}</span>}
         body={t("eventFormBody")}
         meta={
           created ? (
@@ -258,7 +258,7 @@ export default async function AdminEventPage({ params, searchParams }: PageProps
           <legend className="float-start mb-1 w-full text-lg font-bold text-fg sm:col-span-2">{t("sectionWhere")}</legend>
           <label className={`${labelClass} sm:col-span-2`}>
             {lab(t("venue"), "venue_id")}
-            <select name="venue_id" defaultValue={ev?.venue_id ?? pf?.venue_id ?? ""} className={hl("venue_id", inputClass)}>
+            <select name="venue_id" data-copy="data" defaultValue={ev?.venue_id ?? pf?.venue_id ?? ""} className={hl("venue_id", inputClass)}>
               <option value="">{t("venueTbd")}</option>
               {venues.map((v) => (
                 <option key={v.id} value={v.id}>
@@ -287,7 +287,7 @@ export default async function AdminEventPage({ params, searchParams }: PageProps
             {Array.from({ length: slots }, (_, i) => (
               <label key={i} className={labelClass}>
                 {i < lineup.length ? lab(t("speakerSlot", { n: i + 1 }), "speaker_id") : t("speakerSlot", { n: i + 1 })}
-                <select name="speaker_id" defaultValue={lineup[i] ?? ""} className={i < lineup.length ? hl("speaker_id", inputClass) : inputClass}>
+                <select name="speaker_id" data-copy="data" defaultValue={lineup[i] ?? ""} className={i < lineup.length ? hl("speaker_id", inputClass) : inputClass}>
                   <option value="">{t("noSpeaker")}</option>
                   {speakers.map((s) => (
                     <option key={s.id} value={s.id}>

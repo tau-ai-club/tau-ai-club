@@ -93,11 +93,11 @@ export default async function ToolPage({ params }: PageProps<"/[locale]/toolbox/
   );
   const copyBox = tool.install_text && (
     <div className="grid gap-3">
-      <pre dir="auto" className="m-0 rounded-xl border border-border-accent bg-bg-deep px-3.5 py-3 text-start font-mono text-[0.9375rem] leading-relaxed break-words whitespace-pre-wrap text-fg" data-testid="tool-install-text">
+      <pre dir="auto" data-copy="data" className="m-0 rounded-xl border border-border-accent bg-bg-deep px-3.5 py-3 text-start font-mono text-[0.9375rem] leading-relaxed break-words whitespace-pre-wrap text-fg" data-testid="tool-install-text">
         {tool.install_text}
       </pre>
       <CopyButton text={tool.install_text} label={lesson ? t("copy") : undefined} className="sm:w-fit sm:min-w-64" />
-      <p className="flex gap-2 text-[0.8125rem] leading-relaxed text-fg-muted" data-testid="tool-unreviewed">
+      <p data-copy="long" className="flex gap-2 text-[0.8125rem] leading-relaxed text-fg-muted" data-testid="tool-unreviewed">
         <ShieldCheck aria-hidden className="mt-0.5 size-4 shrink-0 text-brand-purple-soft" />
         {t("unreviewed")}
       </p>
@@ -180,10 +180,6 @@ export default async function ToolPage({ params }: PageProps<"/[locale]/toolbox/
               <Step n={2} title={t("stepPaste")}>
                 <p className="m-0 text-fg-muted">{tool.install_text ? t("pasteBody") : t("pasteBodyNoInstall")}</p>
                 {tool.install_text && sourceLink}
-                <p className="flex gap-2 text-[0.8125rem] leading-relaxed text-fg-muted">
-                  <ShieldCheck aria-hidden className="mt-0.5 size-4 shrink-0 text-brand-purple-soft" />
-                  {t("safety")}
-                </p>
               </Step>
               <Step n={3} title={t("stepTry")}>
                 <p className="m-0 text-fg-muted">{t("tryBody")}</p>

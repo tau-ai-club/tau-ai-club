@@ -48,6 +48,7 @@ export function ToolCard({ tool, now }: { tool: Tool; now: number }) {
   const hasBA = Boolean((tool.before_path && tool.after_path) || (tool.before_text && tool.after_text));
   return (
     <article
+      data-copy="data"
       className={cn(raisedPanelClass, "group relative grid h-full content-start gap-3 rounded-2xl p-4 transition-colors duration-150 focus-within:border-brand-purple hover:border-brand-purple")}
       data-testid="tool-card"
       data-slug={tool.slug}

@@ -67,7 +67,7 @@ export default async function ProjectsPage({ params, searchParams }: PageProps<"
         ) : (
           <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" data-testid="projects-grid">
             {projects.map((p) => (
-              <li key={p.id} className="min-w-0">
+              <li key={p.id} className="min-w-0" data-copy="data">
                 <ProjectCard project={p} coverSrc={p.cover_path ? (covers.get(p.cover_path) ?? null) : null} photos={photos} now={now} />
               </li>
             ))}

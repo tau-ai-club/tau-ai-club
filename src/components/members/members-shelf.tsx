@@ -104,6 +104,7 @@ export function MembersShelf({ viewerId, rows }: { viewerId: string; rows: Shelf
         key={r.id}
         data-shelf-id={r.id}
         data-testid="linkedin-row"
+        data-copy="data"
         data-new={r.fresh ? "true" : "false"}
         data-done="false"
         className={cn(
@@ -250,7 +251,7 @@ export function MembersShelf({ viewerId, rows }: { viewerId: string; rows: Shelf
                 {heading(t("sectionNoLink"), noLink.length, true)}
                 <ul className="grid gap-2 sm:grid-cols-2">
                   {noLink.map((r) => (
-                    <li key={r.id} data-testid="shelf-nolink-row" className="flex items-center gap-3 rounded-xl border border-border bg-bg-raised/60 p-3 opacity-80">
+                    <li key={r.id} data-testid="shelf-nolink-row" data-copy="data" className="flex items-center gap-3 rounded-xl border border-border bg-bg-raised/60 p-3 opacity-80">
                       <MemberAvatar name={r.full_name} src={r.photo} size={38} />
                       <div className="grid min-w-0 flex-1 gap-0.5">
                         {who(r)}
@@ -277,6 +278,7 @@ export function MembersShelf({ viewerId, rows }: { viewerId: string; rows: Shelf
                 key={r.id}
                 data-shelf-id={r.id}
                 data-testid="shelf-card"
+                data-copy="data"
                 className="grid content-start justify-items-center gap-2.5 rounded-xl border border-border-accent bg-gradient-to-b from-brand-purple/[0.14] to-bg-raised px-3 pt-4 pb-3.5 text-center shadow-[var(--highlight-top)]"
               >
                 <span className="relative">

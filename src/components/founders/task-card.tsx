@@ -47,6 +47,7 @@ export function TaskCard({
         pending && "opacity-70",
       )}
       data-testid="task-card"
+      data-copy="data"
       data-status={task.status}
       data-late={late || undefined}
     >

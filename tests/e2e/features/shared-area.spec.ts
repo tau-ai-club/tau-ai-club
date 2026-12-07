@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 import { expectNoOverflow, shot, signIn, type Persona } from "./helpers";
 
 // The shared area, part 1 (DECISIONS 06.12, layout A): the header has two tabs (מפגשים + אזור שיתופי), the hub is an
-// overview of cards, and the sub-tabs סקירה · פרויקטים · ארגז הכלים · יוזמות · חברים sit on every section page.
+// overview of cards, and the sub-tabs סקירה · חברים · יוזמות · פרויקטים · ארגז הכלים sit on every section page.
 // Titles: "feature: <name>".
 
 test("feature: shared area hub (a guest sees the cards and one header tab)", async ({ page }, info) => {
@@ -10,7 +10,7 @@ test("feature: shared area hub (a guest sees the cards and one header tab)", asy
   await expect(page.getByTestId("shared-page")).toBeVisible();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("אזור שיתופי");
   // One shelf per section, in this order. A guest reads the Toolbox shelf; the other two sections show a "members only" card.
-  await expect(page.getByTestId("shared-page").getByRole("heading", { level: 2 })).toContainText(["פרויקטים", "ארגז הכלים", "יוזמות", "חברים"]);
+  await expect(page.getByTestId("shared-page").getByRole("heading", { level: 2 })).toContainText(["חברים", "יוזמות", "פרויקטים", "ארגז הכלים"]);
   await expect(page.getByTestId("shelf-row-toolbox").getByTestId("tool-card")).not.toHaveCount(0);
   await expect(page.getByTestId("shelf-locked")).toHaveCount(3);
   await expect(page.getByTestId("shelf-initiative")).toHaveCount(0);
