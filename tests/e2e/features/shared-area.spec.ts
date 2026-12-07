@@ -30,7 +30,8 @@ test("feature: shared area (a member: two header tabs, sub-tabs, old links still
   await signIn(context, "member");
   await page.goto("/shared");
   const header = page.locator("header");
-  await expect(header.locator('[data-testid="member-section-links"]:visible').first().getByRole("link")).toHaveText(["מפגשים", "אזור שיתופי"]);
+  await expect(header.locator('[data-testid="member-section-links"]:visible').first().getByRole("link")).toHaveText([/^מפגשים$/, /^אזור שיתופי/]);
+  // The "new on LinkedIn" dot is meant to be read aloud, so it may add words after the link name (it shows when the seed has new people).
   await expect(page.getByTestId("shared-tab-overview")).toHaveAttribute("aria-current", "page");
   // A member's shelves hold the real things: initiatives and members (names only, never an email).
   await expect(page.getByTestId("shelf-row-projects").getByTestId("project-card").filter({ hasText: "מתכנן מבחנים" })).toBeVisible();
