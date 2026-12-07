@@ -18,6 +18,12 @@ Result: ✅ done and checked · 🔁n sent back n times · 🐞 bug found, see t
 | T6 | Is the schedule public? | manager | | The club owners (`docs/OPEN-QUESTIONS.md` #1) | | waiting | |
 | T7 | Luma links, venues for 16.12 / 23.12 / 6.1, announcement to members | manager | | The club (`docs/OPEN-QUESTIONS.md` #2) | | waiting | |
 | T8 | Reyymark logo | manager | | A logo file from the user | | waiting | |
+| T9 | Release: feedback job + shared area 1+2 + Playbook 1.4.1 (merged locally, SQL on prod done) | manager | | Push OK from Yonatan | | waiting | |
+| T10 | What's new entry for the shared area (major), draft for approval | manager | | Yonatan's yes on the text | | open | |
+| T11 | 34 short-words proposals, one by one; change nothing without his yes | manager | | Yonatan, per screen | | waiting | |
+| T12 | Co-builder "I'm not part of this" button (after release) | tau-builder | [sonnet] | release pushed | | open | |
+| T13 | Admin screen for reported projects, picture first (after release) | tau-designer → tau-builder | [sonnet] | release pushed | | open | |
+| T14 | Video: member feedback after a meeting + /admin/feedback (seed data only) | tau-video | [sonnet] | release pushed | | open | |
 
 ## Done before the Playbook
 

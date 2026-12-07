@@ -13,6 +13,7 @@ Open questions (not decided yet) live in `docs/OPEN-QUESTIONS.md`.
 
 | Date | Decision | Area | Where it lives |
 |---|---|---|---|
+| 07.12 | **Toolbox job: nobody for now.** Founders and the site owner look after the Toolbox and projects (hide/show, reports) through full access; the "tools" job stays in the code for later but is given to no one (checked on prod: 0 holders). | Admin | admin_jobs, has_tools_job() |
 | 07.12 | **Projects on a member's profile: later** (morning list pick, not asked again). | Members | /members/[id] |
 | 07.12 | **The toolbox job also looks after projects** (user): hide, show and reports, as built. Founders and the site owner always can. | Admin | `admin_jobs` tools |
 | 07.12 | **Admin screen for reported projects** (user, security N2): small list of reported projects with hide / show / clear reports. Build after the release; picture first. | Admin | projects, admin |
