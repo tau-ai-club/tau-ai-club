@@ -10,10 +10,10 @@ type Tab = { key: "overview" | "projects" | "toolbox" | "initiatives" | "members
 
 const TABS: Tab[] = [
   { key: "overview", href: "/shared", open: true },
+  { key: "members", href: "/members", open: false },
+  { key: "initiatives", href: "/initiatives", open: false },
   { key: "projects", href: "/projects", open: false },
   { key: "toolbox", href: "/toolbox", open: true },
-  { key: "initiatives", href: "/initiatives", open: false },
-  { key: "members", href: "/members", open: false },
 ];
 
 /**

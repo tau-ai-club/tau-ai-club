@@ -13,7 +13,6 @@ import { SeasonTimeline } from "@/components/events/season-timeline";
 import { SeasonSpeakers } from "@/components/events/season-speakers";
 import { ClubFounders } from "@/components/events/club-founders";
 import { ClubAbout } from "@/components/home/club-about";
-import { ClubPartners } from "@/components/home/club-partners";
 import { HeroFaces, seasonSpeakers } from "@/components/home/hero-faces";
 import { authEnabled } from "@/lib/supabase/config";
 
@@ -115,7 +114,6 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
       {showSchedule && season.status === "ok" && <SeasonTimeline events={season.events} now={season.now} />}
       {season.status === "ok" && <SeasonSpeakers events={season.events} locale={l} />}
       <ClubFounders team={team} locale={l} />
-      <ClubPartners locale={l} />
     </div>
   );
 }
