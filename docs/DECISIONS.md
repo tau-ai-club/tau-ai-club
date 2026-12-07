@@ -13,6 +13,7 @@ Open questions (not decided yet) live in `docs/OPEN-QUESTIONS.md`.
 
 | Date | Decision | Area | Where it lives |
 |---|---|---|---|
+| 07.12 | **Word check counts only the screen's own content**: the site header and footer (incl. the partners strip) are skipped in the copy check, like data areas. The site itself does not change. | Tests | tests/e2e/copy.spec.mjs, tests/COPY.json |
 | 07.12 | **English cuts approved** (copy-07-12/english-cuts.md, the English side of the 23 cuts). **Opening-lecture blurb SQL run on prod** by Yonatan; checked: he 135 chars (was 255), en updated. | Copy | messages/en.json, events blurb (DB) |
 | 07.12 | **/shared hub shelves follow the tab order**: members → initiatives → projects → toolbox (was projects, toolbox, initiatives, members). | Shared area | src/app/[locale]/shared/page.tsx |
 | 07.12 | **All 23 short-words cuts approved** as proposed on the review page (items 1-23: photos, members, toolbox-tool x2, initiatives, admin home, checklist, event speaker link / Luma help behind "איך זה עובד" / privacy line, speaker profiles, members CSV, attendance x2, content, pair, pair matrix, admin toolbox, photos drive, whats-new icon help, tasks help, opening-lecture blurb in the DB, members-only screen limit 75). English mirrors the same cuts. Admin feedback intro not cut (keeps founders). | Copy | messages/*.json, events blurb (DB), tests/COPY.json |
