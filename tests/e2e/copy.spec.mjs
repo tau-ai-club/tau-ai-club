@@ -2,7 +2,7 @@
 // Fails when a screen has too many words (limits in tests/COPY.json). Runs on the feature server (tests/support/features-server.mjs:
 // fake people, seed data) through tests/playwright.copy.config.ts, phone 390 + desktop, Hebrew pages. Text on live screens is never
 // cut without a yes: a screen that is too wordy is "knownFail" in COPY.json (test.fail) and points at its proposal.
-// Skipped on the page: data-copy="data" (user data) and data-copy="long" (approved long text). Words = split on whitespace; a word
+// Skipped on the page: data-copy="data" (user data), data-copy="long" (approved long text) and data-copy="chrome" (site header and footer, decided 07.12). Words = split on whitespace; a word
 // needs a letter, so "12", "₪", "—" don't count. Phone project: [data-main-action] must be in the first screen.
 // COPY_REPORT=1: print every problem, fail nothing (used to build the known-failure list).
 import { test, expect } from "@playwright/test";
@@ -18,7 +18,7 @@ test.beforeEach(async ({ page }) => {
 
 // Runs inside the page. Returns the problems found, each already a readable line.
 function scan({ limits }) {
-  const SKIP = '[data-copy="data"],[data-copy="long"],script,style,noscript,template';
+  const SKIP = '[data-copy="data"],[data-copy="long"],[data-copy="chrome"],script,style,noscript,template';
   const visible = (el) => el.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && el.getClientRects().length > 0;
   const words = (s) => s.split(/\s+/).filter((w) => /\p{L}/u.test(w));
   const textOf = (root) => { // visible text under root, minus skipped parts
