@@ -13,6 +13,7 @@ Open questions (not decided yet) live in `docs/OPEN-QUESTIONS.md`.
 
 | Date | Decision | Area | Where it lives |
 |---|---|---|---|
+| 07.12 | **Word check skips user data**: cards, lists, rows and DB titles get `data-copy="data"` (invisible, no text or look change), per the list in the short-words proposals. Real text cuts still go one by one with his yes. | Copy | tests/COPY.json, src (data areas) |
 | 07.12 | **Feedback texts keep "the founders"** (he: המייסדים) on /admin/feedback, the anonymous pill and the thanks note, even though the feedback job holder also sees answers. No change. | Feedback | messages feedback.* |
 | 07.12 | **What's new for the shared area approved** (major): he "אזור שיתופי חדש" / "כל מה שהמועדון בונה, במקום אחד: כלים, יוזמות, פרויקטים והלינקדאין של החברים." / button "לאזור השיתופי"; en "New: the shared area" / "Everything the club builds, in one place: tools, initiatives, projects and members' LinkedIn." / "Open the shared area"; link /shared. Yonatan publishes it. | Members | /admin/whats-new |
 | 07.12 | **Toolbox job: nobody for now.** Founders and the site owner look after the Toolbox and projects (hide/show, reports) through full access; the "tools" job stays in the code for later but is given to no one (checked on prod: 0 holders). | Admin | admin_jobs, has_tools_job() |
