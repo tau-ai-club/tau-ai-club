@@ -13,6 +13,11 @@ Open questions (not decided yet) live in `docs/OPEN-QUESTIONS.md`.
 
 | Date | Decision | Area | Where it lives |
 |---|---|---|---|
+| 07.12 | **Projects on a member's profile: later** (morning list pick, not asked again). | Members | /members/[id] |
+| 07.12 | **The toolbox job also looks after projects** (user): hide, show and reports, as built. Founders and the site owner always can. | Admin | `admin_jobs` tools |
+| 07.12 | **Admin screen for reported projects** (user, security N2): small list of reported projects with hide / show / clear reports. Build after the release; picture first. | Admin | projects, admin |
+| 07.12 | **Co-builders: an "I'm not part of this" button** (user, security N1): a member listed on a project without asking can remove themself in one click. Build after the release. | Members | projects |
+| 07.12 | **What's new: shared area + projects = a MAJOR update** (user): one pop-up per member after the release. | Members | what's new entry |
 | 06.12 | **Info pages (read, wider word limits)** (user, picked the list): home, lectures + lecture page, workshops + workshop page, event page, learn, what's new, welcome, coming soon. Every other page (me, profile, toolbox, initiatives, members, shared area, photos, login, admin) is an app page. | Copy | `tests/COPY.json` kinds |
 | 06.12 | **Short-words check: never change site text on our own** (user). Wordy screens found by the copy check are kept as known failures (listed, check stays green); the agents only PROPOSE cuts (before/after text per screen) and the user approves each one. | Copy, whole site | `tests/COPY.json`, every screen |
 | 06.12 | **Night 06.12 approved: Playbook update to 1.4.1** (user). On a branch, add only what is missing (SHORT-WORDS.md, COPY.json, copy.spec, overnight); keep run-isolated.mjs, suites.mjs and all our tests. Then QA completes tests/FEATURES.md + a click test per feature. | Tooling | `tests/`, `.playbook.json`, `docs/` |
