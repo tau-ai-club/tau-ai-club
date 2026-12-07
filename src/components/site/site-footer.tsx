@@ -11,7 +11,7 @@ export async function SiteFooter() {
   const locale = (await getLocale()) as Locale;
 
   return (
-    <footer className="mt-14 border-t border-border bg-bg-deep">
+    <footer data-copy="chrome" className="mt-14 border-t border-border bg-bg-deep">
       {/* The club's partners, at the bottom of every page (user, 07.12). */}
       <div className="-mb-5 pt-2">
         <ClubPartners locale={locale} />

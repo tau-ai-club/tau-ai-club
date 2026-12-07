@@ -38,7 +38,7 @@ export async function SiteHeader() {
     );
 
   return (
-    <header className="relative z-10">
+    <header data-copy="chrome" className="relative z-10">
       <nav
         aria-label={t("label")}
         className="mx-auto flex h-16 max-w-site items-center justify-between gap-4 px-4 sm:px-8 lg:h-[4.75rem]"
