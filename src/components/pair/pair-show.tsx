@@ -29,14 +29,12 @@ export function PairShow({
   slides,
   dir,
   backHref,
-  logoSrc,
   labels,
 }: {
   title: string;
   slides: ShowSlide[];
   dir: "rtl" | "ltr";
   backHref: string;
-  logoSrc: string;
   labels: PairShowLabels;
 }) {
   const router = useRouter();
@@ -46,20 +44,35 @@ export function PairShow({
   const [fading, setFading] = useState(false);
   const [run, setRun] = useState(0); // restarts the progress bar
   const [full, setFull] = useState(false);
+  const pendingStep = useRef<number | null>(null);
   const count = slides.length;
-  const i = Math.min(index, Math.max(count - 1, 0));
+  // After a refresh the list can shrink: stay on a slide that exists.
+  const lastIndex = Math.max(count - 1, 0);
+  const i = Math.min(index, lastIndex);
   const slide = slides[i];
 
+  // Fade the slide out, swap it, fade the new one in. One step at a time: presses during a fade
+  // are ignored. With reduced motion the swap is instant (docs/RULES.md: "reduced motion means static").
   const go = useCallback(
     (by: number) => {
-      setFading(true);
-      window.setTimeout(() => {
-        setIndex((cur) => stepSlide(Math.min(cur, Math.max(count - 1, 0)), by, count));
+      if (pendingStep.current !== null) return;
+      const swap = () => {
+        pendingStep.current = null;
+        setIndex((cur) => stepSlide(Math.min(cur, lastIndex), by, count));
         setRun((r) => r + 1);
         setFading(false);
-      }, FADE_MS);
+      };
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return swap();
+      setFading(true);
+      pendingStep.current = window.setTimeout(swap, FADE_MS);
     },
-    [count],
+    [count, lastIndex],
+  );
+  useEffect(
+    () => () => {
+      if (pendingStep.current !== null) window.clearTimeout(pendingStep.current);
+    },
+    [],
   );
 
   // Auto-advance; restarts whenever the slide changes or the show resumes.
@@ -101,7 +114,8 @@ export function PairShow({
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.altKey || e.ctrlKey || e.metaKey) return;
-      if (e.key === " " && !(e.target instanceof HTMLButtonElement)) {
+      // Space always pauses, even with focus on a control (Enter still presses it).
+      if (e.key === " ") {
         e.preventDefault();
         toggle();
       } else if (e.key === nextKey) go(1);
@@ -133,14 +147,13 @@ export function PairShow({
         </Link>
       </header>
 
-      <div aria-live="polite" className="grid min-h-0 flex-1 place-items-center overflow-y-auto px-4 py-6 sm:px-10">
+      <div className="grid min-h-0 flex-1 place-items-center overflow-y-auto px-4 py-6 sm:px-10">
         {slide && (
           <section
-            key={slide.id}
             aria-label={labels.slide.replace("{n}", String(i + 1)).replace("{total}", String(count))}
             className={cn(
-              "flex w-full max-w-6xl flex-col items-center justify-center gap-3 transition-opacity ease-out sm:flex-row sm:items-stretch sm:gap-[clamp(0.75rem,2vw,2rem)]",
-              fading ? "opacity-0" : "opacity-100",
+              "flex w-full max-w-6xl flex-col items-center justify-center gap-3 transition-[opacity,translate] ease-out-quint motion-reduce:transition-none sm:flex-row sm:items-stretch sm:gap-[clamp(0.75rem,2vw,2rem)]",
+              fading ? "translate-y-2.5 opacity-0" : "translate-y-0 opacity-100",
             )}
             style={{ transitionDuration: `${FADE_MS}ms` }}
             data-testid="pair-show-slide"
@@ -191,13 +204,14 @@ export function PairShow({
           </button>
         </div>
         {/* eslint-disable-next-line @next/next/no-img-element -- a small static brand mark */}
-        <img src={logoSrc} alt="" aria-hidden className="h-auto w-[clamp(4.5rem,8vw,7.5rem)] shrink-0" />
+        <img src="/brand/logo-mark.png" alt="" aria-hidden className="h-auto w-[clamp(4.5rem,8vw,7.5rem)] shrink-0" />
       </footer>
 
-      <div aria-hidden className="absolute inset-x-0 bottom-0 h-1 bg-border/60">
+      <div aria-hidden className="absolute inset-x-0 bottom-0 h-1 bg-border/60 motion-reduce:hidden">
         {count > 1 && (
           <div
             key={`${i}-${run}-${paused}`}
+            // No logical origin-* in Tailwind: the bar grows from the side the page starts on.
             className={cn("h-full bg-brand-purple", dir === "rtl" ? "origin-right" : "origin-left")}
             style={{ animation: paused ? "none" : `pair-show-progress ${SLIDE_MS}ms linear forwards`, transform: paused ? "scaleX(0)" : undefined }}
           />

@@ -62,7 +62,6 @@ export default async function AdminPairShowPage({ params }: PageProps<"/[locale]
       slides={slides}
       dir={locale === "he" ? "rtl" : "ltr"}
       backHref={backHref}
-      logoSrc="/brand/logo-mark.png"
       labels={{
         pause: t("showPause"),
         play: t("showPlay"),
