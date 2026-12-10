@@ -7,6 +7,7 @@ import { getViewer } from "@/lib/auth/viewer";
 import { createClient } from "@/lib/supabase/server";
 import { AVATAR_BUCKET, AVATAR_MAX_BYTES, AVATAR_TYPES, avatarObjectUrl, avatarPath } from "@/lib/members/photos";
 import { LINK_KEYS, type ProfileLinks } from "@/lib/members/profile";
+import { cleanInterests } from "@/lib/members/interests";
 import type { ActionState } from "@/components/admin/action-form";
 
 const str = (fd: FormData, k: string) => {
@@ -39,6 +40,7 @@ function saveErrorKey(message: string) {
   if (/phone/i.test(message)) return "errorPhone" as const;
   if (/contact_email/i.test(message)) return "errorContactEmail" as const;
   if (/links/i.test(message)) return "errorLinks" as const;
+  if (/interests/i.test(message)) return "errorInterests" as const;
   if (/year/i.test(message)) return "errorYear" as const;
   if (/name/i.test(message)) return "errorName" as const;
   return "errorGeneric" as const;
@@ -81,6 +83,7 @@ export async function saveProfile(_: ActionState, fd: FormData): Promise<ActionS
     p_contact_email: contactEmail || null,
     p_share_phone: fd.get("share_phone") === "on",
     p_share_email: fd.get("share_email") === "on",
+    p_interests: cleanInterests(fd.getAll("interests")),
   });
   if (error) return { ok: false, message: t(saveErrorKey(error.message)) };
 
