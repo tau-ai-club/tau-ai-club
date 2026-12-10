@@ -1024,7 +1024,19 @@
     "confirmHint": "Press it after you've met, so we know the chat happened",
     "confirmThanks": "Thanks! We let the club team know the chat happened 🎉",
     "confirmFailed": "Couldn't save. Please try again in a moment.",
-    "earlier": "{n, plural, one {One earlier meetup} other {# earlier meetups}}"
+    "earlier": "{n, plural, one {One earlier meetup} other {# earlier meetups}}",
+    "showButton": "Show on screen",
+    "showTitle": "Show the pairs on screen",
+    "showUnavailable": "You can show the pairs on screen once they're published.",
+    "showBack": "Back to the meetup",
+    "showPause": "Pause",
+    "showPlay": "Play",
+    "showPrev": "Previous",
+    "showNext": "Next",
+    "showFullscreen": "Full screen",
+    "showExitFullscreen": "Exit full screen",
+    "showClose": "Close the show",
+    "showSlide": "Conversation {n} of {total}"
   },
   "initiativeEmail": {
     "eyebrow": "INITIATIVES",

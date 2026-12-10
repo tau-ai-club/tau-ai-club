@@ -4,6 +4,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { commonInterests } from "../../src/lib/pair/common";
 import { confirmedAfter } from "../../src/lib/pair/confirm-state";
 import { PairMatrix } from "../../src/components/pair/pair-matrix";
+import { canShow, showSlides, stepSlide } from "../../src/lib/pair/show";
 
 // QA's three pAIr findings (notes pair-pr2-screens/REPORT.md, 23.11), pinned so they stay fixed.
 
@@ -94,5 +95,58 @@ test.describe("pAIr: the who-met-whom matrix on a phone", () => {
     const m = await measure();
     expect(m.inner, "640: the grid is wider than the screen, so it scrolls inside its box").toBeGreaterThan(0);
     expect(m.page, "640: the page itself never scrolls sideways").toBeLessThanOrEqual(0);
+  });
+});
+
+// The projection screen (/admin/pair/[eventId]/show, Yair 10.12): one slide per conversation, in a loop.
+test.describe("pAIr: the projection screen", () => {
+  test.skip(({ isMobile }) => isMobile, "pure function: desktop project only");
+
+  const people = new Map([
+    ["a", { full_name: "נועה ברק", photo_url: "stored/a", year: 2, faculty: "הנדסה", program: "הנדסת תעשייה וניהול" }],
+    ["b", { full_name: "עידו שגיא", photo_url: null, year: null, faculty: null, program: "מדעי המחשב" }],
+    ["c", { full_name: "שירה כץ", photo_url: null, year: 4, faculty: null, program: null }],
+    ["d", { full_name: "אלון דהן", photo_url: null, year: null, faculty: null, program: null }],
+  ]);
+  const slides = (groups: { id: string; members: string[] }[]) =>
+    showSlides(groups, (id) => people.get(id) ?? null, (url) => (url ? `signed:${url}` : null), (n) => `שנה ${n}`);
+
+  test("only a published round with conversations can be shown", () => {
+    expect(canShow(null)).toBe(false);
+    expect(canShow({ status: "draft", groups: [{ id: "g1", members: ["a", "b"] }] })).toBe(false);
+    expect(canShow({ status: "published", groups: [] })).toBe(false);
+    expect(canShow({ status: "published", groups: [{ id: "g1", members: ["a", "b"] }] })).toBe(true);
+  });
+
+  test("one slide per conversation, in order, a trio stays one slide", () => {
+    const s = slides([
+      { id: "g1", members: ["a", "b"] },
+      { id: "g2", members: ["c", "d", "b"] },
+    ]);
+    expect(s.map((x) => x.id)).toEqual(["g1", "g2"]);
+    expect(s[0].people.map((p) => p.name)).toEqual(["נועה ברק", "עידו שגיא"]);
+    expect(s[1].people).toHaveLength(3);
+  });
+
+  test("each person: name, signed photo, and only the profile parts that exist", () => {
+    const [s] = slides([{ id: "g1", members: ["a", "b"] }]);
+    expect(s.people[0]).toEqual({ id: "a", name: "נועה ברק", photo: "signed:stored/a", parts: ["שנה 2", "הנדסה", "הנדסת תעשייה וניהול"] });
+    expect(s.people[1]).toEqual({ id: "b", name: "עידו שגיא", photo: null, parts: ["מדעי המחשב"] });
+    const [t] = slides([{ id: "g2", members: ["c", "d"] }]);
+    expect(t.people.map((p) => p.parts)).toEqual([["שנה 4"], []]);
+  });
+
+  test("someone no longer active is left out, and a conversation left with one person is dropped", () => {
+    expect(slides([{ id: "g1", members: ["a", "gone"] }])).toEqual([]);
+    const [s] = slides([{ id: "g2", members: ["a", "gone", "b"] }]);
+    expect(s.people.map((p) => p.id)).toEqual(["a", "b"]);
+  });
+
+  test("next after the last slide goes back to the first, and back from the first goes to the last", () => {
+    expect(stepSlide(0, 1, 3)).toBe(1);
+    expect(stepSlide(2, 1, 3)).toBe(0);
+    expect(stepSlide(0, -1, 3)).toBe(2);
+    expect(stepSlide(5, 1, 3)).toBe(0);
+    expect(stepSlide(0, 1, 0)).toBe(0);
   });
 });

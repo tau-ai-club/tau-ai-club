@@ -1024,7 +1024,19 @@
     "confirmHint": "לחצו אחרי שנפגשתם, כך נדע שהשיחה קרתה",
     "confirmThanks": "תודה! עדכנו את מנהלי המועדון שהשיחה התקיימה 🎉",
     "confirmFailed": "לא הצלחנו לשמור, נסו שוב בעוד רגע.",
-    "earlier": "{n, plural, one {מפגש קודם אחד} other {# מפגשים קודמים}}"
+    "earlier": "{n, plural, one {מפגש קודם אחד} other {# מפגשים קודמים}}",
+    "showButton": "הצגה במסך",
+    "showTitle": "הצגת השיבוצים במסך",
+    "showUnavailable": "אפשר להציג את השיבוצים במסך רק אחרי שהם פורסמו.",
+    "showBack": "חזרה למפגש",
+    "showPause": "השהיה",
+    "showPlay": "המשך",
+    "showPrev": "הקודם",
+    "showNext": "הבא",
+    "showFullscreen": "מסך מלא",
+    "showExitFullscreen": "יציאה ממסך מלא",
+    "showClose": "סגירת ההצגה",
+    "showSlide": "שיחה {n} מתוך {total}"
   },
   "initiativeEmail": {
     "eyebrow": "יוזמות",
