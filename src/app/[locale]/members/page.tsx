@@ -9,7 +9,11 @@ import { daysSince, isNewLink, israelDay } from "@/lib/members/linkedin-new";
 import { getNow } from "@/lib/events";
 import { signPhotos } from "@/lib/members/photos";
 import { MembersEyebrow } from "@/components/members/members-eyebrow";
-import { MembersShelf } from "@/components/members/members-shelf";
+import { Link } from "@/i18n/navigation";
+import { CaretLeft, CaretRight } from "@phosphor-icons/react/dist/ssr";
+import { MemberAvatar } from "@/components/members/member-avatar";
+import { raisedPanelClass } from "@/components/admin/styles";
+import { cn } from "@/lib/utils";
 import { PixelIcon } from "@/components/home/pixel-icon";
 import { SharedTabsBar } from "@/components/shared/shared-tabs-server";
 
@@ -34,6 +38,7 @@ export default async function MembersPage({ params }: PageProps<"/[locale]/membe
   const viewer = await requireMember("/members");
   const [t, tp] = await Promise.all([getTranslations("directory"), getTranslations("profile")]);
 
+  const Forward = locale === "he" ? CaretLeft : CaretRight;
   const supabase = await createClient();
   const list = supabase ? await getMembersShelf(supabase, viewer.member.id) : null;
   const photos = list?.length ? await signPhotos(supabase!, list.map((m) => m.photo_url)) : new Map<string, string>();
@@ -64,7 +69,7 @@ export default async function MembersPage({ params }: PageProps<"/[locale]/membe
 
   return (
     <div className="relative isolate">
-      <div className="mx-auto grid max-w-3xl gap-6 px-4 pt-10 pb-20 sm:px-8 lg:pt-14" data-testid="members-directory">
+      <div className="mx-auto grid max-w-site gap-6 px-4 pt-10 pb-20 sm:px-8 lg:pt-14" data-testid="members-directory">
         <SharedTabsBar />
         <header className="grid gap-3">
           <MembersEyebrow />
@@ -84,7 +89,28 @@ export default async function MembersPage({ params }: PageProps<"/[locale]/membe
             {t("empty")}
           </p>
         ) : (
-          <MembersShelf viewerId={viewer.member.id} rows={rows} />
+          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {rows.map((m) => (
+              <li key={m.id} data-testid="directory-member">
+                <Link
+                  href={`/members/${m.id}`}
+                  className={cn(
+                    raisedPanelClass,
+                    "group flex h-full items-center gap-4 p-4 transition-colors duration-150 hover:border-border-accent hover:bg-surface-hover",
+                  )}
+                >
+                  <MemberAvatar name={m.full_name} src={m.photo} size={56} />
+                  <span className="grid min-w-0 flex-1 gap-0.5">
+                    <span className="font-semibold text-fg">
+                      <bdi>{m.full_name}</bdi>
+                    </span>
+                    <span className="text-sm text-fg-subtle">{m.subline}</span>
+                  </span>
+                  <Forward aria-hidden className="size-5 shrink-0 text-fg-subtle transition-colors group-hover:text-brand-purple-soft" weight="bold" />
+                </Link>
+              </li>
+            ))}
+          </ul>
         )}
       </div>
     </div>
