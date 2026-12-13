@@ -24,6 +24,7 @@ Result: ✅ done and checked · 🔁n sent back n times · 🐞 bug found, see t
 | T12 | Co-builder "I'm not part of this" button (after release) | tau-builder | [sonnet] | release pushed | | open | |
 | T13 | Admin screen for reported projects, picture first (after release) | tau-designer → tau-builder | [sonnet] | release pushed | | open | |
 | T14 | Video: member feedback after a meeting + /admin/feedback (seed data only) | tau-video | [sonnet] | | 4 videos (Noga + club), sent by Yonatan 07.12 | done | |
+| T15 | Bring in Yair's PRs #5/#6/#7 (security GO, interests SQL run 13.12) | tau-builder + tau-privacy | [sonnet] | his push OK | merged local d40fa71, full check running | in progress | |
 
 ## Done before the Playbook
 

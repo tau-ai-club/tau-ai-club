@@ -3,17 +3,20 @@
 How the TAU AI Club site runs, what it depends on, and how to hand it to the next club team.
 Keep this file current: whoever adds a service or env var updates it in the same PR.
 
-## 0. Current state (07.12.2026, manager)
+## 0. Current state (13.12.2026, manager)
 
-- **Release waiting for push:** feedback job, shared area parts 1+2 (hub + projects), Playbook 1.4.1, header-badge test fix. All merged locally on `playbook-adopt` = `launch/members` (HEAD 0f128ee+), **not pushed**.
-- **Prod DB already has it:** 3 SQL run and verified 07.12 (feedback job, projects with M1 fix, Noga's feedback grant). Toolbox job: nobody holds it; founders + owner do it.
-- **Next:** full `npm run check` → push OK from Yonatan → push → live check (shared area, /projects, /admin/feedback as the job holder) → what's-new draft (major) for his approval → the 34 short-words proposals one by one (notes night-06-12) → video brief to tau-video (seed data only).
-- **After release (builder, Sonnet):** co-builder "I'm not part of this" button; admin reported-projects screen (picture first).
-- **Open:** founder-only attendance (on hold); /admin/feedback intro text needs new wording (his yes); Luma replacement, SMTP, CAPTCHA on hold.
+- **Release waiting for push:** Yair's PRs #5 (pAIr same degree + hand edits), #6 (projection screen), #7 (profile interests), with security fixes M1 + N1; matrix legend = Yair's text (his pick). Merged locally on `playbook-adopt` = `launch/members` (d40fa71, then ba70534 for .applied). **Not pushed.** main = b0980ed live.
+- **Prod DB already has it:** `20261210120000_profile_interests.sql` applied 13.12 by me (his OK), verified; security post-apply check OK; in `.applied`.
+- **Running:** full `npm run check` in background, output at scratchpad `release-check4.txt`.
+- **Next:** check PASS → ask his push OK → push → live check (profile interests save, member page chips, /admin/pair, projection screen) → tell Yair it's in.
+- **Open:** should the global CLAUDE.md "SQL to clipboard" line change to "I run it" (asked him, no answer yet; memory already says I run approved SQL). T12/T13 after release ("not now"). Security offered a post-apply check of the project_* tables (not asked yet).
 - **Tried and failed:**
   - Heavy test suites in parallel with other projects → random load timeouts. Run one full check at a time; rerun a timed-out step alone once.
-  - Testing a link by its exact name broke on the sr-only "N new" badge inside it. Match the start of the name instead.
+  - Testing a link by its exact name broke on the sr-only "N new" badge. Match the start of the name.
   - Scripted edits assuming CRLF in docs/DECISIONS.md failed: the file is LF.
+  - `gh` is not installed: fetch PRs with `git fetch origin pull/N/head:refs/remotes/pr/N`.
+  - Gmail attachments from another session's notes folder fail: copy to my own notes folder first.
+  - His Supabase dashboard didn't load 13.12 while the DB was fine: run SQL via the Supabase MCP (execute_sql, begin/commit).
 
 ## 1. Services
 
