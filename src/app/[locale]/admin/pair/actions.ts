@@ -93,7 +93,7 @@ export async function markGroup(_: ActionState, fd: FormData): Promise<ActionSta
  * The whole set is saved again through admin_pair_save_groups, which re-checks it.
  */
 export async function editGroup(_: ActionState, fd: FormData): Promise<ActionState> {
-  const supabase = await adminClient();
+  const supabase = await adminClient("pair");
   const t = await getTranslations("pair");
   const roundId = str(fd, "round_id");
   const memberId = str(fd, "member_id");
@@ -124,7 +124,7 @@ export async function editGroup(_: ActionState, fd: FormData): Promise<ActionSta
  * met; off = every met mark comes off. Conversations marked missed are never touched.
  */
 export async function markAll(_: ActionState, fd: FormData): Promise<ActionState> {
-  const supabase = await adminClient();
+  const supabase = await adminClient("pair");
   const t = await getTranslations("pair");
   const roundId = str(fd, "round_id");
   const on = str(fd, "on") === "1";

@@ -1,13 +1,31 @@
 -- Profile interests (Yair, 10.12; replaces "no interests field" of 22.11 once approved).
 -- A member picks up to 5 from a fixed list kept in code (src/lib/members/interests.ts).
--- Stored as keys ("travel"), never as free text. Written only through save_my_profile();
+-- Stored as keys ("travel"), never as free text; the database refuses anything outside the fixed list
+-- (security M1, 13.12). Keep the list below in step with src/lib/members/interests.ts. Written only through save_my_profile();
 -- read through member_profile() and the existing "members read profiles" policy.
 
 alter table public.profiles
   add column interests text[] not null default '{}'
     check (
       cardinality(interests) <= 5
-      and array_to_string(interests, ',') ~ '^([a-z0-9-]{1,32}(,|$))*$'
+      -- Every element must be one of the keys in src/lib/members/interests.ts. Containment
+      -- is per element: a NULL, '', 'a,b' or a long string is not in the list, so it fails.
+      and interests <@ array[
+        'ai', 'coding', 'startups', 'data-science', 'cyber', 'robotics',
+        'ux-ui', 'crypto', 'gadgets', 'product', 'football', 'basketball',
+        'running', 'gym', 'yoga', 'swimming', 'cycling', 'tennis',
+        'surfing', 'martial-arts', 'instrument', 'singing', 'concerts', 'electronic',
+        'rock', 'hip-hop', 'jazz', 'israeli-music', 'classical', 'music-production',
+        'photography', 'drawing', 'writing', 'graphic-design', 'film', 'theater',
+        'dance', 'fashion', 'diy', 'content', 'cooking', 'baking',
+        'coffee', 'wine', 'beer', 'restaurants', 'parties', 'vegan',
+        'standup', 'street-food', 'hiking', 'camping', 'travel', 'beach',
+        'diving', 'climbing', 'skiing', 'gardening', 'animals', 'sustainability',
+        'video-games', 'board-games', 'chess', 'cards', 'escape-rooms', 'mobile-games',
+        'rpg', 'puzzles', 'esports', 'trivia', 'books', 'podcasts',
+        'history', 'philosophy', 'psychology', 'space', 'investing', 'languages',
+        'volunteering', 'tv-series'
+      ]::text[]
     );
 
 -- save_my_profile() gains p_interests. It has a default (null = keep what is saved), so the
