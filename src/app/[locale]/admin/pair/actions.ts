@@ -6,7 +6,8 @@ import { redirect } from "@/components/pair/site-nav";
 import type { ActionState } from "@/components/pair/site-ui";
 import { adminClient, str } from "@/lib/pair/site";
 import { getPairAdminData, UUID } from "@/lib/pair/data";
-import { history, makeGroups } from "@/lib/pair/match";
+import { editGroups, history, makeGroups } from "@/lib/pair/match";
+import { sameDegreeOf } from "@/lib/pair/degree";
 
 const refresh = () => revalidatePath("/[locale]/admin/pair", "layout");
 
@@ -49,7 +50,8 @@ export async function generateGroups(_: ActionState, fd: FormData): Promise<Acti
   if (round.status !== "draft") return { ok: false, message: t("errorPublished") };
   const ids = [...round.people.keys()].filter((id) => data.persons.has(id)).sort();
   if (ids.length < 2) return { ok: false, message: t("needTwo") };
-  const groups = makeGroups(ids, history(data.rounds, round.id));
+  // Same program and year count as having met (Yair, 29.11).
+  const groups = makeGroups(ids, history(data.rounds, round.id), Math.random, sameDegreeOf(data.persons));
   if (!groups) return { ok: false, message: t("needTwo") };
   const { error } = await supabase.rpc("admin_pair_save_groups", { p_round_id: roundId, p_groups: groups });
   if (error) return { ok: false, message: t("errorGeneric") };
@@ -83,6 +85,62 @@ export async function markGroup(_: ActionState, fd: FormData): Promise<ActionSta
   if (error) return { ok: false, message: t("errorGeneric") };
   refresh();
   return { ok: true, message: t("markSaved") };
+}
+
+/**
+ * A hand edit of a draft's conversations (Yair, 29.11): `target` is "swap:<member id>" (trade
+ * places with someone in another conversation) or "move:<index>" (leave a trio for that pair).
+ * The whole set is saved again through admin_pair_save_groups, which re-checks it.
+ */
+export async function editGroup(_: ActionState, fd: FormData): Promise<ActionState> {
+  const supabase = await adminClient();
+  const t = await getTranslations("pair");
+  const roundId = str(fd, "round_id");
+  const memberId = str(fd, "member_id");
+  const target = str(fd, "target");
+  if (!UUID.test(roundId) || !UUID.test(memberId)) return { ok: false, message: t("errorGeneric") };
+  const swap = target.startsWith("swap:") ? target.slice(5) : null;
+  const move = target.startsWith("move:") ? Number(target.slice(5)) : NaN;
+  if (!(swap && UUID.test(swap)) && !Number.isInteger(move)) return { ok: false, message: t("editPick") };
+  const data = await getPairAdminData(supabase);
+  const round = data.rounds.find((r) => r.id === roundId);
+  if (data.error || !round) return { ok: false, message: t("errorGeneric") };
+  if (round.status !== "draft") return { ok: false, message: t("errorPublished") };
+  const next = editGroups(
+    round.groups.map((g) => g.members),
+    memberId,
+    swap ? { swapWith: swap } : { moveTo: move },
+  );
+  if (!next) return { ok: false, message: t("editInvalid") };
+  const { error } = await supabase.rpc("admin_pair_save_groups", { p_round_id: roundId, p_groups: next });
+  if (error) return { ok: false, message: t("errorGeneric") };
+  refresh();
+  return { ok: true, message: t("editSaved") };
+}
+
+/**
+ * "All conversations happened" (Yair, 29.11), or take those marks off. Uses the per-conversation
+ * admin_pair_mark_group (no new database function): on = every conversation without a mark becomes
+ * met; off = every met mark comes off. Conversations marked missed are never touched.
+ */
+export async function markAll(_: ActionState, fd: FormData): Promise<ActionState> {
+  const supabase = await adminClient();
+  const t = await getTranslations("pair");
+  const roundId = str(fd, "round_id");
+  const on = str(fd, "on") === "1";
+  if (!UUID.test(roundId)) return { ok: false, message: t("errorGeneric") };
+  const data = await getPairAdminData(supabase);
+  const round = data.rounds.find((r) => r.id === roundId);
+  if (data.error || !round) return { ok: false, message: t("errorGeneric") };
+  if (round.status !== "published") return { ok: false, message: t("errorGeneric") };
+  const todo = round.groups.filter((g) => (on ? g.mark === null : g.mark === "met"));
+  const results = await Promise.all(
+    todo.map((g) => supabase.rpc("admin_pair_mark_group", { p_group_id: g.id, p_mark: on ? "met" : null })),
+  );
+  const done = results.filter((r) => !r.error).length;
+  refresh();
+  if (done < todo.length) return { ok: false, message: t("markAllPartial", { done, total: todo.length }) };
+  return { ok: true, message: t(on ? "markAllDone" : "markAllUndone", { n: done }) };
 }
 
 export async function deleteRound(_: ActionState, fd: FormData): Promise<ActionState> {
