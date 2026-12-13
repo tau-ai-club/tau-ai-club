@@ -9,7 +9,7 @@ import { daysSince, isNewLink, israelDay } from "@/lib/members/linkedin-new";
 import { getNow } from "@/lib/events";
 import { signPhotos } from "@/lib/members/photos";
 import { MembersEyebrow } from "@/components/members/members-eyebrow";
-import { MembersGrid, type GridCard, type GridLayout } from "@/components/members/members-grid";
+import { MembersGrid } from "@/components/members/members-grid";
 import { PixelIcon } from "@/components/home/pixel-icon";
 import { SharedTabsBar } from "@/components/shared/shared-tabs-server";
 
@@ -25,14 +25,10 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/members"
  * one view ② "המדף שלי"): everyone in the club except the viewer, each once, for signed-in members
  * only. The list comes from member_directory() (members-only in the database) plus the profile
  * fields members already see (bio, LinkedIn link). The meter, the two tabs and the marks are the
- * client island MembersShelf; the marks stay in the viewer's browser.
+ * client island MembersGrid (DECISIONS 13.12: square cards, a switch between "not connected" and "connected"); the marks stay in the viewer's browser.
  */
-export default async function MembersPage({ params, searchParams }: PageProps<"/[locale]/members">) {
+export default async function MembersPage({ params }: PageProps<"/[locale]/members">) {
   const { locale: l } = await params;
-  // Picture switch for the 13.12 round-2 mock (remove when one variant is chosen): ?card=wide|square&layout=stacked|toggle.
-  const sp = await searchParams;
-  const card: GridCard = sp.card === "wide" ? "wide" : "square";
-  const layout: GridLayout = sp.layout === "toggle" ? "toggle" : "stacked";
   const locale = l as Locale;
   setRequestLocale(locale);
   const viewer = await requireMember("/members");
@@ -68,7 +64,7 @@ export default async function MembersPage({ params, searchParams }: PageProps<"/
 
   return (
     <div className="relative isolate">
-      <div className={`mx-auto grid gap-6 ${card === "square" ? "max-w-4xl" : "max-w-site"} px-4 pt-10 pb-20 sm:px-8 lg:pt-14`} data-testid="members-directory">
+      <div className="mx-auto grid max-w-4xl gap-6 px-4 pt-10 pb-20 sm:px-8 lg:pt-14" data-testid="members-directory">
         <SharedTabsBar />
         <header className="grid gap-3">
           <MembersEyebrow />
@@ -88,7 +84,7 @@ export default async function MembersPage({ params, searchParams }: PageProps<"/
             {t("empty")}
           </p>
         ) : (
-          <MembersGrid viewerId={viewer.member.id} rows={rows} card={card} layout={layout} />
+          <MembersGrid viewerId={viewer.member.id} rows={rows} />
         )}
       </div>
     </div>

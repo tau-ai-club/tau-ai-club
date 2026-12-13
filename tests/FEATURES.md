@@ -33,7 +33,7 @@ Seeded people: **member** (the usual signed-in member), **member2**, **founder**
 | P10 | Toolbox item page | open a tool | three steps: copy, paste, try; source link with its real host; "not yet reviewed" note | ★★ | `feature: open a toolbox item (copy, paste, try, and where it comes from)` |
 | P11 | Speaker consent form (single-use link) | admin makes a speaker link (A18) → the speaker opens `/speaker/<token>` | consent form; after sending, the link no longer works | ★ | `feature: a speaker opens the private link, consents, and the admin sees it` |
 | P12 | Members area off ("coming soon") | open a members route while the area is switched off | calm "coming soon" page, nothing about members | ★ | existing: `tests/e2e/auth-off.spec.ts` |
-| P13 | Shared area hub (public) | header "אזור שיתופי" | cards for projects (soon), Toolbox (latest titles), initiatives, members; the sub-tab bar; a guest sees only this one header tab; a members-only tab leads to log-in | ★★★ | `feature: shared area hub (a guest sees the cards and one header tab)` |
+| P13 | Shared area hub (public) | header "אזור שיתופי" | cards for projects (soon), Toolbox (latest titles), initiatives; the sub-tab bar; a guest sees only this one header tab; a members-only tab leads to log-in | ★★★ | `feature: shared area hub (a guest sees the cards and one header tab)` |
 
 ## 2. Members
 
@@ -49,7 +49,7 @@ Seeded people: **member** (the usual signed-in member), **member2**, **founder**
 | M08 | Download a summary PDF | workshop → a PDF tile | the PDF downloads | ★★★ | `feature: download a summary PDF from a workshop` · existing: `tests/m3/file-tiles.spec.ts` |
 | M09 | Interactive lesson | workshop → the lesson tile | page with the lesson in a sandboxed frame; the quiz works; back link | ★★ | `feature: open an interactive lesson and play with it` · existing: `tests/m3/lessons.spec.ts` |
 | M10 | Members directory and profile | header "חברים" → a name | everyone except you; a profile with bio and LinkedIn; contact only if shared | ★★★ | `feature: the members directory (everyone but you) and a member's profile` · existing: `tests/m3/members-directory.spec.ts` |
-| M11 | Connect on LinkedIn | directory → new people first, dashed line, mark one done | marked person moves to "Marked" (kept in this browser), can be put back | ★★ | `feature: connect on LinkedIn (new people first, mark one done, it moves to Marked)` · existing: `tests/m3/members-linkedin.spec.ts` |
+| M11 | Members tab: connect on LinkedIn | header "אזור שיתופי" → "חברים" → new people first, mark one | square cards, 3 per row; marking moves the person from "לא מחוברים" to "מחוברים" (kept in this browser) and it can be put back; people without a LinkedIn link come last | ★★ | `feature: members tab (13.12): not connected / connected as square cards, marking moves a card, people without a link come last` |
 | M12 | Initiatives list | header "יוזמות" → filters | club vs members' initiatives; "mine" shows my proposals | ★★ | `feature: initiatives list with its filters (all, club, members', mine)` |
 | M13 | Join / leave an initiative | initiative page → "אני בפנים" | I'm in; everyone sees who is in, by name; leave works | ★★ | `feature: join an initiative, see who is in, and leave` |
 | M14 | Propose an initiative | "הצעת יוזמה" → form → send | waits for an admin; shows under "mine" with the sent note | ★★ | `feature: propose an initiative (waits for an admin, shows under Mine)` |

@@ -49,7 +49,7 @@ test.describe("source and helper", () => {
   });
 
   test("the marks stay in the viewer's browser: nothing is sent or stored on the server", () => {
-    const list = code("src/components/members/members-shelf.tsx");
+    const list = code("src/components/members/members-grid.tsx");
     const marks = code("src/components/members/linkedin-marks.ts");
     // Done marks and "not now" (03.12) live in this browser only, keyed by the viewer's member id.
     expect(marks).toMatch(/window\.localStorage\.getItem\(key\)/);
@@ -121,29 +121,35 @@ test.describe("source and helper", () => {
     expect(me).toMatch(/\{liNew\.length > 0 && \(\s*<LinkedinNewCard/);
     expect(me).toMatch(/getLinkedinMembers\(supabase, viewer\.member\.id\)/);
     // No "next" button (03.12): the list has no sticky "mark and open the next one" bar.
-    expect(code("src/components/members/members-shelf.tsx")).not.toMatch(/sticky|openNext|linkedinNext/);
+    expect(code("src/components/members/members-grid.tsx")).not.toMatch(/sticky|openNext|linkedinNext/);
   });
 
-  test("one members view: the squares meter, two tabs, each person once, a Profile button on every card", () => {
-    const shelf = code("src/components/members/members-shelf.tsx");
-    expect(shelf).toMatch(/data-testid="members-shelf"/);
-    expect(shelf).toMatch(/role="tablist"/);
-    expect(shelf).toMatch(/tabBtn\("go", t\("tabGo"\), todo\.length\)/);
-    expect(shelf).toMatch(/tabBtn\("mine", t\("tabMine"\), n\)/);
-    // Each person once: the "to connect" list is everyone with a link who is not marked; "mine" is the marked ones.
-    expect(shelf).toMatch(/const todo = withLink\.filter\(\(r\) => !isDone\(r\.id\)\)/);
-    expect(shelf).toMatch(/data-testid="shelf-profile"/);
-    expect(shelf).toMatch(/href=\{`\/members\/\$\{r\.id\}`\}/);
-    expect(shelf).toMatch(/data-testid="linkedin-new"/);
-    expect(shelf).toMatch(/data-testid="linkedin-none-new"/);
+  test("one members view (13.12): the squares meter, a switch between two square-card grids, each person once, a Profile button on every connected card, people without a link last", () => {
+    const grid = code("src/components/members/members-grid.tsx");
+    expect(grid).toMatch(/data-testid="members-grid"/);
+    expect(grid).toMatch(/role="tablist"/);
+    expect(grid).toMatch(/tabBtn\("todo", t\("gridNotConnected"\), todo\.length\)/);
+    expect(grid).toMatch(/tabBtn\("done", t\("gridConnected"\), n\)/);
+    // Square cards, 3 per row from a tablet up, 2 on a phone.
+    expect(grid).toMatch(/aspect-square/);
+    expect(grid).toMatch(/grid-cols-2 gap-3 sm:grid-cols-3/);
+    // Each person once: "not connected" is everyone with a link who is not marked; "connected" is the marked ones.
+    expect(grid).toMatch(/const todo = withLink\.filter\(\(r\) => !isDone\(r\.id\)\)/);
+    // People without a LinkedIn link come after everyone who can be marked.
+    expect(grid.indexOf("todo.map(todoCard)")).toBeGreaterThan(-1);
+    expect(grid.indexOf("noLink.map(noLinkCard)")).toBeGreaterThan(grid.indexOf("todo.map(todoCard)"));
+    expect(grid).toMatch(/data-testid="shelf-profile"/);
+    expect(grid).toMatch(/href=\{`\/members\/\$\{r\.id\}`\}/);
+    // No picture switch left from the 13.12 mock.
+    expect(code("src/app/[locale]/members/page.tsx")).not.toMatch(/searchParams|layout=|card=/);
     // Motion library + Phosphor, reduced motion respected.
-    expect(shelf).toMatch(/from "@phosphor-icons\/react"/);
-    expect(shelf).toMatch(/from "motion"/);
-    expect(shelf).toMatch(/prefers-reduced-motion: reduce/);
+    expect(grid).toMatch(/from "@phosphor-icons\/react"/);
+    expect(grid).toMatch(/from "motion"/);
+    expect(grid).toMatch(/prefers-reduced-motion: reduce/);
     expect(code("src/components/members/squares-meter.tsx")).toMatch(/prefers-reduced-motion: reduce/);
     const he = JSON.parse(read("messages/he.json"));
     const en = JSON.parse(read("messages/en.json"));
-    for (const k of ["linkedinAdded", "linkedinNoneNew", "linkedinNewTag", "linkedinNewChip", "linkedinNewMenu", "meterLabel", "meterCaption", "meterFull", "tabsLabel", "tabGo", "tabMine", "sectionNew", "sectionTodo", "sectionNoLink", "noneLeft", "shelfCallout", "mineEmpty", "profile", "unmarkSr", "shelfMarked", "shelfUnmarked"]) {
+    for (const k of ["linkedinAdded", "linkedinNoneNew", "linkedinNewTag", "linkedinNewChip", "linkedinNewMenu", "meterLabel", "meterCaption", "meterFull", "tabsLabel", "tabGo", "tabMine", "gridNotConnected", "gridConnected", "gridMarked", "gridUnmarked", "sectionNew", "sectionTodo", "sectionNoLink", "noneLeft", "shelfCallout", "mineEmpty", "profile", "unmarkSr", "shelfMarked", "shelfUnmarked"]) {
       expect(he.directory[k], k).toBeTruthy();
       expect(en.directory[k], k).toBeTruthy();
     }

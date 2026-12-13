@@ -128,7 +128,7 @@ test("feature: the members directory (everyone but you) and a member's profile",
   const w = await who();
   await page.goto("/members");
   await expect(page.getByTestId("members-directory")).toBeVisible();
-  await expect(page.getByTestId("members-shelf")).toBeVisible();
+  await expect(page.getByTestId("members-grid")).toBeVisible();
   await expect(page.getByRole("link", { name: w.personas.member2.name, exact: true }).first()).toBeVisible();
   await expect(page.getByRole("link", { name: w.personas.member.name, exact: true })).toHaveCount(0); // not yourself
   await shot(page, info, "members");
@@ -142,26 +142,37 @@ test("feature: the members directory (everyone but you) and a member's profile",
   await expect(page.getByTestId("member-contact")).toHaveCount(0);
 });
 
-test("feature: connect on LinkedIn (new people first, mark one done, it moves to Marked)", async ({ page }, info) => {
+test("feature: members tab (13.12): not connected / connected as square cards, marking moves a card, people without a link come last", async ({ page }, info) => {
   await page.goto("/members");
-  await expect(page.getByTestId("linkedin-new")).toBeVisible();
+  await expect(page.getByTestId("members-grid")).toBeVisible();
+  // List 1 "not connected": new people first, then the rest; then people with no LinkedIn link, profile only, LAST.
   const rows = page.getByTestId("linkedin-row");
   expect(await rows.count()).toBeGreaterThanOrEqual(5);
-  await expect(page.getByTestId("linkedin-old")).toBeVisible(); // the older ones sit below the dashed line
+  await expect(page.getByTestId("grid-tab-todo")).toHaveAttribute("aria-selected", "true");
+  await expect(rows.first()).toHaveAttribute("data-new", "true");
+  const order = await page.getByTestId("grid-panel-todo").locator('[data-testid="linkedin-row"], [data-testid="shelf-nolink-row"]').evaluateAll((els) => els.map((e) => e.getAttribute("data-testid")));
+  expect(order).toContain("shelf-nolink-row");
+  expect(order.lastIndexOf("linkedin-row")).toBeLessThan(order.indexOf("shelf-nolink-row")); // every card with a link comes before the first card without one
+  await expect(page.getByTestId("shelf-nolink-row").first().getByTestId("linkedin-open")).toHaveCount(0); // no LinkedIn button without a link
   const open = rows.first().getByTestId("linkedin-open");
   await expect(open).toHaveAttribute("href", expect.stringContaining("linkedin.com/in/"));
   await expect(open).toHaveAttribute("target", "_blank");
-  const before = await page.getByTestId("shelf-count-go").innerText();
+  // Marking one moves it from "not connected" to "connected" (kept in this browser), and it can be put back.
+  const before = Number((await page.getByTestId("grid-count-todo").innerText()).trim());
   const name = await rows.first().getByTestId("shelf-name").innerText();
   await rows.first().getByTestId("linkedin-done").click({ force: true }); // the box is a styled label
-  await expect(page.getByTestId("shelf-count-go")).not.toHaveText(before);
-  await expect(page.getByTestId("shelf-count-mine")).toHaveText(/1/);
-  await page.getByTestId("shelf-tab-mine").click();
-  await expect(page.getByTestId("shelf-panel-mine")).toContainText(name);
+  await expect(page.getByTestId("grid-count-todo")).toHaveText(String(before - 1));
+  await expect(page.getByTestId("grid-count-done")).toHaveText("1");
+  await expect(page.getByTestId("grid-panel-todo")).not.toContainText(name);
+  await page.getByTestId("grid-tab-done").click();
+  await expect(page.getByTestId("grid-panel-done")).toContainText(name);
+  await expect(page.getByTestId("grid-panel-done").getByTestId("shelf-card")).toHaveCount(1);
   await page.reload(); // kept in this browser
-  await page.getByTestId("shelf-tab-mine").click();
-  await expect(page.getByTestId("shelf-panel-mine")).toContainText(name);
-  await shot(page, info, "linkedin-marked");
-  await page.getByTestId("shelf-panel-mine").getByTestId("shelf-unmark").first().click(); // put it back
-  await expect(page.getByTestId("shelf-count-mine")).toHaveText(/0/);
+  await page.getByTestId("grid-tab-done").click();
+  await expect(page.getByTestId("grid-panel-done")).toContainText(name);
+  await shot(page, info, "members-connected");
+  await page.getByTestId("grid-panel-done").getByTestId("shelf-unmark").first().click(); // put it back
+  await expect(page.getByTestId("grid-count-done")).toHaveText("0");
+  await page.getByTestId("grid-tab-todo").click();
+  await expect(page.getByTestId("grid-panel-todo")).toContainText(name);
 });
