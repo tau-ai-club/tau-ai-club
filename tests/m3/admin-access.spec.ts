@@ -18,25 +18,28 @@ const files = (dir: string): string[] =>
     return statSync(path.join(root, p)).isDirectory() ? files(p) : /\.tsx?$/.test(f) ? [p] : [];
   });
 
-const A = (full: boolean, material: boolean, pair: boolean, attendance = full, photos = full, tools = full, feedback = full): AdminAccess => ({ full, material, pair, attendance, photos, tools, feedback, founder: false, board: false });
-const AREAS: AdminArea[] = ["full", "material", "pair", "attendance", "photos", "tools", "feedback", "any"];
+const A = (full: boolean, material: boolean, pair: boolean, attendance = full, photos = full, tools = full, feedback = full, attendanceEdit = false): AdminAccess => ({ full, material, pair, attendance, attendanceEdit, photos, tools, feedback, founder: false, board: false });
+const AREAS: AdminArea[] = ["full", "material", "pair", "attendance", "photos", "tools", "feedback", "any", "attendanceEdit"];
 
 test.describe("Admin access: areas", () => {
   test.skip(({ isMobile }) => isMobile, "pure check: desktop project only");
 
   test("allows(): full sees everything, a job only its own, nobody else anything", () => {
-    expect(AREAS.map((a) => allows(A(true, true, true), a))).toEqual([true, true, true, true, true, true, true, true]);
-    expect(AREAS.map((a) => allows(A(false, true, false), a))).toEqual([false, true, false, false, false, false, false, true]);
-    expect(AREAS.map((a) => allows(A(false, false, true), a))).toEqual([false, false, true, false, false, false, false, true]);
+    expect(AREAS.map((a) => allows(A(true, true, true), a))).toEqual([true, true, true, true, true, true, true, true, false]);
+    expect(AREAS.map((a) => allows(A(false, true, false), a))).toEqual([false, true, false, false, false, false, false, true, false]);
+    expect(AREAS.map((a) => allows(A(false, false, true), a))).toEqual([false, false, true, false, false, false, false, true, false]);
     // The attendance job (DECISIONS 02.12): attendance and nothing else.
-    expect(AREAS.map((a) => allows(A(false, false, false, true), a))).toEqual([false, false, false, true, false, false, false, true]);
+    expect(AREAS.map((a) => allows(A(false, false, false, true), a))).toEqual([false, false, false, true, false, false, false, true, false]);
     // The photos job (DECISIONS 03.12): photos and nothing else.
-    expect(AREAS.map((a) => allows(A(false, false, false, false, true), a))).toEqual([false, false, false, false, true, false, false, true]);
+    expect(AREAS.map((a) => allows(A(false, false, false, false, true), a))).toEqual([false, false, false, false, true, false, false, true, false]);
     // The tools job (DECISIONS 04.12): the Toolbox admin and nothing else.
-    expect(AREAS.map((a) => allows(A(false, false, false, false, false, true), a))).toEqual([false, false, false, false, false, true, false, true]);
+    expect(AREAS.map((a) => allows(A(false, false, false, false, false, true), a))).toEqual([false, false, false, false, false, true, false, true, false]);
     // The feedback job (DECISIONS 06.12): the anonymous feedback results and nothing else.
-    expect(AREAS.map((a) => allows(A(false, false, false, false, false, false, true), a))).toEqual([false, false, false, false, false, false, true, true]);
-    expect(AREAS.map((a) => allows(A(false, false, false), a))).toEqual([false, false, false, false, false, false, false, false]);
+    expect(AREAS.map((a) => allows(A(false, false, false, false, false, false, true), a))).toEqual([false, false, false, false, false, false, true, true, false]);
+    // The attendance EDITOR (DECISIONS 13.12): holds the job's edit right, which nothing else implies; even full access does not have it.
+    expect(AREAS.map((a) => allows(A(false, false, false, true, false, false, false, true), a))).toEqual([false, false, false, true, false, false, false, true, true]);
+    expect(allows(A(true, true, true), "attendanceEdit")).toBe(false);
+    expect(AREAS.map((a) => allows(A(false, false, false), a))).toEqual([false, false, false, false, false, false, false, false, false]);
   });
 
   test("the migration: full = founder or owner, jobs by member id, pAIr RPCs per job, no owner API", () => {
@@ -92,7 +95,9 @@ test.describe("Admin access: areas", () => {
         ? '"material"'
         : rel.startsWith("pair/")
           ? '"pair"'
-          : rel.startsWith("attendance/") || rel === "events/attendance-actions.ts"
+          : rel === "events/attendance-actions.ts"
+            ? '"attendanceEdit"' // uploads and Luma links: the editor only (13.12)
+            : rel.startsWith("attendance/")
             ? '"attendance"'
             : rel.startsWith("photos/")
               ? '"photos"'
@@ -103,7 +108,7 @@ test.describe("Admin access: areas", () => {
         const args = g[1];
         if (rel === "page.tsx") expect(args, rel).toBe('"/admin", "any"');
         else if (want) expect(args.endsWith(want), `${rel}: ${g[0]}`).toBe(true);
-        else expect(/"(material|pair|attendance|photos|any)"/.test(args), `${rel}: ${g[0]} must be full access`).toBe(false);
+        else expect(/"(material|pair|attendance|attendanceEdit|photos|any)"/.test(args), `${rel}: ${g[0]} must be full access`).toBe(false);
       }
     }
   });

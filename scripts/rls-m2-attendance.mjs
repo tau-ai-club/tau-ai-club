@@ -44,6 +44,11 @@ export async function runAttendanceChecks(db, check) {
   const bob = await member(P.bob.email);
   await db.query("insert into public.member_emails (email, member_id, is_primary) values ('alice.personal@gmail.test', $1, false)", [alice]);
 
+  // Since 13.12 only the attendance job edits (20261213120000_attendance_editor.sql): this script's admin holds it
+  // until the end; rls-attendance-job.mjs tests that founders and the owner without it are refused.
+  const adminMemberId = await member(P.admin.email);
+  await db.query("insert into public.admin_jobs (member_id, job) values ($1, 'attendance')", [adminMemberId]);
+
   const rows = [
     { email: "ALICE.personal@gmail.test", going: true, checked_in: true, checked_in_at: "2026-11-11T16:05:00Z" }, // secondary email, other case
     { email: "alice@club.test", going: true, checked_in: false, checked_in_at: null }, // same member again
@@ -309,6 +314,8 @@ export async function runAttendanceChecks(db, check) {
   check(denied(upd) || upd.affected === 0, "[alice] cannot change attendance");
   const del = await as("admin", "delete from public.attendance");
   check(denied(del) || del.affected === 0, "even an admin cannot delete attendance directly");
+
+  await db.query("delete from public.admin_jobs where member_id = $1 and job::text = 'attendance'", [adminMemberId]);
 
   // ---- 21. cleanup cascades ----------------------------------------------------
   await db.query("delete from public.events where id = any($1)", [[past, future]]);

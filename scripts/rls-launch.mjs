@@ -8,6 +8,7 @@ const P = {
   carol: { id: "00000000-0000-4000-8000-0000000000c3", email: "carol@club.test" },
   dave: { id: "00000000-0000-4000-8000-0000000000d4", email: "dave@club.test" },
   outsider: { id: "00000000-0000-4000-8000-00000000000d", email: "outsider@gmail.test" }, // from rls-m2.mjs
+  admin: { id: "00000000-0000-4000-8000-00000000000a", email: "admin@club.test" }, // the site owner, from rls-m2.mjs
 };
 
 export async function runLaunchChecks(db, check) {
@@ -209,6 +210,41 @@ export async function runLaunchChecks(db, check) {
     }
     check(JSON.stringify(await saved()) === JSON.stringify(["ai", "hiking"]), "refused interest saves change nothing");
     check(denied(await as("carol", "update public.profiles set interests = array['a,b'] where member_id = $1", [carol])) || (await saved()).join() === "ai,hiking", "a direct write of a bad interest does not stick");
+  }
+
+  // ---- L8c. attendance: one editor, everyone else only looks (DECISIONS 13.12) ------------------
+  {
+    const cohortId = (await db.query("select id from public.cohorts limit 1")).rows[0].id;
+    const ev = (
+      await db.query(
+        `insert into public.events (slug, cohort_id, title_he, title_en, starts_at, ends_at, status)
+         values ('att-edit-launch', $1, 'מפגש', 'Meetup', now() - interval '3 days', now() - interval '3 days' + interval '2 hours', 'published') returning id`,
+        [cohortId],
+      )
+    ).rows[0].id;
+    const IMPORT = "select public.admin_import_attendance($1, $2::jsonb, $3)";
+    const rows = JSON.stringify([{ email: P.dave.email, going: true, checked_in: true, checked_in_at: "2026-12-01T18:00:00Z" }]);
+    const LINK = "select public.attendance_link_luma_email($1, $2)";
+    // Before anyone holds the job, nobody edits: not a member, not the owner.
+    for (const who of ["carol", "dave", "admin", "outsider", "guest"]) {
+      check(denied(await as(who, IMPORT, [ev, rows, true])), `[${who}] cannot save an attendance import without the editor job`);
+      check(denied(await as(who, LINK, ["x@luma.test", dave])), `[${who}] cannot link a Luma address without the editor job`);
+    }
+    check(!(await as("admin", "select * from public.my_admin_access()")).rows?.[0]?.attendance_edit, "[owner] my_admin_access: attendance_edit is false");
+    // Carol gets the job (a plain row; moving the editor later is one insert and one delete).
+    await db.query("insert into public.admin_jobs (member_id, job) values ($1, 'attendance')", [carol]);
+    check((await as("carol", "select * from public.my_admin_access()")).rows?.[0]?.attendance_edit === true, "[carol] with the job: my_admin_access says attendance_edit");
+    check(!denied(await as("carol", IMPORT, [ev, rows, true])), "[carol] with the job saves an attendance import");
+    check(!denied(await as("carol", LINK, ["dave.luma@luma.test", dave])), "[carol] with the job links a Luma address");
+    check(!denied(await as("carol", "select public.attendance_unlink_luma_email('dave.luma@luma.test')")), "[carol] with the job undoes her link");
+    // Everyone else still cannot, and the owner still sees.
+    check(denied(await as("dave", IMPORT, [ev, rows, true])), "[dave] still cannot save an import while carol holds the job");
+    check(denied(await as("admin", IMPORT, [ev, rows, true])), "[owner] still cannot save an import while carol holds the job");
+    check(!denied(await as("admin", "select * from public.attendance")), "[owner] still reads attendance");
+    // Taking the job away takes the edit right away.
+    await db.query("delete from public.admin_jobs where member_id = $1 and job::text = 'attendance'", [carol]);
+    check(denied(await as("carol", IMPORT, [ev, rows, true])), "[carol] cannot save an import once the job is taken back");
+    await db.query("delete from public.events where id = $1", [ev]);
   }
 
   // ---- L9. email_on_club_list(): server only (secret key) ---------------------------------

@@ -84,7 +84,7 @@ export async function runAttendanceJobChecks(db, check) {
 
   // ---- what the holder gets -----------------------------------------------------------------------
   const acc = (await as("ava", "select * from public.my_admin_access()")).rows?.[0] ?? {};
-  check(acc.attendance === true && !acc.full_access && !acc.material && !acc.pair && !acc.founder && !acc.board, L("my_admin_access: attendance only"));
+  check(acc.attendance === true && acc.attendance_edit === true && !acc.full_access && !acc.material && !acc.pair && !acc.founder && !acc.board, L("my_admin_access: attendance only"));
   check(!none(await as("ava", "select id from public.events where id = $1", [draft])), L("reads every event, drafts too"));
   const mem = await as("ava", "select * from public.members");
   check(ok(mem) && mem.rows.some((r) => r.id === nim) && !JSON.stringify(mem.rows).includes("@"), L("reads active members' names, no emails"));
@@ -126,8 +126,18 @@ export async function runAttendanceJobChecks(db, check) {
     check(err(await as(who, "select public.attendance_link_luma_email($1, $2)", ["y@luma.test", nim])), L(`${who} can't link a Luma address`));
     if (who !== "mia") check(none(await as(who, "select * from public.events where id = $1", [draft])), L(`${who} sees no draft event`));
   }
-  check(ok(await as("admin", IMPORT, [draft, rows, false])), L("the site owner still runs the import"));
-  check(ok(await as("fay", IMPORT, [draft, rows, false])), L("a founder still runs the import"));
+  // DECISIONS 13.12: founders and the owner only LOOK; the edit right is the job (20261213120000_attendance_editor.sql).
+  for (const who of ["admin", "fay"]) {
+    const w = who === "admin" ? "the site owner" : "a founder";
+    check(err(await as(who, IMPORT, [draft, rows, false])), L(`${w} can't preview an import`));
+    check(err(await as(who, IMPORT, [draft, rows, true])), L(`${w} can't save an import`));
+    check(err(await as(who, "select public.attendance_link_luma_email($1, $2)", ["y@luma.test", nim])), L(`${w} can't link a Luma address`));
+    check(err(await as(who, "select public.attendance_unlink_luma_email('stranger@luma.test')")), L(`${w} can't undo a Luma link`));
+    check(ok(await as(who, "select * from public.attendance")) && ok(await as(who, "select * from public.attendance_imports")), L(`${w} still reads attendance and import summaries`));
+    const a = (await as(who, "select * from public.my_admin_access()")).rows?.[0] ?? {};
+    check(a.attendance === true && a.attendance_edit === false, L(`${w}: my_admin_access says see yes, edit no`));
+    check(denied(await as(who, "insert into public.attendance (event_id, member_id, status) values ($1, $2, 'checked_in')", [draft, ava])), L(`${w} can't write attendance directly`));
+  }
 
   // ---- taking the job back -----------------------------------------------------------------------------
   check(ok(await as("admin", "select public.admin_set_job($1, 'attendance', false)", [ava])), L("the owner takes the job back"));

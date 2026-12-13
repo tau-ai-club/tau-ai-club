@@ -101,7 +101,8 @@ test("feature: manage club members (add by name and email, then remove)", async 
   await expect(page.getByTestId("member-row").filter({ hasText: name })).toHaveCount(0);
 });
 
-test("feature: import attendance from a Luma CSV (preview, then save) and see it in the season table", async ({ page }, info) => {
+test("feature: import attendance from a Luma CSV (preview, then save) and see it in the season table", async ({ page, context }, info) => {
+  await signIn(context, "founder2"); // the attendance editor (DECISIONS 13.12): the other founder only looks (attendance-editor.spec.ts)
   const w = await who();
   const csv = [
     "name,email,approval_status,checked_in_at",

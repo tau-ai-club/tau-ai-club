@@ -5,6 +5,7 @@ import type { Locale } from "@/i18n/routing";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getEventAttendance, uploadCounts, uploadPhase, uploadTimes } from "@/lib/attendance/data";
 import { getNow } from "@/lib/events";
+import { getAdminAccess } from "@/lib/auth/viewer";
 import { formatShortDate } from "@/lib/event-format";
 import { hintClass, panelClass, panelTitle } from "@/components/admin/styles";
 import { cn } from "@/lib/utils";
@@ -16,7 +17,7 @@ type Client = SupabaseClient;
 
 /** "Attendance from Luma" on an event's admin page: the numbers, who came, and the CSV upload. */
 export async function AttendancePanel({ supabase, eventId, endsAt }: { supabase: Client; eventId: string; endsAt: string }) {
-  const [t, locale] = await Promise.all([getTranslations("attendance"), getLocale() as Promise<Locale>]);
+  const [t, locale, access] = await Promise.all([getTranslations("attendance"), getLocale() as Promise<Locale>, getAdminAccess()]);
   const { info, members } = await getEventAttendance(supabase, eventId);
   // The session's two uploads (DECISIONS 25.11): which one it's waiting for, and when each was done.
   const phase = uploadPhase({ ends_at: endsAt }, getNow().toISOString());
@@ -97,9 +98,12 @@ export async function AttendancePanel({ supabase, eventId, endsAt }: { supabase:
         </p>
       )}
 
-      <div className="border-t border-border pt-4">
-        <AttendanceImport eventId={eventId} phase={phase} />
-      </div>
+      {/* Only the attendance editor uploads (13.12); founders and the owner see the numbers read-only. */}
+      {access.attendanceEdit && (
+        <div className="border-t border-border pt-4">
+          <AttendanceImport eventId={eventId} phase={phase} />
+        </div>
+      )}
     </section>
   );
 }

@@ -48,7 +48,9 @@ export async function seed(db) {
   await db.query("insert into auth.users (id, email, email_confirmed_at) values ($1, $2, now())", [authId.outsider, OUTSIDER.email]);
   await db.query("insert into public.founders (member_id) values ($1), ($2)", [ids.founder, ids.founder2]);
   await db.query("insert into public.site_owners (member_id) values ($1)", [ids.owner]);
-  await db.query("insert into public.admin_jobs (member_id, job) values ($1, 'pair'), ($2, 'material'), ($3, 'feedback')", [ids.pair, ids.material, ids.feedbackjob]);
+  await db.query("insert into public.admin_jobs (member_id, job) values ($1, 'pair'), ($2, 'material'), ($3, 'feedback'), ($4, 'attendance')", [ids.pair, ids.material, ids.feedbackjob, ids.founder2]);
+  // DECISIONS 13.12: only ONE person edits attendance (uploads, Luma links): here the second founder holds the 'attendance' job.
+  // The other founder and the owner only look.
 
   // profiles for the viewer and a second member (the directory, the profile page, /me)
   const bio = { member: "בונה פרויקטים עם AI, אוהב קפה ודאטה.", member2: "מפתחת פרונטאנד שלומדת לבנות סוכנים." };
@@ -82,7 +84,7 @@ export async function seed(db) {
   // attendance: the viewer came to the first workshop (a Luma import, as an admin does it); the fakes registered for the second
   for (const id of fakeIds) await db.query("insert into public.attendance (event_id, member_id, status) values ($1, $2, 'registered')", [ev, id]);
 
-  await as("founder", async () => db.query("select public.admin_import_attendance($1, $2::jsonb, true)", [pastEv, JSON.stringify([{ email: PERSONAS.member.email, going: true, checked_in: true }, { email: PERSONAS.member2.email, going: true, checked_in: false }])]));
+  await as("founder2", async () => db.query("select public.admin_import_attendance($1, $2::jsonb, true)", [pastEv, JSON.stringify([{ email: PERSONAS.member.email, going: true, checked_in: true }, { email: PERSONAS.member2.email, going: true, checked_in: false }])]));
   // files: a PDF and an interactive lesson on the second workshop (objects live in the shim's in-memory storage)
   const storage = new Map();
   const pdfPath = "zero-to-hero-2/sample-summary.pdf", lessonPath = "zero-to-hero-2/prompt-lesson.html";

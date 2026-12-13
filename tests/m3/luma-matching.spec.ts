@@ -36,7 +36,7 @@ test.describe("matching Luma emails to members", () => {
     const link = action.slice(action.indexOf("export async function linkLumaEmail"));
     // Founders, the owner and the attendance job (DECISIONS 02.12), through one RPC that checks by
     // match key; the job can't touch member_luma_emails or admin_email_owner directly.
-    expect(link).toMatch(/await adminClient\("attendance"\)/);
+    expect(link).toMatch(/await adminClient\("attendanceEdit"\)/);
     expect(link).toMatch(/rpc\("attendance_link_luma_email", \{ p_email: email, p_member: memberId \}\)/);
     expect(link).not.toMatch(/member_luma_emails"\)|admin_email_owner/);
     expect(link).not.toMatch(/\.from\("member_emails"\)\.(insert|upsert|update)/);
