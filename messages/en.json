@@ -1170,7 +1170,11 @@
     "profile": "Profile",
     "unmarkSr": "Unmark {name}",
     "shelfMarked": "Marked {name}: moved to “My connections”",
-    "shelfUnmarked": "Unmarked {name}: back in “To connect”"
+    "shelfUnmarked": "Unmarked {name}: back in “To connect”",
+    "gridNotConnected": "Not connected",
+    "gridConnected": "Connected",
+    "gridMarked": "Marked {name}: moved to “Connected”",
+    "gridUnmarked": "Unmarked {name}: back in “Not connected”"
   },
   "stalePage": {
     "title": "This page is out of date.",

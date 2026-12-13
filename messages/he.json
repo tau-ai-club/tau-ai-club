@@ -1170,7 +1170,11 @@
     "profile": "פרופיל",
     "unmarkSr": "ביטול הסימון של {name}",
     "shelfMarked": "סימנתם את {name}: עבר ל״החברים שלי״",
-    "shelfUnmarked": "ביטלתם את הסימון של {name}: חזר ל״להתחבר״"
+    "shelfUnmarked": "ביטלתם את הסימון של {name}: חזר ל״להתחבר״",
+    "gridNotConnected": "לא מחוברים",
+    "gridConnected": "מחוברים",
+    "gridMarked": "סימנתם את {name}: עבר ל״מחוברים״",
+    "gridUnmarked": "ביטלתם את הסימון של {name}: חזר ל״לא מחוברים״"
   },
   "stalePage": {
     "title": "הדף לא מעודכן.",
