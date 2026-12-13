@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { ArrowLeft, ArrowRight, Check, Megaphone, Shuffle, Sparkles, TriangleAlert, Undo2, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Megaphone, MonitorPlay, Shuffle, Sparkles, TriangleAlert, Undo2, X } from "lucide-react";
 import { Link } from "@/components/pair/site-nav";
 import { TIME_ZONE, type Locale, formatShortDate, loc, ActionForm, AdminHeader, dangerBtn, hintClass, panelClass, panelTitle, smallBtn, BidiText, MemberAvatar, ProfileSubline, cn } from "@/components/pair/site-ui";
 import { requireAdmin, createClient, signPhotos } from "@/lib/pair/site";
 import { getPairAdminData, UUID, type PairEvent, type PairPerson } from "@/lib/pair/data";
 import { groupState, history, pairKey, repeatCount } from "@/lib/pair/match";
 import { groupCommon } from "@/lib/pair/common";
+import { canShow } from "@/lib/pair/show";
 import { CommonChips, GroupStateChip, PairChip, PairNum } from "@/components/pair/pair-bits";
 import { PeoplePicker } from "@/components/pair/people-picker";
 import { CopyTextButton } from "@/components/pair/copy-text-button";
@@ -169,6 +170,12 @@ export default async function AdminPairRoundPage({ params }: PageProps<"/[locale
                   {groups.length ? t("regenerate") : t("generate")}
                 </button>
               </ActionForm>
+            )}
+            {canShow(round) && (
+              <Link href={`/admin/pair/${event.id}/show`} className={smallBtn} data-testid="pair-show-link">
+                <MonitorPlay aria-hidden />
+                {t("showButton")}
+              </Link>
             )}
             {groups.length > 0 && <CopyTextButton text={copyText} labels={{ copy: t("copy"), copied: t("copied"), manual: t("copyManual") }} />}
             {groups.length > 0 && (
