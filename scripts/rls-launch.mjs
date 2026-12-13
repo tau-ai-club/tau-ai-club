@@ -189,6 +189,28 @@ export async function runLaunchChecks(db, check) {
     check(denied(await as("guest", "select public.save_my_profile('x', null, null, null, null, null, '{}'::jsonb, null, null, false, false)")), "[guest] cannot save a profile");
   }
 
+  // ---- L8b. interests: only the fixed list, at most 5 (security M1, 13.12) ----------------
+  {
+    const withInterests = (arr) =>
+      as("carol", "select public.save_my_profile('Carol Member', null, 'Engineering', 'Prog', null, null, '{}'::jsonb, '050-111-2222', 'carol@x.test', false, false, $1::text[])", [arr]);
+    const saved = async () => (await db.query("select interests from public.profiles where member_id = $1", [carol])).rows[0].interests;
+    check(!denied(await withInterests(["ai", "hiking", "ai"])), "[carol] saves interests from the list (a repeat is dropped)");
+    check(JSON.stringify(await saved()) === JSON.stringify(["ai", "hiking"]), "the saved interests are the listed keys, in order");
+    for (const [label, arr] of [
+      ["'a,b'", ["a,b"]],
+      ["an empty string", [""]],
+      ["a NULL item", [null]],
+      ["a key that is not on the list", ["not-on-the-list"]],
+      ["6 keys", ["ai", "coding", "chess", "coffee", "books", "yoga"]],
+      ["a 10,000-character key", ["a".repeat(10000)]],
+      ["a listed key with a comma glued on", ["ai,coding"]],
+    ]) {
+      check(denied(await withInterests(arr)), `[carol] interests with ${label} are refused by the database`);
+    }
+    check(JSON.stringify(await saved()) === JSON.stringify(["ai", "hiking"]), "refused interest saves change nothing");
+    check(denied(await as("carol", "update public.profiles set interests = array['a,b'] where member_id = $1", [carol])) || (await saved()).join() === "ai,hiking", "a direct write of a bad interest does not stick");
+  }
+
   // ---- L9. email_on_club_list(): server only (secret key) ---------------------------------
   {
     check(denied(await as("guest", "select public.email_on_club_list('carol@club.test')")), "[guest] cannot probe the allowlist");

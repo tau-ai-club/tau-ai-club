@@ -12,11 +12,19 @@ type Person = { id: string; full_name: string };
 export function PairMatrix({
   people,
   count,
+  same = () => false,
   labels,
 }: {
   people: Person[];
   count: (a: string, b: string) => number;
-  labels: { caption: string; cell: (a: string, b: string, n: number) => string; cellNot: (a: string, b: string) => string };
+  /** Same program and year, counted as met without a chat (Yair, 29.11): shown as "=". */
+  same?: (a: string, b: string) => boolean;
+  labels: {
+    caption: string;
+    cell: (a: string, b: string, n: number) => string;
+    cellNot: (a: string, b: string) => string;
+    cellSame?: (a: string, b: string) => string;
+  };
 }) {
   const first = (n: string) => n.split(/\s+/)[0];
   const stickyCell = "sticky start-0 z-10 border-b border-border bg-bg [background-image:linear-gradient(var(--surface),var(--surface))]";
@@ -42,11 +50,20 @@ export function PairMatrix({
               </th>
               {people.map((c) => {
                 if (r.id === c.id) return <td key={c.id} className="border-b border-border bg-bg-deep" aria-hidden />;
-                const k = count(r.id, c.id);
-                const label = k ? labels.cell(r.full_name, c.full_name, k) : labels.cellNot(r.full_name, c.full_name);
+                const eq = same(r.id, c.id);
+                const k = eq ? 0 : count(r.id, c.id);
+                const label = eq
+                  ? (labels.cellSame ?? labels.cellNot)(r.full_name, c.full_name)
+                  : k
+                    ? labels.cell(r.full_name, c.full_name, k)
+                    : labels.cellNot(r.full_name, c.full_name);
                 return (
-                  <td key={c.id} title={label} className={cn("border-b border-border px-2 py-2 text-center font-mono", k > 1 ? "bg-brand-purple text-on-purple" : k ? "bg-brand-purple/25 text-fg" : "")}>
-                    <span aria-hidden>{k > 1 ? k : k ? "✓" : ""}</span>
+                  <td
+                    key={c.id}
+                    title={label}
+                    className={cn("border-b border-border px-2 py-2 text-center font-mono", k > 1 ? "bg-brand-purple text-on-purple" : k ? "bg-brand-purple/25 text-fg" : eq ? "bg-surface text-fg-muted" : "")}
+                  >
+                    <span aria-hidden>{eq ? "=" : k > 1 ? k : k ? "✓" : ""}</span>
                     <span className="sr-only">{label}</span>
                   </td>
                 );

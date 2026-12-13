@@ -52,7 +52,7 @@
     { "path": "/admin/attendance", "as": "founder", "knownFail": "night-06-12/short-words-proposals.md#admin-attendance" },
     { "path": "/admin/content", "as": "founder", "knownFail": "night-06-12/short-words-proposals.md#admin-content" },
     { "path": "/admin/pair", "as": "founder", "knownFail": "night-06-12/short-words-proposals.md#admin-pair" },
-    { "path": "/admin/pair/matrix", "as": "founder" },
+    { "path": "/admin/pair/matrix", "as": "founder", "knownFail": "yair-prs-13-12: PR 5 adds the = same-degree legend to the matrix text (19 words); the cut waits for a yes" },
     { "path": "/admin/initiatives", "as": "founder", "knownFail": "night-06-12/short-words-proposals.md#admin-initiatives" },
     { "path": "/admin/toolbox", "as": "founder", "knownFail": "night-06-12/short-words-proposals.md#admin-toolbox", "knownFailOn": ["desktop"] },
     { "path": "/admin/photos", "as": "founder", "knownFail": "night-06-12/short-words-proposals.md#admin-photos" },

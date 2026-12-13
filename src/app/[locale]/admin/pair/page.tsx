@@ -6,6 +6,7 @@ import { TIME_ZONE, type Locale, formatShortDate, loc, AdminHeader, hintClass, p
 import { requireAdmin, createClient, currentCohort, signPhotos } from "@/lib/pair/site";
 import { getPairAdminData, getSeasonEvents } from "@/lib/pair/data";
 import { groupState, history, pairKey } from "@/lib/pair/match";
+import { sameDegreeOf } from "@/lib/pair/degree";
 import { PairChip } from "@/components/pair/pair-bits";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/admin/pair">): Promise<Metadata> {
@@ -36,8 +37,11 @@ export default async function AdminPairPage({ params }: PageProps<"/[locale]/adm
   const hist = history(rounds);
   const active = [...persons.values()];
   const total = (active.length * (active.length - 1)) / 2;
+  // Same program and year count as having met (Yair, 29.11).
+  const sameDegree = sameDegreeOf(persons);
   let met = 0;
-  for (let i = 0; i < active.length; i++) for (let j = i + 1; j < active.length; j++) if (hist.counts.get(pairKey(active[i].id, active[j].id))) met++;
+  for (let i = 0; i < active.length; i++)
+    for (let j = i + 1; j < active.length; j++) if (hist.counts.get(pairKey(active[i].id, active[j].id)) || sameDegree(active[i].id, active[j].id)) met++;
   const pct = total ? Math.round((met / total) * 100) : 0;
 
   // Latest confirmations (pAIr's "updates from members").

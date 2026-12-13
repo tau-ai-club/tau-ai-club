@@ -13,6 +13,7 @@ import { raisedPanelClass, smallBtn } from "@/components/admin/styles";
 import { MemberAvatar } from "@/components/members/member-avatar";
 import { ProfileSubline } from "@/components/members/profile-subline";
 import { MembersEyebrow } from "@/components/members/members-eyebrow";
+import { InterestChips } from "@/components/members/interest-chips";
 import { cn } from "@/lib/utils";
 
 // Members only: no member's name goes into the title or any metadata.
@@ -66,6 +67,7 @@ export default async function MemberPage({ params }: PageProps<"/[locale]/member
           ) : (
             <p className="mt-3 text-fg-subtle">{t("noBio")}</p>
           )}
+          <InterestChips keys={profile.interests} locale={locale} className="mt-4" />
         </section>
 
         {(links.length > 0 || contact) && (

@@ -15,6 +15,8 @@ export type MemberProfile = {
   bio_en: string | null;
   links: ProfileLinks;
   is_self: boolean;
+  /** Keys from src/lib/members/interests.ts, up to 5. */
+  interests?: string[];
 };
 
 /** One member's profile through member_profile(): members only, no emails or role. */
