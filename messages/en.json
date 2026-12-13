@@ -998,7 +998,7 @@
     "deleteHint": "Deletes this meetup's list, chats and confirmations. The meetup itself stays.",
     "deleteConfirm": "Delete this meetup's pairing? This can't be undone.",
     "matrixTitle": "Who met who",
-    "matrixBody": "Only confirmed chats count (by one of them, or by hand). ✓ = once, a number = more, = = same degree and year (counted as met).",
+    "matrixBody": "Only confirmed chats count (by one of the pair, or marked by hand). ✓ = met once, a number = more than once, = = same degree and year (counted as having met).",
     "matrixEmpty": "You need at least 2 active members.",
     "matrixCaption": "Who met who: members against members",
     "matrixCell": "{a} and {b}: {n, plural, one {met once} other {met # times}}",
