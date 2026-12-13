@@ -5,7 +5,7 @@ Keep this file current: whoever adds a service or env var updates it in the same
 
 ## 0. Current state (13.12.2026, manager)
 
-- **Release waiting for push:** Yair's PRs #5 (pAIr same degree + hand edits), #6 (projection screen), #7 (profile interests), with security fixes M1 + N1; matrix legend = Yair's text (his pick). Merged locally on `playbook-adopt` = `launch/members` (d40fa71, then ba70534 for .applied). **Not pushed.** main = b0980ed live.
+- **Release waiting for push:** Yair's PRs #5 (pAIr same degree + hand edits), #6 (projection screen), #7 (profile interests), with security fixes M1 + N1; matrix legend = Yair's text (his pick). Merged locally on `playbook-adopt` = `launch/members` (d40fa71, then ba70534 for .applied). **LIVE 13.12** main = 094ea85.
 - **Prod DB already has it:** `20261210120000_profile_interests.sql` applied 13.12 by me (his OK), verified; security post-apply check OK; in `.applied`.
 - **Running:** full `npm run check` in background, output at scratchpad `release-check4.txt`.
 - **Next:** check PASS → ask his push OK → push → live check (profile interests save, member page chips, /admin/pair, projection screen) → tell Yair it's in.
