@@ -14,9 +14,6 @@ import { createClient } from "@/lib/supabase/server";
 import { getProjects, signProjectMedia } from "@/lib/projects/data";
 import { ProjectCard } from "@/components/projects/project-card";
 import { getInitiatives } from "@/lib/initiatives";
-import { getMembersShelf } from "@/lib/members/linkedin";
-import { isNewLink, israelDay } from "@/lib/members/linkedin-new";
-import { signPhotos } from "@/lib/members/photos";
 import { ContentIntro, Eyebrow } from "@/components/content/content-bits";
 import { PixelIcon } from "@/components/home/pixel-icon";
 import { SharedTabsBar } from "@/components/shared/shared-tabs-server";
@@ -48,12 +45,10 @@ export default async function SharedAreaPage({ params }: PageProps<"/[locale]/sh
   const locale = lc as Locale;
   setRequestLocale(locale);
   if (!authEnabled()) notFound();
-  const [t, tb, ti, td, tp, viewer] = await Promise.all([
+  const [t, tb, ti, viewer] = await Promise.all([
     getTranslations("shared"),
     getTranslations("toolbox"),
     getTranslations("initiatives"),
-    getTranslations("directory"),
-    getTranslations("profile"),
     getViewer(),
   ]);
   const isMember = viewer.kind === "member";
@@ -63,9 +58,6 @@ export default async function SharedAreaPage({ params }: PageProps<"/[locale]/sh
   const projects = supabase ? ((await getProjects(supabase)) ?? []) : [];
   const media = supabase && projects.length ? await signProjectMedia(supabase, projects.slice(0, SHELF_MAX)) : { covers: new Map<string, string>(), photos: new Map<string, string>() };
   const initiatives = supabase ? ((await getInitiatives(supabase)) ?? []).filter((i) => i.status === "published") : [];
-  const roster = supabase && isMember ? ((await getMembersShelf(supabase, viewer.member.id)) ?? []) : [];
-  const photos = supabase && roster.length ? await signPhotos(supabase, roster.slice(0, SHELF_MAX).map((m) => m.photo_url)) : new Map<string, string>();
-  const today = israelDay(now);
 
   const locked = (
     <li key="locked">
@@ -85,7 +77,7 @@ export default async function SharedAreaPage({ params }: PageProps<"/[locale]/sh
       </div>
     </li>
   );
-  const glyph = (g: "proj" | "tool" | "ini" | "people") => <PixelIcon glyph={g} className="h-6 w-auto" />;
+  const glyph = (g: "proj" | "tool" | "ini") => <PixelIcon glyph={g} className="h-6 w-auto" />;
 
   return (
     <div className="relative isolate">
@@ -94,38 +86,6 @@ export default async function SharedAreaPage({ params }: PageProps<"/[locale]/sh
         <SharedTabsBar />
 
         <div className="grid grid-cols-[minmax(0,1fr)] gap-12">
-          <Shelf id="members" title={td("nav")} count={isMember ? roster.length : null} icon={glyph("people")} allHref="/members">
-            {!isMember
-              ? locked
-              : roster.length === 0
-                ? empty
-                : roster.slice(0, SHELF_MAX).map((m) => {
-                    const fresh = !!m.linkedin && isNewLink(m.added_on, today);
-                    const src = m.photo_url ? photos.get(m.photo_url) : null;
-                    return (
-                      <li key={m.id}>
-                        <div className={`${cardCls} items-center text-center`} data-testid="shelf-member">
-                          {src ? (
-                            // eslint-disable-next-line @next/next/no-img-element -- a short-lived signed URL, same as the directory
-                            <img src={src} alt="" className="size-20 rounded-full object-cover" />
-                          ) : (
-                            <span aria-hidden className="inline-flex size-20 items-center justify-center rounded-full bg-brand-purple/30 text-3xl font-bold text-fg">
-                              {m.full_name.charAt(0)}
-                            </span>
-                          )}
-                          <h3 className="text-lg font-bold text-fg">
-                            <Link href={`/members/${m.id}`} prefetch={false} className="rounded-sm after:absolute after:inset-0 hover:text-brand-purple-softer">
-                              <bdi>{m.full_name}</bdi>
-                            </Link>
-                          </h3>
-                          <p className="text-sm text-fg-muted">{[m.year ? tp("yearN", { n: m.year }) : null, m.faculty].filter(Boolean).join(" · ")}</p>
-                          {fresh && <span className="rounded-full bg-brand-purple px-2.5 py-0.5 text-xs font-semibold text-fg">{t("newOnLinkedin")}</span>}
-                        </div>
-                      </li>
-                    );
-                  })}
-          </Shelf>
-
           <Shelf id="initiatives" title={ti("nav")} count={isMember ? initiatives.length : null} icon={glyph("ini")} allHref="/initiatives">
             {!isMember
               ? locked

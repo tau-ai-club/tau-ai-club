@@ -152,7 +152,7 @@ test.describe("source and rules", () => {
     expect(lp).toMatch(/rel="noopener noreferrer"/);
     for (const p of ["lectures", "workshops"]) expect(code("src/app/[locale]/" + p + "/[slug]/page.tsx")).toMatch(/<LessonPhotos eventId=\{event\.id\} slug=\{slug\} locale=\{l\} \/>/);
     expect(code("src/lib/photos/meetings.ts")).toMatch(/import "server-only"/);
-    expect(code("src/components/members/members-shelf.tsx")).not.toMatch(/photos/i);
+    expect(code("src/components/members/members-grid.tsx")).not.toMatch(/photos/i);
     const col = code("src/components/photos/meeting-collage.tsx");
     expect(col).toMatch(/rel="noopener noreferrer"/);
     expect(col).toMatch(/data-testid="collage-info"/); // the number square: meeting number, date, title

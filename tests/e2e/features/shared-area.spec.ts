@@ -10,11 +10,11 @@ test("feature: shared area hub (a guest sees the cards and one header tab)", asy
   await expect(page.getByTestId("shared-page")).toBeVisible();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("אזור שיתופי");
   // One shelf per section, in this order. A guest reads the Toolbox shelf; the other two sections show a "members only" card.
-  await expect(page.getByTestId("shared-page").getByRole("heading", { level: 2 })).toContainText(["חברים", "יוזמות", "פרויקטים", "ארגז הכלים"]);
+  await expect(page.getByTestId("shared-page").getByRole("heading", { level: 2 })).toContainText(["יוזמות", "פרויקטים", "ארגז הכלים"]);
   await expect(page.getByTestId("shelf-row-toolbox").getByTestId("tool-card")).not.toHaveCount(0);
-  await expect(page.getByTestId("shelf-locked")).toHaveCount(3);
+  await expect(page.getByTestId("shelf-locked")).toHaveCount(2);
   await expect(page.getByTestId("shelf-initiative")).toHaveCount(0);
-  await expect(page.getByTestId("shelf-member")).toHaveCount(0);
+  await expect(page.getByTestId("shelf-members")).toHaveCount(0); // the members shelf is gone from the overview (13.12)
   // The header: the guest sees only the shared-area tab (the Toolbox stays public inside it); the old tabs are gone.
   const header = page.locator("header");
   await expect(header.locator('[data-testid="nav-shared"]:visible').first()).toContainText("אזור שיתופי");
@@ -33,12 +33,11 @@ test("feature: shared area (a member: two header tabs, sub-tabs, old links still
   await expect(header.locator('[data-testid="member-section-links"]:visible').first().getByRole("link")).toHaveText([/^מפגשים$/, /^אזור שיתופי/]);
   // The "new on LinkedIn" dot is meant to be read aloud, so it may add words after the link name (it shows when the seed has new people).
   await expect(page.getByTestId("shared-tab-overview")).toHaveAttribute("aria-current", "page");
-  // A member's shelves hold the real things: initiatives and members (names only, never an email).
+  // A member's shelves hold the real things: projects and initiatives.
   await expect(page.getByTestId("shelf-row-projects").getByTestId("project-card").filter({ hasText: "מתכנן מבחנים" })).toBeVisible();
   await expect(page.getByTestId("shelf-initiative").first()).toBeVisible();
-  await expect(page.getByTestId("shelf-member").first()).toBeVisible();
   await expect(page.getByTestId("shelf-locked")).toHaveCount(0);
-  expect(await page.getByTestId("shelf-row-members").innerText()).not.toContain("@");
+  await expect(page.getByTestId("shelf-members")).toHaveCount(0); // members are on their own tab, not on the overview (13.12)
   await expectNoOverflow(page);
   for (const [tab, url, marker] of [
     ["shared-tab-projects", /\/projects$/, "projects-page"],
@@ -91,14 +90,14 @@ test("feature: a shelf scrolls sideways with its arrows and by keyboard (reduced
   await signIn(context, "member");
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/shared");
-  const row = page.getByTestId("shelf-row-members");
+  const row = page.getByTestId("shelf-row-initiatives");
   await expect(row).toHaveAttribute("tabindex", "0");
   const overflows = await row.evaluate((el) => el.scrollWidth > el.clientWidth + 2);
   if (overflows) {
     const before = await row.evaluate((el) => el.scrollLeft);
-    await page.getByRole("button", { name: /הבא: חברים/ }).click();
+    await page.getByRole("button", { name: /הבא: יוזמות/ }).click();
     await expect.poll(() => row.evaluate((el) => el.scrollLeft)).not.toBe(before);
-    await page.getByRole("button", { name: /הקודם: חברים/ }).click();
+    await page.getByRole("button", { name: /הקודם: יוזמות/ }).click();
     await expect.poll(() => row.evaluate((el) => el.scrollLeft)).toBe(before);
   }
   // The keyboard reaches the shelf and its arrows.
