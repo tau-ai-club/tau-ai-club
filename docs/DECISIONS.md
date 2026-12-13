@@ -13,6 +13,7 @@ Open questions (not decided yet) live in `docs/OPEN-QUESTIONS.md`.
 
 | Date | Decision | Area | Where it lives |
 |---|---|---|---|
+| 13.12 | **Members tab = square cards, 3 per row (2 on phone), with a switch "לא מחוברים · n" / "מחוברים · n"**; LinkedIn marking, meter and tab badge stay. People with no LinkedIn link go LAST in "לא מחוברים". Overview: remove the members shelf. New short texts (לא מחוברים / מחוברים / moved note) accepted with the picture. | Shared area, Members | agent/members-grid (square + toggle), shared/page.tsx |
 | 13.12 | **pAIr matrix legend: Yair's full text** (not the shortened merge); /admin/pair/matrix stays a known fail in the word check. Security GO on PRs 5-7 after M1 (interests fixed-list check) and N1 (pair area). Interests migration runs on prod BEFORE the code push. | pAIr, Profile | messages/*.json matrixBody, 20261210120000_profile_interests.sql |
 | 13.12 | **Bring in Yair's PRs #5 (pAIr same degree + hand edits), #6 (pAIr projection screen), #7 (profile interests, up to 5 from a fixed list)**. Yair's version wins on conflicts; #7's migration needs a security GO first; pictures of #6/#7 before the push. | pAIr, Profile | tau-ai-club PRs 5-7 |
 | 07.12 | **Word check counts only the screen's own content**: the site header and footer (incl. the partners strip) are skipped in the copy check, like data areas. The site itself does not change. | Tests | tests/e2e/copy.spec.mjs, tests/COPY.json |
