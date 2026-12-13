@@ -11,6 +11,7 @@ import { SignOutButton } from "@/components/auth/auth-buttons";
 import { cn } from "@/lib/utils";
 import { ProfileEditorShell } from "@/components/members/profile-editor-shell";
 import { LumaEmails } from "@/components/members/luma-emails";
+import { InterestPicker } from "@/components/members/interest-picker";
 import { removePhoto, saveProfile, uploadPhoto } from "@/app/[locale]/profile/actions";
 
 const textareaClass = inputClass.replace("h-10", "min-h-28 py-2 leading-relaxed");
@@ -48,6 +49,12 @@ export async function ProfileEditor({
       <div className="min-w-0">
         <p className="text-lg leading-tight font-bold break-words text-fg">{name}</p>
         <ProfileSubline parts={subline} className="mt-1 text-sm text-fg-subtle" />
+        {/* Nudge until they pick (Yair, 10.12): no emails, gone once there is one. */}
+        {!profile?.interests?.length && (
+          <p className="mt-1.5 text-sm text-brand-purple-soft" data-testid="interests-nudge">
+            {t("interestsNudge")}
+          </p>
+        )}
       </div>
     </div>
   );
@@ -134,6 +141,7 @@ export async function ProfileEditor({
               <textarea name="bio_en" dir="ltr" lang="en" maxLength={2000} defaultValue={profile?.bio_en ?? ""} className={textareaClass} />
             </label>
           </div>
+          <InterestPicker initial={profile?.interests ?? []} />
           <fieldset className="grid gap-4 border-t border-border pt-5">
             <legend className="float-start mb-1 w-full text-base font-bold text-fg">{t("links")}</legend>
             <div className="grid gap-4 sm:grid-cols-3">
