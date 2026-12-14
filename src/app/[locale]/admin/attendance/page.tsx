@@ -3,7 +3,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Download } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
-import { requireAdmin } from "@/lib/auth/viewer";
+import { getAdminAccess, requireAdmin } from "@/lib/auth/viewer";
 import { createClient } from "@/lib/supabase/server";
 import { currentCohort, getSeasonAttendance, getSeasonUploads } from "@/lib/attendance/data";
 import { formatShortDate, loc } from "@/lib/event-format";
@@ -30,6 +30,7 @@ export default async function AdminAttendancePage({ params }: PageProps<"/[local
   setRequestLocale(locale);
   await requireAdmin("/admin/attendance", "attendance");
   const t = await getTranslations("attendance");
+  const canEdit = (await getAdminAccess()).attendanceEdit;
   const supabase = await createClient();
   const cohort = supabase ? await currentCohort(supabase) : null;
   const [season, uploads] = supabase && cohort ? await Promise.all([getSeasonAttendance(supabase, cohort.id), getSeasonUploads(supabase, cohort.id)]) : [null, null];
@@ -39,7 +40,13 @@ export default async function AdminAttendancePage({ params }: PageProps<"/[local
       <AdminHeader title={t("seasonTitle")} body={t("seasonBody")} alert={season?.error || uploads?.error ? t("errorLoad") : null} />
 
       {/* Two Luma uploads per session: before (who registered) and after (who came). DECISIONS 25.11. */}
-      {uploads && <SessionUploadsList sessions={uploads.sessions} />}
+      {uploads && <SessionUploadsList sessions={uploads.sessions} season={season} />}
+
+      {!canEdit && (
+        <p className="rounded-md border border-dashed border-border px-3.5 py-2.5 text-sm text-fg-muted" data-testid="attendance-view-only">
+          {t("viewOnly")}
+        </p>
+      )}
 
       {cohort && season && (
         <div className="flex flex-wrap items-center gap-3">
@@ -107,14 +114,16 @@ export default async function AdminAttendancePage({ params }: PageProps<"/[local
                     const c = season.cells.get(`${m.id}:${e.id}`);
                     const imported = season.imports.has(e.id);
                     const came = c?.status === "checked_in";
-                    const label = !imported ? t("cellNoData") : came ? t("status_checked_in") : c ? t(`status_${c.status}`) : t("cellNotRegistered");
+                    const manual = imported && season.manual.has(`${m.id}:${e.id}`);
+                    const label = (!imported ? t("cellNoData") : came ? t("status_checked_in") : c ? t(`status_${c.status}`) : t("cellNotRegistered")) + (manual ? ` (${t("legendManual")})` : "");
                     return (
                       <td
                         key={e.id}
+                        data-manual={manual ? "true" : undefined}
                         className="border-b border-border px-2 py-2.5 transition-colors duration-150 group-last/row:border-0 group-hover/row:bg-surface-hover"
                       >
                         <span className="grid place-items-center" title={label}>
-                          <AttendanceMark status={!imported ? "nodata" : c ? c.status : "none"} />
+                          <AttendanceMark status={!imported ? "nodata" : c ? c.status : "none"} manual={manual} />
                         </span>
                         <span className="sr-only">{label}</span>
                       </td>
@@ -149,6 +158,10 @@ export default async function AdminAttendancePage({ params }: PageProps<"/[local
             {t(key)}
           </li>
         ))}
+        <li className="inline-flex items-center gap-2">
+          <AttendanceMark status="checked_in" manual />
+          {t("legendManual")}
+        </li>
       </ul>
       <p className={hintClass}>{t("gridLegend")}</p>
     </div>

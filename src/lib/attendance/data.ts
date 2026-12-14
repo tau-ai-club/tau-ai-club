@@ -64,6 +64,9 @@ export async function getSeasonAttendance(supabase: Client, cohortId: string) {
   const events = (ev.data ?? []) as SeasonEvent[];
   const ids = events.map((e) => e.id);
   const att = ids.length ? await supabase.from("attendance").select("event_id, member_id, status, checked_in_at").in("event_id", ids) : { data: [], error: null };
+  // Which cells were set by hand (DECISIONS 14.12): readable by everyone who sees the grid.
+  const man = ids.length ? await supabase.from("attendance_manual").select("event_id, member_id").in("event_id", ids) : { data: [], error: null };
+  const manual = new Set(((man.data ?? []) as { event_id: string; member_id: string }[]).map((m) => `${m.member_id}:${m.event_id}`));
   const imports = new Map(((imp.data ?? []) as ImportInfo[]).filter((i) => ids.includes(i.event_id)).map((i) => [i.event_id, i]));
   const cells = new Map<string, AttendanceCell>();
   for (const c of (att.data ?? []) as AttendanceCell[]) cells.set(`${c.member_id}:${c.event_id}`, c);
@@ -71,7 +74,7 @@ export async function getSeasonAttendance(supabase: Client, cohortId: string) {
     const attended = events.filter((e) => cells.get(`${m.id}:${e.id}`)?.status === "checked_in").length;
     return { ...m, attended, rate: imports.size ? attended / imports.size : null };
   });
-  return { events, members, imports, cells, error: Boolean(ev.error || mem.error || imp.error || att.error) };
+  return { events, members, imports, cells, manual, error: Boolean(ev.error || mem.error || imp.error || att.error || man.error) };
 }
 
 /** One member's history in a season (admins: anyone; a member: themselves, through RLS). */

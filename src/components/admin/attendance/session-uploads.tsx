@@ -1,13 +1,16 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { Upload } from "lucide-react";
 import type { Locale } from "@/i18n/routing";
-import { uploadCounts, type SessionUploads } from "@/lib/attendance/data";
+import { uploadCounts, type SessionUploads, type getSeasonAttendance } from "@/lib/attendance/data";
+import { getNow } from "@/lib/events";
 import { getAdminAccess } from "@/lib/auth/viewer";
 import { formatShortDate, loc } from "@/lib/event-format";
 import { BidiText } from "@/components/events/bidi-text";
 import { hintClass, panelClass, panelTitle, smallBtn } from "@/components/admin/styles";
 import { cn } from "@/lib/utils";
 import { AttendanceImport } from "./attendance-import";
+import { AttendanceMark } from "./attendance-mark";
+import { ManualAttendance, type ManualRow } from "./manual-attendance";
 import { EventLink } from "./event-link";
 import { UploadSteps } from "./upload-steps";
 
@@ -17,9 +20,21 @@ import { UploadSteps } from "./upload-steps";
  * came", with when each was done, and the upload for the one it's waiting for now. The upload
  * is the same import as on the event's page; only its label says which of the two it is.
  */
-export async function SessionUploadsList({ sessions }: { sessions: SessionUploads[] }) {
+export async function SessionUploadsList({ sessions, season }: { sessions: SessionUploads[]; season?: Awaited<ReturnType<typeof getSeasonAttendance>> | null }) {
   const [t, locale, access] = await Promise.all([getTranslations("attendance"), getLocale() as Promise<Locale>, getAdminAccess()]);
   const canEdit = access.attendanceEdit; // only the attendance editor uploads (13.12)
+  const nowIso = getNow().toISOString();
+  const manualRows = (eventId: string): ManualRow[] =>
+    (season?.members ?? []).map((m) => {
+      const c = season?.cells.get(`${m.id}:${eventId}`);
+      return {
+        id: m.id,
+        name: m.full_name,
+        status: c?.status === "checked_in" ? "came" : c?.status === "no_show" ? "missed" : c?.status === "registered" ? "registered" : "none",
+        manual: Boolean(season?.manual.has(`${m.id}:${eventId}`)),
+      };
+    });
+  const manualCount = (eventId: string) => (season?.members ?? []).filter((m) => season?.manual.has(`${m.id}:${eventId}`)).length;
   const next = sessions.filter((s) => s.next);
   const past = sessions.filter((s) => s.phase === "after").reverse();
   const shown = [...next, ...past];
@@ -59,6 +74,16 @@ export async function SessionUploadsList({ sessions }: { sessions: SessionUpload
                 )}
               </div>
               <UploadSteps before={s.before} after={s.after} phase={s.phase} endsAt={s.event.ends_at} counts={uploadCounts(s.info)} />
+              {/* Only the editor edits (13.12). A session that has not started has nothing to mark. */}
+              {canEdit && s.event.starts_at <= nowIso && season && (
+                <ManualAttendance eventId={s.event.id} dateLabel={formatShortDate(s.event.starts_at, locale)} initial={manualRows(s.event.id)} />
+              )}
+              {!canEdit && manualCount(s.event.id) > 0 && (
+                <span className="inline-flex w-fit items-center gap-1.5 rounded-md border border-brand-purple-soft px-1.5 text-xs text-brand-purple-softer" data-testid="manual-count">
+                  <AttendanceMark status="checked_in" manual className="size-2" />
+                  {t("manualCount", { n: manualCount(s.event.id) })}
+                </span>
+              )}
               {canEdit && (
               <details className="group" data-testid="upload-details">
                 <summary className={cn(smallBtn, "w-fit cursor-pointer list-none [&::-webkit-details-marker]:hidden")} data-testid="upload-open">
