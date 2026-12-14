@@ -113,6 +113,72 @@ export async function runAttendanceJobChecks(db, check) {
   check((await as("ava", "select public.attendance_unlink_luma_email('stranger@luma.test') as r")).rows?.[0]?.r === true, L("undoes a link they made"));
   check((await db.query("select count(*)::int as n from public.member_luma_emails where email = 'fayside@luma.test'")).rows[0].n === 1, L("(the other link is still there)"));
 
+  // ---- manual marks (DECISIONS 14.12, 20261214120000_attendance_manual.sql) ---------------------------------
+  {
+    const past = (
+      await db.query(
+        `insert into public.events (slug, cohort_id, title_he, title_en, starts_at, ends_at, status)
+         values ('att-manual-past', $1, 'עבר', 'Past', now() - interval '4 days', now() - interval '4 days' + interval '2 hours', 'published') returning id`,
+        [cohort],
+      )
+    ).rows[0].id;
+    const fayId = await memberOf(P.fay.email);
+    const file1 = JSON.stringify([{ email: P.nim.email, going: true, checked_in: true, checked_in_at: "2026-12-01T18:00:00Z" }]);
+    const file2 = JSON.stringify([{ email: P.nim.email, going: true }]); // nim registered, did not check in
+    const SET = "select public.attendance_set_manual($1, $2, $3)";
+    const RESET = "select public.attendance_reset_manual($1, $2) as r";
+    const eff = async (m) => (await db.query("select status, source, checked_in_at from public.attendance where event_id = $1 and member_id = $2", [past, m])).rows[0];
+    const man = async (m) => (await db.query("select status, file_status, set_by from public.attendance_manual where event_id = $1 and member_id = $2", [past, m])).rows[0];
+    const M = (s2) => L(`manual: ${s2}`);
+
+    check(ok(await as("ava", IMPORT, [past, file1, true])), M("the editor uploads the file"));
+    check((await eff(nim))?.status === "checked_in" && (await eff(nim))?.source === "luma_csv", M("the file says nim came"));
+
+    // The editor marks by hand.
+    check(ok(await as("ava", SET, [past, nim, "no_show"])), M("the editor marks nim 'didn't come'"));
+    check((await eff(nim))?.status === "no_show" && (await eff(nim))?.checked_in_at === null && (await eff(nim))?.source === "manual", M("the grid's row now says didn't come"));
+    check((await man(nim))?.status === "no_show" && (await man(nim))?.file_status === "checked_in", M("the mark remembers what the file said"));
+    check(ok(await as("ava", SET, [past, fayId, "checked_in"])), M("the editor adds someone the file missed (came)"));
+    check((await eff(fayId))?.status === "checked_in" && (await eff(fayId))?.checked_in_at !== null && (await man(fayId))?.file_status === null, M("the added member shows as came, the file had nothing"));
+
+    // A re-upload keeps the marks.
+    check(ok(await as("ava", IMPORT, [past, file1, true])), M("the same file is uploaded again"));
+    check((await eff(nim))?.status === "no_show" && (await eff(fayId))?.status === "checked_in", M("a re-upload keeps both manual marks"));
+    check(ok(await as("ava", IMPORT, [past, file2, true])), M("a different file is uploaded"));
+    check((await eff(nim))?.status === "no_show" && (await man(nim))?.file_status === "no_show", M("the mark still stands and the file snapshot is refreshed (registered, did not check in)"));
+    check(ok(await as("ava", IMPORT, [past, file1, true])), M("the first file again"));
+    check((await man(nim))?.file_status === "checked_in", M("snapshot follows the newest file"));
+
+    // Back to the file's value.
+    check((await as("ava", RESET, [past, nim])).rows?.[0]?.r === true, M("return nim to the file's value"));
+    check((await eff(nim))?.status === "checked_in" && (await eff(nim))?.source === "luma_csv" && (await man(nim)) === undefined, M("nim is back to came, from the file, no longer manual"));
+    check((await as("ava", RESET, [past, nim])).rows?.[0]?.r === false, M("returning again does nothing"));
+    check(ok(await as("ava", SET, [past, fayId, "not_registered"])) && (await eff(fayId)) === undefined, M("'not registered' removes the row"));
+    check((await as("ava", RESET, [past, fayId])).rows?.[0]?.r === true && (await eff(fayId)) === undefined, M("returning a member the file never had leaves no row"));
+
+    // A future event and bad input are refused.
+    check(err(await as("ava", SET, [draft, nim, "checked_in"])), M("an event that has not started can't be marked"));
+    check(err(await as("ava", SET, [past, nim, "registered"])), M("only came, didn't come, not registered"));
+    check(err(await as("ava", SET, [past, "00000000-0000-4000-8000-000000000999", "checked_in"])), M("an unknown member is refused"));
+
+    // Everyone else is refused, and the founder and the owner still read.
+    await as("ava", SET, [past, nim, "no_show"]);
+    for (const who of ["fay", "admin", "mia", "nim", "outsider", "guest"]) {
+      check(err(await as(who, SET, [past, nim, "checked_in"])), M(`${who} can't mark attendance by hand`));
+      check(err(await as(who, RESET, [past, nim])), M(`${who} can't return a mark to the file`));
+    }
+    check((await eff(nim))?.status === "no_show", M("the refused calls changed nothing"));
+    for (const who of ["fay", "admin"]) {
+      const r = await as(who, "select member_id from public.attendance_manual where event_id = $1", [past]);
+      check(ok(r) && r.rows.some((x) => x.member_id === nim), M(`${who} reads which marks are manual`));
+      check(denied(await as(who, "insert into public.attendance_manual (event_id, member_id, status) values ($1, $2, 'checked_in')", [past, nim])), M(`${who} can't write the manual table directly`));
+      check(denied(await as(who, "update public.attendance_manual set status = 'checked_in'")), M(`${who} can't update it directly`));
+      check(denied(await as(who, "delete from public.attendance_manual")), M(`${who} can't delete from it directly`));
+    }
+    for (const who of ["nim", "outsider", "guest", "mia"]) check(none(await as(who, "select * from public.attendance_manual")), M(`${who} reads no manual marks`));
+    await db.query("delete from public.events where id = $1", [past]);
+  }
+
   // ---- what the holder does NOT get ------------------------------------------------------------------
   for (const t of CLOSED) check(none(await as("ava", `select * from public.${t}`)), L(`reads no ${t}`));
   check(err(await as("ava", "select public.admin_email_owner($1)", [P.nim.email])), L("can't ask who owns an address (admin_email_owner)"));

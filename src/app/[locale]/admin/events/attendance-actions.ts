@@ -117,3 +117,54 @@ export async function linkLumaEmail(input: {
   }
   return { ok: true, result: data as AttendanceResult, reimported: true };
 }
+
+// ---- Marking attendance by hand, per session (DECISIONS 14.12, option B) ---------------------------
+
+export type ManualChoice = "came" | "missed" | "none";
+export type ManualResult = { ok: true; status: ManualChoice | "registered"; manual: boolean } | { ok: false };
+
+const CHOICE_TO_DB: Record<ManualChoice, string> = { came: "checked_in", missed: "no_show", none: "not_registered" };
+
+/** What the grid shows for a member now, read back after a change. */
+async function effective(supabase: Awaited<ReturnType<typeof adminClient>>, eventId: string, memberId: string) {
+  const [att, man] = await Promise.all([
+    supabase.from("attendance").select("status").eq("event_id", eventId).eq("member_id", memberId).maybeSingle(),
+    supabase.from("attendance_manual").select("member_id").eq("event_id", eventId).eq("member_id", memberId).maybeSingle(),
+  ]);
+  const s = (att.data as { status: AttendanceStatus } | null)?.status;
+  const status: ManualChoice | "registered" = s === "checked_in" ? "came" : s === "no_show" ? "missed" : s === "registered" ? "registered" : "none";
+  return { status, manual: Boolean(man.data) };
+}
+
+function refresh() {
+  revalidatePath("/[locale]/admin/attendance", "layout");
+  revalidatePath("/[locale]/admin/events/[id]", "page");
+  revalidatePath("/[locale]/admin/overview", "page");
+  revalidatePath("/[locale]/profile", "page");
+}
+
+/** The attendance editor marks one member for one session: came, didn't come, or not registered. */
+export async function setManualAttendance(eventId: string, memberId: string, choice: ManualChoice): Promise<ManualResult> {
+  const supabase = await adminClient("attendanceEdit");
+  if (!UUID.test(String(eventId)) || !UUID.test(String(memberId)) || !(choice in CHOICE_TO_DB)) return { ok: false };
+  const { error } = await supabase.rpc("attendance_set_manual", { p_event_id: eventId, p_member_id: memberId, p_status: CHOICE_TO_DB[choice] });
+  if (error) {
+    console.error("[attendance] manual mark failed", error.code);
+    return { ok: false };
+  }
+  refresh();
+  return { ok: true, ...(await effective(supabase, eventId, memberId)) };
+}
+
+/** Takes a manual mark away: the member goes back to what the Luma file says. */
+export async function resetManualAttendance(eventId: string, memberId: string): Promise<ManualResult> {
+  const supabase = await adminClient("attendanceEdit");
+  if (!UUID.test(String(eventId)) || !UUID.test(String(memberId))) return { ok: false };
+  const { error } = await supabase.rpc("attendance_reset_manual", { p_event_id: eventId, p_member_id: memberId });
+  if (error) {
+    console.error("[attendance] manual reset failed", error.code);
+    return { ok: false };
+  }
+  refresh();
+  return { ok: true, ...(await effective(supabase, eventId, memberId)) };
+}

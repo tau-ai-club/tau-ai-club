@@ -6,13 +6,14 @@ import type { AttendanceStatus } from "@/lib/attendance/data";
  * filled purple = checked in, hollow = registered or didn't come, a dash = no Luma data yet.
  * Shape carries the state as well as color; callers always add the state as text too.
  */
-export function AttendanceMark({ status, className }: { status: AttendanceStatus | "none" | "nodata"; className?: string }) {
+export function AttendanceMark({ status, className, manual }: { status: AttendanceStatus | "none" | "nodata"; className?: string; manual?: boolean }) {
   if (status === "nodata") return <span aria-hidden className={cn("block h-0.5 w-2.5 rounded-full bg-fg-faint", className)} />;
   return (
     <span
       aria-hidden
       className={cn(
-        "block size-2.5 shrink-0 border-2",
+        "relative block size-2.5 shrink-0 border-2",
+        manual && "after:absolute after:-end-1.5 after:-top-1.5 after:size-[5px] after:bg-white",
         status === "checked_in" && "border-brand-purple bg-brand-purple",
         status === "registered" && "border-dashed border-brand-purple-soft",
         status === "no_show" && "border-fg-subtle",
