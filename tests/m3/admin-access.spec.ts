@@ -108,6 +108,7 @@ test.describe("Admin access: areas", () => {
         const args = g[1];
         if (rel === "page.tsx") expect(args, rel).toBe('"/admin", "any"');
         else if (want) expect(args.endsWith(want), `${rel}: ${g[0]}`).toBe(true);
+        else if (rel === "members/actions.ts" && args === '"attendanceEdit"') continue; // removing a Luma link is attendance editing (13.12): the editor only
         else expect(/"(material|pair|attendance|attendanceEdit|photos|any)"/.test(args), `${rel}: ${g[0]} must be full access`).toBe(false);
       }
     }

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { ChevronDown, Pencil } from "lucide-react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { Locale } from "@/i18n/routing";
-import { requireAdmin } from "@/lib/auth/viewer";
+import { getAdminAccess, requireAdmin } from "@/lib/auth/viewer";
 import { createClient } from "@/lib/supabase/server";
 import { formatShortDate } from "@/lib/event-format";
 import { ActionForm } from "@/components/admin/action-form";
@@ -39,6 +39,7 @@ export default async function AdminMembersPage({ params }: PageProps<"/[locale]/
   const locale = l as Locale;
   setRequestLocale(locale);
   await requireAdmin("/admin/members");
+  const canEditLinks = (await getAdminAccess()).attendanceEdit; // Luma links are attendance: the editor only (13.12)
   const t = await getTranslations("admin");
 
   const supabase = await createClient();
@@ -158,15 +159,17 @@ export default async function AdminMembersPage({ params }: PageProps<"/[locale]/
                         <span className="text-xs text-brand-purple-soft" data-testid="luma-added-by">
                           {e.linked_by === m.id ? t("lumaSelfAdded") : t("lumaAdminLinked")}
                         </span>
-                        <ActionForm action={removeLumaEmail} className="contents">
-                          <input type="hidden" name="email" value={e.email} />
-                          <button
-                            type="submit"
-                            className="rounded px-1.5 py-0.5 text-xs text-fg-subtle underline underline-offset-4 hover:text-fg"
-                          >
-                            {t("removeEmail")}
-                          </button>
-                        </ActionForm>
+                        {canEditLinks && (
+                          <ActionForm action={removeLumaEmail} className="contents">
+                            <input type="hidden" name="email" value={e.email} />
+                            <button
+                              type="submit"
+                              className="rounded px-1.5 py-0.5 text-xs text-fg-subtle underline underline-offset-4 hover:text-fg"
+                            >
+                              {t("removeEmail")}
+                            </button>
+                          </ActionForm>
+                        )}
                       </li>
                     ))}
                   </ul>

@@ -197,7 +197,9 @@ export async function runAttendanceChecks(db, check) {
   check(!byId(l1, alice) && l1?.guests_registered === 2, "an unknown address is still a guest (statuses and counts unchanged)");
 
   // Linking: admins only, and only for matching (never for sign-in).
-  const link = (who, email, memberId) => as(who, "insert into public.member_luma_emails (email, member_id) values ($1, $2)", [email, memberId]);
+  // Since 13.12 links are written through attendance_link_luma_email (the editor only); nobody inserts into the table directly.
+  const link = (who, email, memberId) => as(who, "select public.attendance_link_luma_email($1, $2)", [email, memberId]);
+  check(denied(await as("admin", "insert into public.member_luma_emails (email, member_id) values ('direct-admin@example.test', $1)", [alice])), "[admin] cannot insert a Luma link directly (editor function only)");
   check(denied(await link("alice", "x1@example.test", alice)), "[member] cannot link a Luma email");
   check(denied(await link("outsider", "x2@example.test", alice)), "[outsider] cannot link a Luma email");
   check(denied(await link("guest", "x3@example.test", alice)), "[guest] cannot link a Luma email");

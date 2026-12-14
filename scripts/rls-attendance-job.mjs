@@ -4,7 +4,8 @@
 // the attendance job from a founder here.
 //
 // What must hold:
-//   * only founders and the owner hand out the job (admin_set_job accepts 'attendance');
+//   * nobody hands the job out through admin_set_job (it refuses 'attendance', on and off; the editor changes
+//     only through SQL, as in the prod snippet, security S1 13.12);
 //   * the holder reads every event, all attendance rows and import summaries, and active members'
 //     names; runs the Luma import (preview and save); links an unmatched Luma address to a member
 //     (refused if it's another member's mailbox) and undoes only their own links;
@@ -79,8 +80,13 @@ export async function runAttendanceJobChecks(db, check) {
     check(err(await as(who, "select public.admin_set_job($1, 'attendance', true)", [ava])), L(`${who} can't hand out the job`));
   }
   check(denied(await as("ava", "insert into public.admin_jobs (member_id, job) values ($1, 'attendance')", [ava])), L("ava can't give herself the job directly"));
-  const give = await as("fay", "select public.admin_set_job($1, 'attendance', true)", [ava]);
-  check(ok(give), L(`a founder gives ava the job (${give.error ?? "ok"})`));
+  // S1 (13.12): founders and the owner can't hand it out either, on or off; the editor changes only through SQL.
+  for (const who of ["fay", "admin"]) {
+    check(err(await as(who, "select public.admin_set_job($1, 'attendance', true)", [ava])), L(`${who} can't give the attendance job (SQL only)`));
+    check(err(await as(who, "select public.admin_set_job($1, 'attendance', false)", [ava])), L(`${who} can't take the attendance job away (SQL only)`));
+  }
+  check(ok(await as("fay", "select public.admin_set_job($1, 'pair', true)", [ava])) && ok(await as("fay", "select public.admin_set_job($1, 'pair', false)", [ava])), L("other jobs are still handed out and taken back by a founder"));
+  await db.query("insert into public.admin_jobs (member_id, job) values ($1, 'attendance')", [ava]); // what the prod SQL snippet does
 
   // ---- what the holder gets -----------------------------------------------------------------------
   const acc = (await as("ava", "select * from public.my_admin_access()")).rows?.[0] ?? {};
@@ -120,6 +126,14 @@ export async function runAttendanceJobChecks(db, check) {
   check(denied(await as("ava", "delete from public.member_luma_emails")), L("can't delete Luma links directly"));
   check(denied(await as("ava", "insert into public.event_files (event_id, path, title_he, title_en) values ($1, 'att-job-draft/x.pdf', 'x', 'x')", [draft])), L("can't add lecture material"));
 
+  // M1 (13.12): links decide who an upload marks present, so founders and the owner only READ them.
+  for (const who of ["fay", "admin"]) {
+    check(denied(await as(who, "insert into public.member_luma_emails (email, member_id) values ($1, $2)", [`direct-${who}@luma.test`, nim])), L(`${who} can't insert a Luma link directly`));
+    check(denied(await as(who, "delete from public.member_luma_emails")), L(`${who} can't delete Luma links directly`));
+    check(denied(await as(who, "update public.member_luma_emails set member_id = member_id")), L(`${who} can't update Luma links directly`));
+    check(ok(await as(who, "select * from public.member_luma_emails")), L(`${who} still reads the Luma links`));
+  }
+
   // ---- other people ----------------------------------------------------------------------------------
   for (const who of ["mia", "nim", "outsider", "guest"]) {
     check(err(await as(who, IMPORT, [draft, rows, false])), L(`${who} can't run the import`));
@@ -140,7 +154,8 @@ export async function runAttendanceJobChecks(db, check) {
   }
 
   // ---- taking the job back -----------------------------------------------------------------------------
-  check(ok(await as("admin", "select public.admin_set_job($1, 'attendance', false)", [ava])), L("the owner takes the job back"));
+  await db.query("delete from public.admin_jobs where member_id = $1 and job::text = 'attendance'", [ava]); // the SQL way
+  check(true, L("the job is taken back (SQL)"));
   check(err(await as("ava", IMPORT, [draft, rows, false])), L("then ava can't run the import"));
   check(none(await as("ava", "select * from public.events where id = $1", [draft])), L("nor see the draft event"));
   check(none(await as("ava", "select * from public.attendance where event_id = $1", [draft])), L("nor others' attendance"));

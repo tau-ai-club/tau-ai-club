@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { expectNoOverflow, shot, signIn, who, type Persona } from "./helpers";
+import { expectNoOverflow, forProject, shot, signIn, who, type Persona } from "./helpers";
 
 // DECISIONS 13.12: ONE person edits attendance (the Luma uploads and Luma links): whoever holds the 'attendance'
 // job; in this seed that is the second founder. The other founder and the site owner see the same screens,
@@ -46,4 +46,35 @@ test("feature: attendance editor (the job holder) sees the upload controls", asy
   await shot(page, info, "attendance-editor-uploads");
   await openEventEditor(page);
   await expect(page.getByTestId("attendance-file")).toBeAttached();
+});
+
+// Luma links decide who an upload marks present, so removing one is editing attendance too (security M1, 13.12):
+// the "remove" button next to a Luma address in /admin/members is for the editor only.
+test("feature: a Luma link's remove button is for the attendance editor only", async ({ page, context }, info) => {
+  const holder = forProject(info, "member", "member2"); // each project its own member, as the other profile tests do
+  const extra = `edit-link-${Date.now()}@example.test`;
+  await signIn(context, holder);
+  await page.goto("/me");
+  await page.getByTestId("profile-edit-toggle").click();
+  await page.getByTestId("luma-input").fill(extra);
+  await page.getByTestId("luma-add").click();
+  await expect(page.getByTestId("luma-emails")).toContainText(extra);
+
+  const chip = () => page.locator('li:has(> [data-testid="luma-added-by"])').filter({ hasText: extra });
+  for (const persona of ["founder", "owner"] as Persona[]) {
+    await signIn(context, persona);
+    await page.goto("/admin/members");
+    await expect(chip(), `${persona} sees the link`).toBeVisible();
+    await expect(chip().getByRole("button"), `${persona} has no remove button`).toHaveCount(0);
+  }
+  await signIn(context, "founder2");
+  await page.goto("/admin/members");
+  await expect(chip().getByRole("button"), "the editor can remove it").toHaveCount(1);
+
+  // Put the data back: the member removes their own link again.
+  await signIn(context, holder);
+  await page.goto("/me");
+  await page.getByTestId("profile-edit-toggle").click();
+  await page.getByTestId("luma-emails").locator('[data-testid="luma-email"]', { hasText: extra }).getByTestId("luma-remove").click();
+  await expect(page.getByTestId("luma-emails")).not.toContainText(extra);
 });
