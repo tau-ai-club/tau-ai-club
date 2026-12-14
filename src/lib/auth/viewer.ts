@@ -80,6 +80,8 @@ export const getAdminAccess = cache(async (): Promise<AdminAccess> => {
     pair: row.pair === true,
     // Full admins hold every job; `|| full` keeps founders' attendance tab before the column exists.
     attendance: row.attendance === true || row.full_access === true,
+    // The edit right is the job alone (13.12): never implied by full access.
+    attendanceEdit: row.attendance_edit === true,
     photos: row.photos === true || row.full_access === true,
     tools: row.tools === true || row.full_access === true,
     feedback: row.feedback === true || row.full_access === true,

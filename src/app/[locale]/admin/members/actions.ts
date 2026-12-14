@@ -67,11 +67,16 @@ export async function removeEmail(_: ActionState, fd: FormData): Promise<ActionS
   return error ? fail(error) : done("removed");
 }
 
-/** A Luma address linked to a member (by an admin, or added by the member): match only. */
+/**
+ * A Luma address linked to a member (by the attendance editor, or added by the member): match only.
+ * Links decide who an upload marks present, so removing one is editing attendance (13.12): only the
+ * editor, and only through the database function, never by deleting from the table.
+ */
 export async function removeLumaEmail(_: ActionState, fd: FormData): Promise<ActionState> {
-  const supabase = await adminClient();
-  const { error } = await supabase.from("member_luma_emails").delete().eq("email", str(fd, "email"));
-  return error ? fail(error) : done("removed");
+  const supabase = await adminClient("attendanceEdit");
+  const { data, error } = await supabase.rpc("attendance_unlink_luma_email", { p_email: str(fd, "email") });
+  if (error) return fail(error);
+  return data === true ? done("removed") : { ok: false, message: (await getTranslations("admin"))("errorGeneric") };
 }
 
 const MAX_CSV_BYTES = 256 * 1024;

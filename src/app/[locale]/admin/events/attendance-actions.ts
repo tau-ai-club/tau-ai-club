@@ -39,7 +39,7 @@ const cleanRows = (rows: AttendanceRow[]) =>
   }));
 
 export async function importAttendance(eventId: string, rows: AttendanceRow[], commit: boolean): Promise<ImportAttendanceResult> {
-  const supabase = await adminClient("attendance");
+  const supabase = await adminClient("attendanceEdit");
   if (typeof eventId !== "string" || !UUID.test(eventId) || !Array.isArray(rows) || rows.length > 5000) return { ok: false, error: "invalid" };
   const { data, error } = await supabase.rpc("admin_import_attendance", { p_event_id: eventId, p_rows: cleanRows(rows), p_commit: commit === true });
   if (error || !data) {
@@ -60,7 +60,7 @@ export type LinkableMember = { id: string; full_name: string };
 
 /** Active members, for the admin's "who is this?" picker. Names and ids only. */
 export async function membersForLinking(): Promise<LinkableMember[]> {
-  const supabase = await adminClient("attendance");
+  const supabase = await adminClient("attendanceEdit");
   const { data } = await supabase.from("members").select("id, full_name").eq("status", "active").order("full_name");
   return (data ?? []) as LinkableMember[];
 }
@@ -86,7 +86,7 @@ export async function linkLumaEmail(input: {
   commit: boolean;
   phase?: UploadPhase;
 }): Promise<LinkResult> {
-  const supabase = await adminClient("attendance");
+  const supabase = await adminClient("attendanceEdit");
   const email = String(input?.email ?? "").normalize("NFKC").trim().toLowerCase();
   const { eventId, memberId, rows } = input ?? {};
   if (!EMAIL.test(email) || email.length > 254 || !UUID.test(String(memberId)) || !UUID.test(String(eventId)) || !Array.isArray(rows) || rows.length > 5000) {

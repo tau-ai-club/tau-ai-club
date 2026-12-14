@@ -44,6 +44,11 @@ export async function runAttendanceChecks(db, check) {
   const bob = await member(P.bob.email);
   await db.query("insert into public.member_emails (email, member_id, is_primary) values ('alice.personal@gmail.test', $1, false)", [alice]);
 
+  // Since 13.12 only the attendance job edits (20261213120000_attendance_editor.sql): this script's admin holds it
+  // until the end; rls-attendance-job.mjs tests that founders and the owner without it are refused.
+  const adminMemberId = await member(P.admin.email);
+  await db.query("insert into public.admin_jobs (member_id, job) values ($1, 'attendance')", [adminMemberId]);
+
   const rows = [
     { email: "ALICE.personal@gmail.test", going: true, checked_in: true, checked_in_at: "2026-11-11T16:05:00Z" }, // secondary email, other case
     { email: "alice@club.test", going: true, checked_in: false, checked_in_at: null }, // same member again
@@ -192,7 +197,9 @@ export async function runAttendanceChecks(db, check) {
   check(!byId(l1, alice) && l1?.guests_registered === 2, "an unknown address is still a guest (statuses and counts unchanged)");
 
   // Linking: admins only, and only for matching (never for sign-in).
-  const link = (who, email, memberId) => as(who, "insert into public.member_luma_emails (email, member_id) values ($1, $2)", [email, memberId]);
+  // Since 13.12 links are written through attendance_link_luma_email (the editor only); nobody inserts into the table directly.
+  const link = (who, email, memberId) => as(who, "select public.attendance_link_luma_email($1, $2)", [email, memberId]);
+  check(denied(await as("admin", "insert into public.member_luma_emails (email, member_id) values ('direct-admin@example.test', $1)", [alice])), "[admin] cannot insert a Luma link directly (editor function only)");
   check(denied(await link("alice", "x1@example.test", alice)), "[member] cannot link a Luma email");
   check(denied(await link("outsider", "x2@example.test", alice)), "[outsider] cannot link a Luma email");
   check(denied(await link("guest", "x3@example.test", alice)), "[guest] cannot link a Luma email");
@@ -309,6 +316,8 @@ export async function runAttendanceChecks(db, check) {
   check(denied(upd) || upd.affected === 0, "[alice] cannot change attendance");
   const del = await as("admin", "delete from public.attendance");
   check(denied(del) || del.affected === 0, "even an admin cannot delete attendance directly");
+
+  await db.query("delete from public.admin_jobs where member_id = $1 and job::text = 'attendance'", [adminMemberId]);
 
   // ---- 21. cleanup cascades ----------------------------------------------------
   await db.query("delete from public.events where id = any($1)", [[past, future]]);

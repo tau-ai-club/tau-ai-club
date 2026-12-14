@@ -2,6 +2,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { Upload } from "lucide-react";
 import type { Locale } from "@/i18n/routing";
 import { uploadCounts, type SessionUploads } from "@/lib/attendance/data";
+import { getAdminAccess } from "@/lib/auth/viewer";
 import { formatShortDate, loc } from "@/lib/event-format";
 import { BidiText } from "@/components/events/bidi-text";
 import { hintClass, panelClass, panelTitle, smallBtn } from "@/components/admin/styles";
@@ -17,7 +18,8 @@ import { UploadSteps } from "./upload-steps";
  * is the same import as on the event's page; only its label says which of the two it is.
  */
 export async function SessionUploadsList({ sessions }: { sessions: SessionUploads[] }) {
-  const [t, locale] = await Promise.all([getTranslations("attendance"), getLocale() as Promise<Locale>]);
+  const [t, locale, access] = await Promise.all([getTranslations("attendance"), getLocale() as Promise<Locale>, getAdminAccess()]);
+  const canEdit = access.attendanceEdit; // only the attendance editor uploads (13.12)
   const next = sessions.filter((s) => s.next);
   const past = sessions.filter((s) => s.phase === "after").reverse();
   const shown = [...next, ...past];
@@ -57,6 +59,7 @@ export async function SessionUploadsList({ sessions }: { sessions: SessionUpload
                 )}
               </div>
               <UploadSteps before={s.before} after={s.after} phase={s.phase} endsAt={s.event.ends_at} counts={uploadCounts(s.info)} />
+              {canEdit && (
               <details className="group" data-testid="upload-details">
                 <summary className={cn(smallBtn, "w-fit cursor-pointer list-none [&::-webkit-details-marker]:hidden")} data-testid="upload-open">
                   <Upload aria-hidden />
@@ -66,6 +69,7 @@ export async function SessionUploadsList({ sessions }: { sessions: SessionUpload
                   <AttendanceImport eventId={s.event.id} phase={s.phase} />
                 </div>
               </details>
+              )}
             </li>
           ))}
         </ul>
