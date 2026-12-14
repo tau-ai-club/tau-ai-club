@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { expectNoOverflow, forProject, shot, signIn, who, type Persona } from "./helpers";
+import { expectNoOverflow, forProject, openProfileEditor, shot, signIn, who, type Persona } from "./helpers";
 
 // DECISIONS 13.12: ONE person edits attendance (the Luma uploads and Luma links): whoever holds the 'attendance'
 // job; in this seed that is the second founder. The other founder and the site owner see the same screens,
@@ -55,7 +55,7 @@ test("feature: a Luma link's remove button is for the attendance editor only", a
   const extra = `edit-link-${Date.now()}@example.test`;
   await signIn(context, holder);
   await page.goto("/me");
-  await page.getByTestId("profile-edit-toggle").click();
+  await openProfileEditor(page);
   await page.getByTestId("luma-input").fill(extra);
   await page.getByTestId("luma-add").click();
   await expect(page.getByTestId("luma-emails")).toContainText(extra);
@@ -74,7 +74,7 @@ test("feature: a Luma link's remove button is for the attendance editor only", a
   // Put the data back: the member removes their own link again.
   await signIn(context, holder);
   await page.goto("/me");
-  await page.getByTestId("profile-edit-toggle").click();
+  await openProfileEditor(page);
   await page.getByTestId("luma-emails").locator('[data-testid="luma-email"]', { hasText: extra }).getByTestId("luma-remove").click();
   await expect(page.getByTestId("luma-emails")).not.toContainText(extra);
 });

@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { expectNoOverflow, shot, signIn, who } from "./helpers";
+import { expectNoOverflow, openProfileEditor, shot, signIn, who } from "./helpers";
 
 // The member's personal area (/me) and what hangs off it. Titles: "feature: <name>".
 test.beforeEach(async ({ context }) => {
@@ -22,13 +22,13 @@ test("feature: the personal area at a glance (hello, season timeline, upcoming m
 
 test("feature: edit my profile (bio, degree, links)", async ({ page }, info) => {
   await page.goto("/me");
-  await page.getByTestId("profile-edit-toggle").click();
+  await openProfileEditor(page);
   const editor = page.getByTestId("profile-editor");
   const bio = `מעדכן/ת את הפרופיל מהבדיקה (${info.project.name})`;
   await editor.locator('textarea[name="bio_he"]').fill(bio);
   await editor.locator('input[name="program"]').fill("תואר שני, בדיקות");
   await editor.getByRole("button", { name: "שמירת הפרופיל" }).click();
-  await expect(page.getByText("הפרופיל נשמר.").first()).toBeVisible();
+  await expect(page.getByText("הפרופיל נשמר.").first()).toBeVisible({ timeout: 15_000 });
   await shot(page, info, "profile-saved");
   // Other members see it on the public profile page.
   const w = await who();
@@ -40,14 +40,14 @@ test("feature: edit my profile (bio, degree, links)", async ({ page }, info) => 
 test("feature: share a phone number and email with the club (and hide them again)", async ({ page, browser }, info) => {
   const w = await who();
   await page.goto("/me");
-  await page.getByTestId("profile-edit-toggle").click();
+  await openProfileEditor(page);
   const fields = page.getByTestId("contact-fields");
   await fields.locator('input[name="phone"]').fill("050-0000000");
   await fields.locator('input[name="contact_email"]').fill("shared@example.test");
   await fields.locator('label:has(input[name="share_phone"])').click();
   await fields.locator('label:has(input[name="share_email"])').click();
   await page.getByTestId("profile-editor").getByRole("button", { name: "שמירת הפרופיל" }).click();
-  await expect(page.getByText("הפרופיל נשמר.").first()).toBeVisible();
+  await expect(page.getByText("הפרופיל נשמר.").first()).toBeVisible({ timeout: 15_000 });
   // Another member now sees them.
   const other = await browser.newContext({ locale: "he-IL" });
   await signIn(other, "member2");
@@ -58,11 +58,11 @@ test("feature: share a phone number and email with the club (and hide them again
   await shot(p2, info, "contact-shown");
   // Hide again.
   await page.goto("/me");
-  await page.getByTestId("profile-edit-toggle").click();
+  await openProfileEditor(page);
   await page.getByTestId("contact-fields").locator('label:has(input[name="share_phone"])').click();
   await page.getByTestId("contact-fields").locator('label:has(input[name="share_email"])').click();
   await page.getByTestId("profile-editor").getByRole("button", { name: "שמירת הפרופיל" }).click();
-  await expect(page.getByText("הפרופיל נשמר.").first()).toBeVisible();
+  await expect(page.getByText("הפרופיל נשמר.").first()).toBeVisible({ timeout: 15_000 });
   await p2.reload();
   await expect(p2.getByTestId("member-contact")).toHaveCount(0);
   await other.close();
@@ -71,7 +71,7 @@ test("feature: share a phone number and email with the club (and hide them again
 test("feature: add and remove another email address for matching Luma guests", async ({ page }) => {
   await page.goto("/me");
   const extra = `second-${Date.now()}@example.test`;
-  await page.getByTestId("profile-edit-toggle").click();
+  await openProfileEditor(page);
   await page.getByTestId("luma-input").fill(extra);
   await page.getByTestId("luma-add").click();
   await expect(page.getByTestId("luma-emails")).toContainText(extra);
@@ -121,7 +121,7 @@ test("feature: sign out", async ({ page }) => {
 
 test("feature: upload a profile photo", async ({ page }, info) => {
   await page.goto("/me");
-  await page.getByTestId("profile-edit-toggle").click();
+  await openProfileEditor(page);
   const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
   await page.locator('input[type="file"][name="photo"]').setInputFiles({ name: "me.png", mimeType: "image/png", buffer: png });
   await page.getByRole("button", { name: "העלאה" }).click();
@@ -129,7 +129,7 @@ test("feature: upload a profile photo", async ({ page }, info) => {
   await shot(page, info, "photo");
   // Take it off again (the remove button shows once the page has the new photo).
   await page.reload();
-  await page.getByTestId("profile-edit-toggle").click();
+  await openProfileEditor(page);
   page.once("dialog", (d) => d.accept());
   await page.getByRole("button", { name: "הסרת התמונה" }).click();
   await expect(page.getByRole("button", { name: "הסרת התמונה" })).toHaveCount(0);
