@@ -72,6 +72,6 @@ function comingSoon(request: NextRequest) {
 }
 
 export const config = {
-  // Everything except API routes, Next internals, Vercel internals and files with a dot.
-  matcher: "/((?!api|trpc|_next|_vercel|.*\\..*).*)",
+  // Everything except API routes, the standalone /summit page, Next internals, Vercel internals and files with a dot.
+  matcher: "/((?!api|trpc|_next|_vercel|summit(?:/|$)|.*\\..*).*)",
 };

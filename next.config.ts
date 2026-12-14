@@ -19,6 +19,12 @@ const CSP = [
   "object-src 'none'",
 ].join("; ");
 
+// /summit is a standalone static page (public/summit): it loads Google Fonts.
+const SUMMIT_CSP = CSP.replace("style-src 'self' 'unsafe-inline'", "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com").replace(
+  "font-src 'self'",
+  "font-src 'self' https://fonts.gstatic.com",
+);
+
 const SECURITY_HEADERS = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
@@ -51,7 +57,16 @@ const nextConfig: NextConfig = {
   async headers() {
     // Every path except /api/lessons/*: that route sends its own, stricter headers (a CSP
     // sandbox, and X-Frame-Options SAMEORIGIN so the site's lesson page can frame it).
-    return [{ source: "/((?!api/lessons/).*)", headers: SECURITY_HEADERS }];
+    return [
+      { source: "/((?!api/lessons/|summit(?:/|$)).*)", headers: SECURITY_HEADERS },
+      {
+        source: "/summit/:path*",
+        headers: [
+          ...SECURITY_HEADERS.filter((h) => h.key !== "Content-Security-Policy-Report-Only"),
+          { key: "Content-Security-Policy-Report-Only", value: SUMMIT_CSP },
+        ],
+      },
+    ];
   },
   turbopack: {
     rules: {

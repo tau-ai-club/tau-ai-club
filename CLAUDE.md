@@ -25,6 +25,7 @@ Read this map, then only the files your job touches. Spec: `docs/SPEC.md`. Plan:
 | `tests/`, `qa/`, `playwright.config.ts` | checks and journeys | qa |
 | auth routes and helpers | sign-in and access | auth, builder |
 | `src/`, `public/`, `scripts/`, `supabase/`, `messages/` | app code | builder |
+| `public/summit/` (+ `src/app/summit/route.ts`) | the standalone /summit page. **To update:** replace `public/summit/index.html` and `img/` with the new files (keep `img/…` relative paths), rebuild. Skipped by `src/proxy.ts`; own CSP in `next.config.ts` | builder |
 
 ## Two lanes
 - **Full lane** (new feature, database, sign-in, member data): spec with "Done when", failing test, smallest change, `npm run check`, security check, design check, review, ask before deploy.
