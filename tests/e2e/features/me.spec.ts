@@ -113,8 +113,12 @@ test("feature: the first-login welcome page", async ({ page }) => {
 
 test("feature: sign out", async ({ page }) => {
   await page.goto("/me");
+  // The button is a plain form POST that clears the cookies and redirects: wait for that to finish (a goto while it is
+  // in flight aborts it, and the session survives).
+  const done = page.waitForResponse((r) => r.url().includes("/api/auth/signout") && r.request().method() === "POST");
   await page.getByRole("button", { name: /יציאה/ }).first().click();
-  await page.waitForLoadState("networkidle");
+  await done;
+  await page.waitForLoadState("load");
   await page.goto("/me");
   await expect(page).toHaveURL(/\/login/);
 });
