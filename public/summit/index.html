@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Builders Generation · כנס מועדוני ה-AI</title>
+<meta name="claude:search" content="Landing page for The Builders Generation, the National AI Clubs Summit hosted by TAU AI Club on 03.01.27 at Tel Aviv University. Visitors read about the theme, the run of show, the speakers and the participating clubs, and can add the event to their calendar. Dark indigo page with purple accents, pixel details and an interactive pixel-block hero, in Hebrew, right to left. Event page, conference site, summit invitation.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Rubik:wght@400;500;600;700;800&family=Silkscreen&display=swap" rel="stylesheet">
+<style>
+:root{
+  --purple:#8a2bff; --purple-deep:#6a1fd0; --purple-soft:#a970ff; --purple-softer:#b990ff; --lilac:#ddd0ff;
+  --bg:#0b0a1f; --bg-deep:#070a1c; --bg-raised:#120b3a;
+  --surface:rgba(246,244,255,.04); --surface-hover:rgba(246,244,255,.07);
+  --border:#2a2540; --border-strong:#3a3458; --border-accent:rgba(138,43,255,.45);
+  --fg:#f6f4ff; --fg-muted:#cfc8f0; --fg-subtle:#9c93c9; --fg-faint:#5b5575;
+  --r-sm:6px; --r-md:10px; --r-lg:14px;
+  --ease:cubic-bezier(.22,1,.36,1);
+  --sans:"Rubik",system-ui,sans-serif; --pixel:"Silkscreen",ui-monospace,monospace; --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:17px;line-height:1.7;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{max-width:100%;display:block}
+a{color:inherit}
+::selection{background:var(--purple);color:#fff}
+:focus-visible{outline:2px solid var(--purple-soft);outline-offset:3px;border-radius:4px}
+.wrap{width:min(1120px,100% - 48px);margin-inline:auto}
+.eyebrow{font-family:var(--pixel);font-size:.75rem;letter-spacing:.25em;text-transform:uppercase;color:var(--purple-soft);direction:ltr;unicode-bidi:isolate;display:inline-block}
+.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+h1,h2,h3,p{margin:0}
+h2{font-size:clamp(1.6rem,3.6vw,2.4rem);font-weight:800;line-height:1.15;text-wrap:balance}
+section{padding-block:clamp(48px,6vw,80px);position:relative}
+.sec-head{display:flex;flex-direction:column;gap:10px;margin-bottom:clamp(32px,5vw,56px)}
+
+/* page grid background */
+.gridbg{position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(rgba(138,43,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(138,43,255,.07) 1px,transparent 1px);
+  background-size:56px 56px;
+  -webkit-mask-image:radial-gradient(80% 70% at 50% 30%,#000 20%,transparent 85%);mask-image:radial-gradient(80% 70% at 50% 30%,#000 20%,transparent 85%)}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 24px;border-radius:var(--r-md);font:600 1rem var(--sans);text-decoration:none;border:1px solid transparent;cursor:pointer;
+  transition:background-color .15s var(--ease),border-color .15s var(--ease),box-shadow .25s var(--ease),transform .1s var(--ease)}
+.btn:active{transform:translateY(1px)}
+.btn-primary{background:var(--purple);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+.btn-primary:hover{background:var(--purple-deep);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 8px 20px -8px rgba(138,43,255,.7)}
+.btn-ghost{background:var(--surface);border-color:var(--border-strong);color:var(--fg)}
+.btn-ghost:hover{background:var(--surface-hover);border-color:var(--border-accent)}
+.btn-sm{min-height:40px;padding:0 18px;font-size:.92rem}
+.soon{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 4px;color:var(--fg-muted);font-weight:500;font-size:.98rem}
+.soon i{width:8px;height:8px;background:var(--purple-soft);display:block;animation:blink 1.6s steps(2) infinite}
+@keyframes blink{50%{opacity:.25}}
+
+/* nav */
+.nav{position:fixed;inset:0 0 auto 0;z-index:50;transition:background-color .25s var(--ease),border-color .25s var(--ease);border-bottom:1px solid transparent}
+.nav.stuck{background:rgba(11,10,31,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom-color:var(--border)}
+.nav .wrap{display:flex;align-items:center;gap:28px;height:68px}
+.nav .logo img{height:34px;width:auto;image-rendering:auto}
+.nav ul{display:flex;gap:26px;list-style:none;margin:0;padding:0;margin-inline-start:auto}
+.nav ul a{text-decoration:none;color:var(--fg-muted);font-size:.95rem;font-weight:500;padding:8px 0;position:relative;transition:color .15s}
+.nav ul a::after{content:"";position:absolute;inset:auto 0 2px 0;height:2px;background:var(--purple);transform:scaleX(0);transform-origin:right;transition:transform .25s var(--ease)}
+.soc{display:flex;align-items:center;gap:4px}
+.soc a{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:var(--r-md);color:var(--fg-muted);transition:background-color .15s,color .15s}
+.soc a:hover{background:var(--surface-hover);color:var(--fg)}
+.soc svg{width:19px;height:19px}
+.nav .soc{margin-inline-end:-12px}
+.nav ul a:hover{color:var(--fg)} .nav ul a:hover::after{transform:scaleX(1)}
+@media (max-width:900px){.nav ul{display:none}.nav .soc{margin-inline-start:auto}}
+
+/* hero */
+.hero{padding-top:clamp(128px,15vw,190px);padding-bottom:clamp(32px,4vw,56px);display:flex;align-items:center;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(55% 45% at 30% 30%,rgba(138,43,255,.26),transparent 70%),radial-gradient(35% 30% at 78% 60%,rgba(92,28,171,.22),transparent 70%)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(32px,4.5vw,60px);justify-items:center;text-align:center;position:relative}
+.hero .wrap>.eyebrow.top{order:-1;margin-bottom:calc(clamp(32px,4.5vw,60px) * -.6)}
+.hero .wrap>.txt{order:2;display:flex;flex-direction:column;align-items:center;max-width:100%}
+.hero h1{font-size:clamp(2.7rem,7.6vw,6.4rem);font-weight:800;line-height:1;letter-spacing:-.02em;direction:ltr;text-align:center;width:fit-content;max-width:100%}
+.hero h1 span{display:inline}
+.hero h1 .accent{color:var(--purple-soft)}
+.hero .sub{font-size:clamp(1.1rem,2vw,1.45rem);font-weight:700;color:var(--purple-softer);direction:ltr;text-align:center;margin-top:14px}
+.hero .when{margin-top:30px;display:flex;flex-direction:column;gap:2px}
+.hero .when b{font:500 clamp(1.25rem,2.2vw,1.6rem) var(--mono);letter-spacing:.02em;direction:ltr;text-align:center}
+.hero .when b em{font-style:normal;color:var(--fg-faint);margin-inline:10px}
+.hero .when span{color:var(--fg-muted);font-size:1.05rem}
+.hero .cta{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:center;margin-top:30px}
+.stage{position:relative;aspect-ratio:67/11;width:100%}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
+.brk{position:absolute;width:38px;height:38px;border:2px solid var(--purple);opacity:.8;pointer-events:none}
+.brk.a{top:-14px;right:-14px;border-left:0;border-bottom:0}
+.brk.b{bottom:-14px;left:-14px;border-right:0;border-top:0}
+.count{display:flex;gap:10px;margin-top:34px;justify-content:center}
+.count div{min-width:74px;padding:10px 8px 8px;border:1px solid var(--border);border-radius:var(--r-md);background:var(--surface);text-align:center;box-shadow:inset 0 1px 0 rgba(246,244,255,.06)}
+.count b{display:block;font:500 1.5rem/1.1 var(--mono);font-variant-numeric:tabular-nums}
+.count span{font-size:.78rem;color:var(--fg-subtle)}
+@media (max-width:900px){
+  .hero{padding-top:96px;min-height:0}
+  .hero h1 span{display:block}
+  .hero h1 span span{display:inline}
+  .count{align-self:stretch}
+  .count div{min-width:0;flex:1}
+}
+
+/* about */
+
+/* topics */
+.topics{background:linear-gradient(180deg,transparent,rgba(18,11,58,.55) 30%,rgba(18,11,58,.55) 70%,transparent)}
+.topics .sec-head{align-items:center;text-align:center}
+.tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.topic{padding:32px 26px 30px;border-radius:var(--r-lg);border:1px solid var(--border);background:var(--surface);text-align:center;position:relative;overflow:hidden;transition:transform .35s var(--ease),border-color .25s}
+.topic::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:var(--purple)}
+.topic:hover{transform:translateY(-6px);border-color:var(--border-accent)}
+.topic svg{height:54px;width:auto;margin:0 auto 18px;display:block;shape-rendering:crispEdges}
+.topic .n{font-family:var(--pixel);font-size:.75rem;letter-spacing:.25em;color:var(--fg-subtle);direction:ltr;display:block;margin-bottom:6px}
+.topic h3{font-size:1.5rem;font-weight:800;color:var(--purple-softer);line-height:1.2}
+.topic p{color:var(--fg-muted);margin-top:6px}
+@media (max-width:760px){.tgrid{grid-template-columns:1fr}}
+
+/* agenda */
+.agenda .wrap{display:grid;grid-template-columns:260px minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:start}
+.agenda aside{position:sticky;top:104px;display:flex;flex-direction:column;gap:22px}
+.host{display:flex;align-items:center;gap:14px;padding:14px;border:1px solid var(--border);border-radius:var(--r-lg);background:var(--surface)}
+.host img{width:60px;height:60px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px var(--purple)}
+.host small{display:block;color:var(--purple-soft);font-weight:600;font-size:.85rem;line-height:1.3}
+.host b{display:block;line-height:1.3}
+.host span{display:block;color:var(--fg-subtle);font-size:.82rem;line-height:1.35;direction:ltr;text-align:right}
+.tl{list-style:none;margin:0;padding:0;border-inline-start:1px solid var(--border-strong)}
+.tl>li{position:relative;padding:0 28px 34px 0}
+.tl>li:last-child{padding-bottom:0}
+.tl>li::before{content:"";position:absolute;inset-inline-start:-6.5px;top:7px;width:12px;height:12px;background:var(--bg);border:2px solid var(--purple-soft)}
+.tl>li.part::before{background:var(--purple);border-color:var(--purple);box-shadow:0 0 0 5px rgba(138,43,255,.18)}
+.tl time{font:500 1.05rem var(--mono);color:var(--purple-soft);direction:ltr;display:inline-block}
+.tl h3{font-size:1.18rem;font-weight:600;line-height:1.35;margin-top:2px;color:var(--fg-muted)}
+.tl .part h3{font-size:1.4rem;font-weight:800;color:var(--fg)}
+.tl .tag{font-family:var(--pixel);font-size:.75rem;letter-spacing:.22em;color:var(--fg-subtle);direction:ltr;unicode-bidi:isolate;display:inline-block;margin-right:14px}
+.items{list-style:none;margin:14px 0 0;padding:0;border-top:1px solid var(--border)}
+.items li{padding:14px 0;border-bottom:1px solid var(--border);display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:center}
+.items img,.items .q{width:44px;height:44px;border-radius:50%;object-fit:cover}
+.items .q{display:grid;place-items:center;border:1.5px dashed var(--purple-soft);color:var(--purple-soft);font:400 1rem var(--pixel)}
+.items b{display:block;font-weight:600;line-height:1.35}
+.items span{display:block;color:var(--fg-subtle);font-size:.9rem;line-height:1.4}
+.items span i{font-style:normal;color:var(--purple-soft);font-weight:500}
+@media (max-width:900px){.agenda .wrap{grid-template-columns:1fr}.agenda aside{position:static}}
+
+/* speakers */
+.speakers .sec-head{align-items:center;text-align:center}
+.sgrid{--n:4;--g:16px;display:flex;flex-wrap:wrap;justify-content:center;gap:var(--g)}
+.sgrid .sp{flex:0 0 calc((100% - (var(--n) - 1) * var(--g)) / var(--n));min-width:0}
+.sp{padding:26px 16px 10px;border:1px solid var(--border);border-radius:var(--r-lg);background:var(--surface);text-align:center;box-shadow:inset 0 1px 0 rgba(246,244,255,.06);
+  transition:transform .35s var(--ease),border-color .25s,box-shadow .35s var(--ease);transform-style:preserve-3d;will-change:transform}
+.sp:hover{border-color:var(--border-accent);box-shadow:inset 0 1px 0 rgba(246,244,255,.08),0 24px 48px -24px rgba(92,28,171,.7)}
+.sp{display:flex;flex-direction:column;align-items:center}
+.sp .av{position:relative;width:112px;margin:0 auto 16px}
+.sp .av .ph{margin:0}
+/* company badge on the photo's corner and LinkedIn link, as on tauaiclub.com */
+.sp .co{position:absolute;inset-inline-end:-3%;bottom:2%;width:34px;height:34px;display:grid;place-items:center;overflow:hidden;border-radius:7px;border:2px solid var(--fg);background:#fff;padding:4px}
+.sp .co.bleed{padding:0}
+.sp .co img{width:100%;height:100%;object-fit:contain;display:block}
+.sp .co.stealth{background:var(--bg);border-color:var(--purple);color:var(--purple);padding:0}
+.sp .co.stealth svg{width:58%;height:58%}
+.sp .co.txt{background:var(--bg);color:var(--fg);font:600 15px var(--mono);padding:0}
+.sp .li{margin-top:auto;display:grid;place-items:center;width:44px;height:44px;border-radius:10px;color:var(--fg-subtle);transition:background .15s,color .15s}
+.sp .job{margin-bottom:6px}
+.sp .li:hover{background:var(--surface-hover);color:var(--fg)}
+.sp .li svg{width:18px;height:18px}
+.sp .ph{width:112px;height:112px;border-radius:50%;margin:0 auto 16px;overflow:hidden;box-shadow:0 0 0 3px var(--purple),0 0 0 7px rgba(138,43,255,.16);background:var(--bg-raised)}
+.sp .ph img{width:100%;height:100%;object-fit:cover;transform:scale(1.06);transition:transform .5s var(--ease)}
+.sp:hover .ph img{transform:scale(1.14)}
+.sp .role{display:block;color:var(--purple-soft);font-weight:600;font-size:.88rem}
+.sp b{display:block;font-size:1.12rem;font-weight:700;line-height:1.3;margin-top:2px;direction:ltr}
+.sp .job{display:block;color:var(--fg-subtle);font-size:.88rem;line-height:1.4;margin-top:6px;direction:ltr}
+.sp.tba{border-style:dashed;border-color:var(--border-accent);background:none}
+.sp.tba .ph{box-shadow:none;border:2px dashed var(--purple-soft);display:grid;place-items:center;color:var(--purple-soft);font:400 2rem var(--pixel);background:none}
+.sp.tba b{direction:rtl}
+@media (max-width:980px){.sgrid{--n:3}}
+@media (max-width:680px){.sgrid{--n:2;--g:12px}.sp{padding:20px 10px 18px}.sp .ph{width:88px;height:88px}.sp .av{width:88px}.sp .co{width:28px;height:28px}}
+
+/* clubs */
+.clubs{padding-block:clamp(40px,5vw,64px)}
+.clubs .sec-head{align-items:center;text-align:center;margin-bottom:28px}
+.ugrid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;list-style:none;margin:0;padding:0}
+.ugrid li{display:flex;flex-direction:column;align-items:center;gap:14px;padding:26px 14px 18px;border:1px solid var(--border);border-radius:var(--r-lg);background:var(--surface);text-align:center;position:relative;isolation:isolate;
+  transition:transform .35s var(--ease),border-color .25s,background-color .25s}
+.ugrid li:hover{transform:translateY(-5px);border-color:var(--border-accent);background:var(--surface-hover)}
+.ugrid .lg{height:72px;width:100%;display:grid;place-items:center}
+.ugrid img{max-height:72px;max-width:min(150px,100%);width:auto;height:auto;filter:brightness(0) invert(1);opacity:.94}
+.ugrid img.knock{filter:grayscale(1) invert(1) brightness(2.4);mix-blend-mode:screen}
+.ugrid b{font-weight:600;font-size:.95rem;line-height:1.3}
+.ugrid li.host-uni{border-color:var(--purple);box-shadow:inset 0 0 0 1px var(--purple)}
+.ugrid .hosttag{position:absolute;top:-11px;inset-inline-start:14px;background:var(--purple);color:#fff;font-size:.75rem;font-weight:600;padding:1px 10px;border-radius:999px}
+@media (max-width:900px){.ugrid{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:560px){.ugrid{grid-template-columns:repeat(2,1fr);gap:12px}.ugrid li.host-uni{grid-column:1/-1}}
+
+
+/* footer */
+footer{border-top:1px solid var(--border);padding-block:40px 48px;margin-top:40px}
+footer .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:24px 40px;direction:ltr}
+footer .with{display:flex;align-items:center;gap:28px;flex-wrap:wrap}
+footer .with img{height:44px;width:auto;opacity:.92}
+footer .with img.tall{height:58px}
+footer .soc{margin-inline-start:auto}
+footer .handle{font-family:var(--pixel);letter-spacing:.3em;font-size:.78rem;color:var(--fg-subtle);text-decoration:none;direction:ltr}
+footer .handle:hover{color:var(--purple-soft)}
+
+/* card light: a thin light runs once along the card's border on hover or tap (same effect as tauaiclub.com) */
+@property --card-light-a{syntax:"<angle>";inherits:false;initial-value:150deg}
+.sp:not(.tbd),.fact,.ugrid li,.topic{position:relative;isolation:isolate}
+.sp:not(.tbd)::after,.fact::after,.ugrid li::after,.topic::after{content:"";position:absolute;inset:-1px;z-index:-1;padding:1.5px;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .2s var(--ease);
+  background:conic-gradient(from var(--card-light-a),transparent 0 50%,#8a2bff 66%,#ddd0ff 78%,#f6f4ff 82%,transparent 90%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.topic::after{inset:0}
+@keyframes card-light{from{--card-light-a:60deg}to{--card-light-a:260deg}}
+@media (prefers-reduced-motion:no-preference){
+  .sp.lit::after,.fact.lit::after,.ugrid li.lit::after,.topic.lit::after{opacity:1;animation:card-light 1.4s var(--ease) both}
+  @media (hover:hover){.sp:not(.tbd):hover::after,.fact:hover::after,.ugrid li:hover::after,.topic:hover::after{opacity:1;animation:card-light 1.4s var(--ease) both}}
+}
+
+/* pixel trail behind the mouse (same effect as tauaiclub.com; mouse only, ignores clicks) */
+.pixel-trail{position:fixed;inset:0;z-index:40;pointer-events:none;overflow:hidden;contain:strict}
+.pixel-trail>i{position:absolute;top:0;left:0;width:14px;height:14px;opacity:0;will-change:transform,opacity}
+
+/* reveal */
+.rv{opacity:0;transform:translateY(14px);transition:opacity .6s var(--ease),transform .6s var(--ease);transition-delay:var(--d,0ms)}
+.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .rv{opacity:1;transform:none;transition:none}
+  .soon i{animation:none}
+  *{transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+
+<div id="intro" aria-hidden="true">
+  <canvas id="bgfx" data-bg="warp"></canvas>
+    <div class="stage" id="stage" data-style="iso">
+      <i class="brk a"></i><i class="brk b"></i>
+      <canvas id="build" role="img" aria-label="LET'S BUILD"></canvas>
+    </div>
+  <p class="intro-sub">National AI Clubs Summit</p>
+</div>
+<script>try { if (sessionStorage.getItem("introSeen") || matchMedia("(prefers-reduced-motion: reduce)").matches) document.getElementById("intro").classList.add("skip"); } catch (e) {}</script>
+<header class="nav" id="nav">
+  <div class="wrap">
+    <a class="logo" href="#top" aria-label="TAU AI Club"><img src="img/tau-ai-club.png" alt="TAU AI Club" width="911" height="567"></a>
+    <ul>
+      <li><a href="#topics">על מה נדבר</a></li>
+      <li><a href="#agenda">תוכנית</a></li>
+      <li><a href="#speakers">דוברים.ות</a></li>
+      <li><a href="#clubs">מועדונים</a></li>
+    </ul>
+    <div class="soc">
+      <a href="https://www.instagram.com/tau.ai.club/" target="_blank" rel="noopener noreferrer" aria-label="TAU AI Club באינסטגרם"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="20" x="2" y="2" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><path d="M17.5 6.5h.01"/></svg></a>
+      <a href="https://www.linkedin.com/company/tau-ai-club/" target="_blank" rel="noopener noreferrer" aria-label="TAU AI Club בלינקדאין"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg></a>
+    </div>
+    <a class="btn btn-primary btn-sm" data-cal data-reg-swap href="#">הוספה ליומן</a>
+  </div>
+</header>
+
+<main id="top">
+
+<section class="hero">
+  <div class="gridbg"></div>
+  <div class="wrap">
+    <span class="eyebrow top">AI Clubs Conference · 2027</span>
+    <div class="txt">
+      <h1><span>The <span class="accent" style="display:inline">Builders</span></span> <span>Generation</span></h1>
+      <p class="sub">National AI Clubs Summit</p>
+      <div class="when">
+        <b>03.01.27<em>|</em>18:00–20:00</b>
+        <span>יום ראשון · אולם בר שירה, אוניברסיטת תל אביב</span>
+        <span>כ-400 משתתפים מ-5 מועדוני AI</span>
+      </div>
+      <div class="cta">
+        <a class="btn btn-primary" data-cal href="#">הוספה ליומן</a>
+        <a class="btn btn-ghost" id="maps" href="#">פתיחה במפות</a>
+        <span class="soon" data-reg><i></i>ההרשמה תיפתח בקרוב</span>
+      </div>
+      <div class="count" id="count" aria-label="זמן עד הכנס">
+        <div><b data-u="d">--</b><span>ימים</span></div>
+        <div><b data-u="h">--</b><span>שעות</span></div>
+        <div><b data-u="m">--</b><span>דקות</span></div>
+        <div><b data-u="s">--</b><span>שניות</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="topics" id="topics">
+  <div class="wrap">
+    <div class="sec-head rv"><span class="eyebrow">Three parts</span><h2>על מה נדבר?</h2></div>
+    <div class="tgrid">
+      <article class="topic rv"><svg data-icon="talk" viewBox="0 0 12 12" aria-hidden="true"></svg><span class="n">PART 01</span><h3>למידה</h3><p>הרצאות קצרות</p></article>
+      <article class="topic rv" style="--d:90ms"><svg data-icon="panel" viewBox="0 0 12 12" aria-hidden="true"></svg><span class="n">PART 02</span><h3>הכשרה</h3><p>פאנל</p></article>
+      <article class="topic rv" style="--d:180ms"><svg data-icon="blocks" viewBox="0 0 12 12" aria-hidden="true"></svg><span class="n">PART 03</span><h3>בנייה</h3><p>ראיון 1:1</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="agenda" id="agenda">
+  <div class="wrap">
+    <aside class="rv">
+      <div class="sec-head" style="margin:0"><span class="eyebrow">Run of show</span><h2>תוכנית הכנס</h2></div>
+      <div class="host">
+        <img src="img/galia-samson.jpg" alt="Galia Samson" width="320" height="320" loading="lazy">
+        <div><small>מנחת הכנס</small><b>Galia Samson</b><span>Founder, Stealth · Impact Accelerator Manager</span></div>
+      </div>
+    </aside>
+    <ol class="tl">
+      <li class="rv"><time>18:00</time><h3>התכנסות ונטוורקינג</h3></li>
+      <li class="rv"><time>18:20</time><h3>פתיחה ודברי ברכה</h3></li>
+      <li class="part rv"><time>18:30</time><span class="tag">PART 01 · 3 × 10 MIN</span>
+        <h3>הרצאות קצרות</h3>
+        <ul class="items">
+          <li><img src="img/jonathan-harel.jpg" alt="" loading="lazy"><div><b>מרעיון למוצר בסוף שבוע</b><span><i class="ltr">Jonathan Harel</i> · <span class="ltr" style="display:inline">Co-Founder, Fine.dev</span></span></div></li>
+          <li><img src="img/roei-elba.jpg" alt="" loading="lazy"><div><b>כשהקוד כבר לא צוואר הבקבוק</b><span><i class="ltr">Roei Elba</i> · <span class="ltr" style="display:inline">Official Partner, Base44</span></span></div></li>
+          <li><img src="img/eden-katz.jpg" alt="" loading="lazy"><div><b>רגע לפני ה-Deploy</b><span><i class="ltr">Eden Katz</i> · <span class="ltr" style="display:inline">GenAI Security Tech Lead, Alice</span></span></div></li>
+        </ul>
+      </li>
+      <li class="part rv"><time>19:05</time><span class="tag">PART 02</span>
+        <h3>פאנל: מי מכשיר את דור הבונים?</h3>
+        <ul class="items">
+          <li><img src="img/jessica-yakim.jpg" alt="" loading="lazy"><div><b>Jessica Yakim</b><span><i>מנחת הפאנל</i> · <span class="ltr" style="display:inline">VP Marketing, Entrée Capital</span></span></div></li>
+          <li><img src="img/arnon-hershkovitz.jpg" alt="" loading="lazy"><div><b>Prof. Arnon Hershkovitz</b><span><i>אקדמיה</i> · <span class="ltr" style="display:inline">Tel Aviv University</span></span></div></li>
+          <li><span class="q" aria-hidden="true">?</span><div><b>יוכרז בקרוב</b><span><i>תעשייה</i></span></div></li>
+          <li><img src="img/amit-assaraf.jpg" alt="" loading="lazy"><div><b>Amit Assaraf</b><span><i>בונה</i> · <span class="ltr" style="display:inline">Co-Founder &amp; CEO, Koi</span></span></div></li>
+          <li><img src="img/tal-ben-nissan-ziv.jpg" alt="" loading="lazy"><div><b>Tal Ben-Nissan Ziv</b><span><i>קהילה ויזמות</i> · <span class="ltr" style="display:inline">Managing Director, 8200 EISP</span></span></div></li>
+        </ul>
+      </li>
+      <li class="part rv"><time>19:35</time><span class="tag">PART 03</span>
+        <h3>ראיון 1:1: לבנות חברת AI מישראל</h3>
+        <ul class="items">
+          <li><img src="img/ori-goshen.jpg" alt="" loading="lazy"><div><b>Ori Goshen</b><span><i>מרואיין</i> · <span class="ltr" style="display:inline">Co-Founder &amp; CEO, AI21 Labs</span></span></div></li>
+          <li><img src="img/chen-zvi.jpg" alt="" loading="lazy"><div><b>Chen Zvi</b><span><i>מראיינת</i> · <span class="ltr" style="display:inline">Investor, Hetz Ventures</span></span></div></li>
+        </ul>
+      </li>
+      <li class="rv"><time>19:55</time><h3>סיכום ותמונה קבוצתית</h3></li>
+      <li class="rv"><time>20:00</time><h3>נטוורקינג חופשי</h3></li>
+    </ol>
+  </div>
+</section>
+
+<section class="speakers" id="speakers">
+  <div class="wrap">
+    <div class="sec-head rv"><span class="eyebrow">On stage</span><h2>דוברים.ות</h2></div>
+    <div class="sgrid" id="sgrid">
+      <article class="sp rv"><div class="av"><div class="ph"><img src="img/ori-goshen.jpg" alt="Ori Goshen" loading="lazy"></div><span class="co bleed" aria-hidden="true"><img src="img/co/ai21.png" alt="" loading="lazy"></span></div><span class="role">ראיון 1:1 · מרואיין</span><b>Ori Goshen</b><span class="job">Co-Founder &amp; CEO, AI21 Labs</span><a class="li" href="https://www.linkedin.com/in/ori-goshen/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn – Ori Goshen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg></a></article>
+      <article class="sp rv"><div class="av"><div class="ph"><img src="img/chen-zvi.jpg" alt="Chen Zvi" loading="lazy"></div><span class="co bleed" aria-hidden="true"><img src="img/co/hetz.png" alt="" loading="lazy"></span></div><span class="role">ראיון 1:1 · מראיינת</span><b>Chen Zvi</b><span class="job">Investor, Hetz Ventures</span><a class="li" href="https://www.linkedin.com/in/chen-zvi-8a64a854/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn – Chen Zvi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg></a></article>
+      <article class="sp rv"><div class="av"><div class="ph"><img src="img/jonathan-harel.jpg" alt="Jonathan Harel" loading="lazy"></div><span class="co bleed" aria-hidden="true"><img src="img/co/honeybook.png" alt="" loading="lazy"></span></div><span class="role">הרצאה</span><b>Jonathan Harel</b><span class="job">Co-Founder, Fine.dev</span><a class="li" href="https://www.linkedin.com/in/jonathan-harel/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn – Jonathan Harel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg></a></article>
+      <article class="sp rv"><div class="av"><div class="ph"><img src="img/roei-elba.jpg" alt="Roei Elba" loading="lazy"></div><span class="co" aria-hidden="true"><img src="img/co/base44.png" alt="" loading="lazy"></span></div><span class="role">הרצאה</span><b>Roei Elba</b><span class="job">Official Partner, Base44</span><a class="li" href="https://www.linkedin.com/in/roei-elba/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn – Roei Elba"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg></a></article>
+      <article class="sp rv"><div class="av"><div class="ph"><img src="img/eden-katz.jpg" alt="Eden Katz" loading="lazy"></div><span class="co bleed" aria-hidden="true"><img src="img/co/alice.png" alt="" loading="lazy"></span></div><span class="role">הרצאה</span><b>Eden Katz</b><span class="job">GenAI Security Tech Lead, Alice</span><a class="li" href="https://www.linkedin.com/in/edenkatz5/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn – Eden Katz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg></a></article>
+      <article class="sp rv"><div class="av"><div class="ph"><img src="img/jessica-yakim.jpg" alt="Jessica Yakim" loading="lazy"></div><span class="co" aria-hidden="true"><img src="img/co/entree.png" alt="" loading="lazy"></span></div><span class="role">מנחת הפאנל</span><b>Jessica Yakim</b><span class="job">VP Marketing, Entrée Capital</span><a class="li" href="https://www.linkedin.com/in/jessica-yakim/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn – Jessica Yakim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg></a></article>
+      <article class="sp rv"><div class="av"><div class="ph"><img src="img/arnon-hershkovitz.jpg" alt="Prof. Arnon Hershkovitz" loading="lazy"></div><span class="co" aria-hidden="true"><img src="img/uni/tau.png" alt="" loading="lazy"></span></div><span class="role">פאנל · אקדמיה</span><b>Prof. Arnon Hershkovitz</b><span class="job">Tel Aviv University</span><a class="li" href="https://www.linkedin.com/in/arnon-hershkovitz-44ba144/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn – Prof. Arnon Hershkovitz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg></a></article>
+      <article class="sp rv"><div class="av"><div class="ph"><img src="img/amit-assaraf.jpg" alt="Amit Assaraf" loading="lazy"></div><span class="co" aria-hidden="true"><img src="img/co/koi.png" alt="" loading="lazy"></span></div><span class="role">פאנל · בונה</span><b>Amit Assaraf</b><span class="job">Co-Founder &amp; CEO, Koi</span><a class="li" href="https://www.linkedin.com/in/amitassaraf/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn – Amit Assaraf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg></a></article>
+      <article class="sp rv"><div class="av"><div class="ph"><img src="img/tal-ben-nissan-ziv.jpg" alt="Tal Ben-Nissan Ziv" loading="lazy"></div><span class="co" aria-hidden="true"><img src="img/co/eisp.png" alt="" loading="lazy"></span></div><span class="role">פאנל · קהילה ויזמות</span><b>Tal Ben-Nissan Ziv</b><span class="job">Managing Director, 8200 EISP</span><a class="li" href="https://www.linkedin.com/in/tal-ben-nissan-ziv/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn – Tal Ben-Nissan Ziv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg></a></article>
+      <article class="sp tba rv"><div class="ph" aria-hidden="true">?</div><span class="role">פאנל · תעשייה</span><b>יוכרז בקרוב</b></article>
+      <article class="sp rv"><div class="av"><div class="ph"><img src="img/galia-samson.jpg" alt="Galia Samson" loading="lazy"></div><span class="co stealth" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="16" r="1"/><rect x="3" y="10" width="18" height="12" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3"/></svg></span></div><span class="role">מנחת הכנס</span><b>Galia Samson</b><span class="job">Founder, Stealth · Impact Accelerator Manager</span><a class="li" href="https://www.linkedin.com/in/galia-samson/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn – Galia Samson"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg></a></article>
+    </div>
+  </div>
+</section>
+
+<section class="clubs" id="clubs">
+  <div class="wrap">
+    <div class="sec-head rv"><span class="eyebrow">Participating clubs</span><h2>המועדונים המשתתפים</h2></div>
+    <ul class="ugrid">
+      <li class="host-uni rv"><span class="hosttag">מארחים</span><span class="lg"><img src="img/uni/tau.png" alt="" loading="lazy"></span><b>אוניברסיטת תל אביב</b></li>
+      <li class="rv" style="--d:70ms"><span class="lg"><img class="knock" src="img/uni/technion.svg" alt="" loading="lazy"></span><b>הטכניון</b></li>
+      <li class="rv" style="--d:140ms"><span class="lg"><img src="img/uni/reichman.svg" alt="" loading="lazy"></span><b>אוניברסיטת רייכמן</b></li>
+      <li class="rv" style="--d:210ms"><span class="lg"><img class="knock" src="img/uni/bgu.svg" alt="" loading="lazy"></span><b>אוניברסיטת בן-גוריון</b></li>
+      <li class="rv" style="--d:280ms"><span class="lg"><img src="img/uni/huji.svg" alt="" loading="lazy"></span><b>האוניברסיטה העברית</b></li>
+    </ul>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="with">
+      <span class="eyebrow" style="color:var(--fg-subtle)">In partnership with</span>
+      <img src="img/entree-capital.png" alt="Entrée Capital" width="1022" height="375" loading="lazy">
+      <img class="tall" src="img/tau-entrepreneurship.png" alt="מרכז היזמות, אוניברסיטת תל אביב" width="370" height="200" loading="lazy">
+    </div>
+    <div class="soc">
+      <a href="https://www.instagram.com/tau.ai.club/" target="_blank" rel="noopener noreferrer" aria-label="TAU AI Club באינסטגרם"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="20" x="2" y="2" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><path d="M17.5 6.5h.01"/></svg></a>
+      <a href="https://www.linkedin.com/company/tau-ai-club/" target="_blank" rel="noopener noreferrer" aria-label="TAU AI Club בלינקדאין"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg></a>
+    </div>
+    <a class="handle" href="https://tauaiclub.com">@TAU.AI.CLUB</a>
+  </div>
+</footer>
+
+<script>
+/* ---- settings: paste the sign-up link here when it exists ---- */
+const REG_URL = "";
+const EVENT_START = new Date("2027-01-03T18:00:00+02:00");
+
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* links */
+const cal = "https://calendar.google.com/calendar/render?action=TEMPLATE"
+  + "&text=" + encodeURIComponent("The Builders Generation · National AI Clubs Summit")
+  + "&dates=20270103T160000Z/20270103T180000Z"
+  + "&location=" + encodeURIComponent("אולם בר שירה, אוניברסיטת תל אביב");
+document.querySelectorAll("[data-cal]").forEach(a => { a.href = cal; a.target = "_blank"; a.rel = "noopener"; });
+const maps = document.getElementById("maps");
+maps.href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent("אולם בר שירה אוניברסיטת תל אביב");
+maps.target = "_blank"; maps.rel = "noopener";
+if (REG_URL) {
+  document.querySelectorAll("[data-reg]").forEach(el => {
+    const a = document.createElement("a");
+    a.className = "btn btn-primary"; a.href = REG_URL; a.target = "_blank"; a.rel = "noopener"; a.textContent = "הרשמה";
+    const sib = el.parentElement.querySelector("[data-cal]");
+    if (sib) { sib.classList.replace("btn-primary", "btn-ghost"); el.parentElement.insertBefore(a, sib); el.remove(); }
+    else el.replaceWith(a);
+  });
+  document.querySelectorAll("[data-reg-swap]").forEach(a => { a.href = REG_URL; a.textContent = "הרשמה"; });
+}
+
+/* nav */
+const nav = document.getElementById("nav");
+const onScroll = () => nav.classList.toggle("stuck", scrollY > 12);
+addEventListener("scroll", onScroll, { passive: true }); onScroll();
+
+/* countdown */
+const cnt = document.getElementById("count");
+const pad = n => String(n).padStart(2, "0");
+function tick() {
+  let s = Math.floor((EVENT_START - Date.now()) / 1000);
+  if (s <= 0) { cnt.hidden = true; return; }
+  const v = { d: Math.floor(s / 86400), h: Math.floor(s % 86400 / 3600), m: Math.floor(s % 3600 / 60), s: s % 60 };
+  for (const k in v) cnt.querySelector(`[data-u=${k}]`).textContent = k === "d" ? v[k] : pad(v[k]);
+}
+tick(); setInterval(tick, 1000);
+
+/* reveal + count-up */
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  e.target.classList.add("in"); io.unobserve(e.target);
+  const c = e.target.querySelector("[data-count]");
+  if (c && !reduce) {
+    const to = +c.dataset.count, t0 = performance.now();
+    const step = t => { const p = Math.min(1, (t - t0) / 1100); c.textContent = Math.round(to * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  }
+}), { threshold: .15, rootMargin: "0px 0px -6% 0px" });
+document.querySelectorAll(".rv").forEach(el => io.observe(el));
+document.querySelectorAll("#sgrid .sp").forEach((el, i) => el.style.setProperty("--d", (i % 4) * 70 + "ms"));
+
+/* speaker card tilt (pointer devices only) */
+if (!reduce && matchMedia("(hover:hover) and (pointer:fine)").matches) {
+  document.querySelectorAll(".sp:not(.tba)").forEach(c => {
+    c.addEventListener("pointermove", e => {
+      const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+      c.style.transitionDelay = "0ms";
+      c.style.transform = `perspective(700px) rotateX(${-y * 7}deg) rotateY(${x * 9}deg) translateY(-4px)`;
+    });
+    c.addEventListener("pointerleave", () => { c.style.transform = ""; });
+  });
+}
+
+/* card light on tap (phones have no hover): play it once on the pressed card */
+addEventListener("pointerdown", e => {
+  const c = e.target.closest && e.target.closest(".sp:not(.tbd),.fact,.ugrid li,.topic");
+  if (!c || e.pointerType === "mouse") return;
+  c.classList.remove("lit"); void c.offsetWidth; c.classList.add("lit");
+  setTimeout(() => c.classList.remove("lit"), 1700);
+}, { passive: true });
+
+/* pixel trail: one square lights up in each 14px cell the mouse enters, then fades (ported from the club site) */
+(() => {
+  const fine = matchMedia("(hover: hover) and (pointer: fine)"), red = matchMedia("(prefers-reduced-motion: reduce)");
+  const STEP = 14, FILLS = ["#8a2bff", "#a970ff", "#36167e", "#ddd0ff"];
+  let stop = null;
+  const startTrail = () => {
+    const layer = document.createElement("div"); layer.className = "pixel-trail"; layer.setAttribute("aria-hidden", "true");
+    const pool = Array.from({ length: 28 }, (_, i) => { const sq = document.createElement("i"); sq.style.background = FILLS[i % FILLS.length]; layer.append(sq); return sq; });
+    document.body.append(layer);
+    let next = 0, last = "";
+    const onMove = e => {
+      if (e.pointerType !== "mouse") return;
+      const x = Math.floor(e.clientX / STEP) * STEP, y = Math.floor(e.clientY / STEP) * STEP, cell = x + "," + y;
+      if (cell === last) return; last = cell;
+      const sq = pool[next]; next = (next + 1) % pool.length;
+      sq.getAnimations().forEach(a => a.cancel());
+      sq.animate([{ opacity: .9, transform: `translate(${x}px, ${y}px) scale(1)` }, { opacity: 0, transform: `translate(${x}px, ${y}px) scale(.4)` }],
+        { duration: 520, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" });
+    };
+    addEventListener("pointermove", onMove, { passive: true });
+    return () => { removeEventListener("pointermove", onMove); layer.remove(); };
+  };
+  const sync = () => { const want = fine.matches && !red.matches; if (want && !stop) stop = startTrail(); else if (!want && stop) { stop(); stop = null; } };
+  sync(); fine.addEventListener("change", sync); red.addEventListener("change", sync);
+})();
+
+/* pixel icons */
+// Same drawing style as tauaiclub.com's pixel glyphs: 9 rows, solid blocks, "#" lit (brand purple), "+" dim (logo block).
+const ICONS = {
+  talk:  ["#########", "#.......#", "#.....#.#", "#.+...#.#", "#.+.+.#.#", "#########", "....+....", "...+.+...", "..+...+.."],
+  panel: ["...........", "....###....", ".++.###.++.", ".++.....++.", "...#####...", "+++#####+++", "+++#####+++", "+++#####+++", "..........."],
+  blocks:["...........", "....###....", "....###....", "..+++.###..", "..+++.###..", "###.+++.###", "###.+++.###", "...........", "..........."]
+};
+document.querySelectorAll("svg[data-icon]").forEach(svg => {
+  const rows = ICONS[svg.dataset.icon]; let h = "";
+  svg.setAttribute("viewBox", `0 0 ${rows[0].length} ${rows.length}`);
+  rows.forEach((r, y) => [...r].forEach((ch, x) => { if (ch !== ".") h += `<rect x="${x}" y="${y}" width="1" height="1" fill="${ch === "#" ? "#8a2bff" : "#36167e"}"/>`; }));
+  svg.innerHTML = h;
+});
+
+/* hero: pixel blocks that build LET'S BUILD and react to the pointer. Styles: flat | iso | blueprint | mosaic */
+(() => {
+  const G = {
+    L:["1....","1....","1....","1....","1....","1....","11111"],
+    E:["11111","1....","1....","1111.","1....","1....","11111"],
+    T:["11111","..1..","..1..","..1..","..1..","..1..","..1.."],
+    "'":["..1..","..1..",".1...",".....",".....",".....","....."],
+    S:[".1111","1....","1....",".111.","....1","....1","1111."],
+    B:["1111.","1...1","1...1","1111.","1...1","1...1","1111."],
+    U:["1...1","1...1","1...1","1...1","1...1","1...1",".111."],
+    I:["11111","..1..","..1..","..1..","..1..","..1..","11111"],
+    D:["1111.","1...1","1...1","1...1","1...1","1...1","1111."]
+  };
+  const WHITE = "#f6f4ff", PURPLE = "#8a2bff";
+  const SHADES = [["#f6f4ff", "#ddd0ff", "#f6f4ff", "#b990ff"], ["#8a2bff", "#a970ff", "#6a1fd0", "#8a2bff", "#5c1cab"]];
+  const SIDES = [["#b990ff", "#8f7fc4"], ["#5c1cab", "#36167e"]];
+  const cv = document.getElementById("build"), ctx = cv.getContext("2d"), stage = document.getElementById("stage");
+  let style = stage.dataset.style || "flat";
+  let cells = [], COLS = 31, ROWS = 20, wide = null;
+  let W = 0, H = 0, S = 0, dpr = 1, t0 = 0, mx = -9999, my = -9999, running = false, visible = true;
+
+  function seed() {
+    for (const c of cells) {
+      c.delay = style === "blueprint"
+        ? 350 + c.gx * (wide ? 34 : 60) + c.gy * 14 + (wide ? 0 : c.line * 1900)
+        : 250 + (ROWS - c.gy) * 62 + Math.random() * 260 + (wide ? c.gx * 9 : 0);
+      c.ox = (Math.random() - .5) * 3; c.px = 0; c.py = 0; c.glow = 0; c.tw = Math.random() * 6000; c.sd = Math.random();
+    }
+  }
+  // one row on wide screens, two rows on phones
+  function layout(isWide) {
+    cells = [];
+    const put = (word, color, line, cx, cy) => [...word].forEach((ch, ci) => G[ch].forEach((row, ry) => [...row].forEach((v, rx) => {
+      if (v === "1") cells.push({ gx: cx + ci * 6 + rx, gy: cy + ry, color, line });
+    })));
+    if (isWide) { COLS = 67; ROWS = 11; put("LET'S", WHITE, 0, 1, 2); put("BUILD", PURPLE, 1, 37, 2); }
+    else { COLS = 31; ROWS = 20; put("LET'S", WHITE, 0, 1, 2); put("BUILD", PURPLE, 1, 1, 11); }
+    stage.style.aspectRatio = COLS + "/" + ROWS;
+    seed();
+  }
+  function size() {
+    const w = stage.getBoundingClientRect().width, isWide = w >= 640;
+    if (isWide !== wide) { wide = isWide; layout(isWide); t0 = 0; }
+    dpr = Math.min(2, devicePixelRatio || 1);
+    W = w; H = w * ROWS / COLS; S = W / COLS;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    if (reduce) draw(1e9);
+  }
+  const easeOutBack = p => { const c1 = 1.4, c3 = c1 + 1; return 1 + c3 * Math.pow(p - 1, 3) + c1 * Math.pow(p - 1, 2); };
+  const poly = (pts, fill) => { ctx.fillStyle = fill; ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.closePath(); ctx.fill(); };
+
+  function draw(t) {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = "rgba(169,112,255,.16)";
+    for (let y = 1; y < ROWS; y++) for (let x = 1; x < COLS; x++) ctx.fillRect(x * S - 1, y * S - 1, 2, 2);
+    const R = S * 3.4, B = Math.ceil(S), bp = style === "blueprint", out = [];
+    for (const c of cells) {
+      const hx = c.gx * S, hy = c.gy * S;
+      if (bp) { ctx.strokeStyle = c.line ? "rgba(138,43,255,.5)" : "rgba(221,208,255,.32)"; ctx.lineWidth = 1; ctx.strokeRect(Math.round(hx) + .5, Math.round(hy) + .5, B - 1, B - 1); }
+      const p = Math.min(1, Math.max(0, (t - c.delay) / (bp ? 240 : 620))); if (p <= 0) continue;
+      let x = hx, y = hy, sc = 1;
+      if (bp) sc = easeOutBack(p);
+      else { const e = easeOutBack(p); x = (c.gx + c.ox * (1 - p)) * S; y = hy - (1 - e) * (H * .9 + hy * .4); }
+      // pointer push
+      const dx = x + S / 2 - mx, dy = y + S / 2 - my, d = Math.hypot(dx, dy);
+      let tx = 0, ty = 0, tg = 0;
+      if (d < R) { const f = 1 - d / R; tg = f; if (!bp) { tx = dx / (d || 1) * f * S * 1.1; ty = dy / (d || 1) * f * S * 1.1; } }
+      c.px += (tx - c.px) * .16; c.py += (ty - c.py) * .16; c.glow += (tg - c.glow) * .14;
+      const tw = Math.max(0, Math.sin((t + c.tw) / 900)) ** 14 * .55;
+      out.push({ c, x: Math.round(x + c.px), y: Math.round(y + c.py), sc, p, g: Math.min(1, c.glow + tw), a: Math.min(1, p * 2) });
+    }
+    if (style === "iso") {
+      // small cubes: a right face and a bottom face behind each block give the letters depth
+      const d = Math.max(2, Math.round(S * .45));
+      for (const o of out) {
+        ctx.globalAlpha = o.a; const { x, y } = o, s = SIDES[o.c.line];
+        poly([[x + B, y], [x + B + d, y + d], [x + B + d, y + B + d], [x + B, y + B]], s[1]);
+        poly([[x, y + B], [x + B, y + B], [x + B + d, y + B + d], [x + d, y + B + d]], s[0]);
+      }
+    }
+    for (const o of out) {
+      const c = o.c; ctx.globalAlpha = o.a;
+      let fill = c.color;
+      if (style === "mosaic") { const pal = SHADES[c.line]; fill = pal[Math.floor((c.sd + Math.floor((t + c.tw) / 2400) * .381966) * pal.length) % pal.length]; }
+      if (bp && o.p < 1) fill = "#ddd0ff";
+      const b = bp ? Math.round(B * o.sc) : B, off = (B - b) / 2;
+      ctx.fillStyle = fill; ctx.fillRect(o.x + off, o.y + off, b, b);
+      if (o.g > .02) { ctx.fillStyle = c.line ? `rgba(221,208,255,${o.g * .6})` : `rgba(169,112,255,${o.g * .45})`; ctx.fillRect(o.x + off, o.y + off, b, b); }
+    }
+    ctx.globalAlpha = 1;
+  }
+  function loop(now) { if (!running) return; if (!t0) t0 = now; draw(now - t0); requestAnimationFrame(loop); }
+  function start() { if (reduce || running || !visible) return; running = true; requestAnimationFrame(loop); }
+  new ResizeObserver(size).observe(stage); size();
+  new IntersectionObserver(es => { visible = es[0].isIntersecting; if (visible) start(); else running = false; }).observe(stage);
+  const move = e => { const r = cv.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; };
+  addEventListener("pointermove", move, { passive: true });
+  addEventListener("pointerdown", move, { passive: true });
+  cv.addEventListener("pointerleave", () => { mx = my = -9999; });
+  addEventListener("pointerup", e => { if (e.pointerType !== "mouse") mx = my = -9999; });
+  // tap or click: rebuild
+  cv.addEventListener("click", () => { if (!reduce) { seed(); t0 = 0; } });
+  window.setHeroStyle = s => { style = s; stage.dataset.style = s; seed(); t0 = 0; if (reduce) draw(1e9); };
+  start();
+})();
+</script>
+<style>
+/* opening screen: LET'S BUILD over the moving background, then it opens onto the page */
+#intro{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(22px,3.4vw,44px);background:var(--bg);cursor:pointer;transition:opacity .7s var(--ease,ease),transform .9s var(--ease,ease),visibility 0s .9s}
+#intro::before{content:"";position:absolute;inset:0;background:radial-gradient(50% 45% at 50% 48%,rgba(138,43,255,.28),transparent 70%)}
+#intro #bgfx{position:absolute;inset:0;width:100%;height:100%}
+#intro .stage{width:min(1080px,88vw)}
+#intro.skip{display:none}
+.intro-sub{position:relative;margin:0;direction:ltr;font-weight:700;font-size:clamp(1.15rem,2.6vw,2rem);color:var(--purple-softer);opacity:0;transform:translateY(10px);transition:opacity .6s var(--ease,ease),transform .6s var(--ease,ease)}
+#intro.sub-in .intro-sub{opacity:1;transform:none}
+#intro.out{opacity:0;transform:scale(1.25);visibility:hidden;pointer-events:none}
+body.intro-on{overflow:hidden}
+</style>
+<script>
+/* hero background: a slow flight into a tunnel. Modes: pixels | frames | waves | warp | none */
+(() => {
+  const cv = document.getElementById("bgfx"); if (!cv) return; const hero = cv.parentElement;
+  const ctx = cv.getContext("2d"), TAU = Math.PI * 2, C = ["#8a2bff", "#a970ff", "#ddd0ff"];
+  let mode = cv.dataset.bg || "none", W = 0, H = 0, dpr = 1, run = false, vis = true, t0 = 0, tx = .5, ty = .45, px = .5, py = .45;
+  const stars = Array.from({ length: 170 }, () => ({ a: Math.random() * TAU, z: Math.random(), s: Math.random() }));
+  const frac = v => v - Math.floor(v);
+  const fade = k => Math.min(1, k / .18) * Math.min(1, (1 - k) / .12);
+  function size() { const r = hero.getBoundingClientRect(); dpr = Math.min(1.5, devicePixelRatio || 1); W = r.width; H = r.height; cv.width = W * dpr | 0; cv.height = H * dpr | 0; if (reduce) draw(4000); }
+  function draw(ms) {
+    const t = ms / 1000; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H); if (mode === "none") return;
+    px += (tx - px) * .04; py += (ty - py) * .04;
+    const cx = W * px, cy = H * py, ax = Math.max(1, Math.min(1.9, W / H)), sm = W < 640 ? .55 : 1, far = Math.hypot(W, H) * .6;
+    if (mode === "pixels") {
+      const N = 16, M = 30;
+      for (let i = 0; i < N; i++) {
+        const k = frac(i / N + t * .055), r = far * Math.pow(k, 2.1), s = Math.max(2, Math.round((2 + k * k * 22 * sm) / 2) * 2);
+        for (let j = 0; j < M; j++) {
+          const h = (i * 31 + j * 17) % 7; if (h === 0 || h === 3) continue;
+          const a = j / M * TAU + i * .37 + t * .04;
+          ctx.globalAlpha = fade(k) * (h === 5 ? .75 : .5); ctx.fillStyle = C[h % 3];
+          ctx.fillRect(Math.round(cx + Math.cos(a) * r * ax - s / 2), Math.round(cy + Math.sin(a) * r - s / 2), s, s);
+        }
+      }
+    } else if (mode === "frames") {
+      ctx.globalAlpha = .16; ctx.strokeStyle = C[0]; ctx.lineWidth = 1; ctx.beginPath();
+      for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { ctx.moveTo(cx, cy); ctx.lineTo(cx + sx * far * ax, cy + sy * far); }
+      ctx.stroke();
+      const N = 11;
+      for (let i = 0; i < N; i++) {
+        const k = frac(i / N + t * .06), r = far * Math.pow(k, 2.1), w = r * ax, h = r;
+        ctx.strokeStyle = C[i % 3]; ctx.globalAlpha = fade(k) * .16; ctx.lineWidth = 5 + k * 10; ctx.strokeRect(cx - w, cy - h, w * 2, h * 2);
+        ctx.globalAlpha = fade(k) * .7; ctx.lineWidth = 1 + k * 2.5; ctx.strokeRect(cx - w, cy - h, w * 2, h * 2);
+      }
+    } else if (mode === "waves") {
+      const N = 24, P = 96; ctx.lineWidth = 1.2;
+      for (let i = 0; i < N; i++) {
+        const k = frac(i / N + t * .045), r = far * Math.pow(k, 1.9);
+        ctx.strokeStyle = C[i % 2]; ctx.globalAlpha = fade(k) * .55; ctx.beginPath();
+        for (let p = 0; p <= P; p++) {
+          const a = p / P * TAU, rr = r * (1 + .07 * Math.sin(a * 5 + t * 1.1 + i) + .045 * Math.sin(a * 9 - t * .8 + i * 2.1));
+          const x = cx + Math.cos(a) * rr * ax, y = cy + Math.sin(a) * rr; p ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+        }
+        ctx.stroke();
+      }
+    } else if (mode === "warp") {
+      for (const s of stars) {
+        const k = frac(s.z + t * .09 * (.5 + s.s)), r = far * k * k, r0 = far * Math.pow(Math.max(0, k - .05), 2), co = Math.cos(s.a) * ax, si = Math.sin(s.a);
+        const sz = Math.max(2, Math.round(2 + k * 7)), col = C[(s.s * 3) | 0];
+        ctx.globalAlpha = fade(k) * .28; ctx.strokeStyle = col; ctx.lineWidth = Math.max(1, sz / 3);
+        ctx.beginPath(); ctx.moveTo(cx + co * r0, cy + si * r0); ctx.lineTo(cx + co * r, cy + si * r); ctx.stroke();
+        ctx.globalAlpha = fade(k) * .8; ctx.fillStyle = col; ctx.fillRect(Math.round(cx + co * r - sz / 2), Math.round(cy + si * r - sz / 2), sz, sz);
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+  function loop(now) { if (!run) return; if (!t0) t0 = now; draw(now - t0 + 4000); requestAnimationFrame(loop); }
+  function start() { if (reduce || run || !vis || mode === "none") return; run = true; requestAnimationFrame(loop); }
+  new ResizeObserver(size).observe(hero); size();
+  new IntersectionObserver(es => { vis = es[0].isIntersecting; if (vis) start(); else run = false; }).observe(hero);
+  // the tunnel's centre leans a little toward the mouse
+  hero.addEventListener("pointermove", e => { if (e.pointerType !== "mouse") return; const r = hero.getBoundingClientRect(); tx = .5 + ((e.clientX - r.left) / r.width - .5) * .14; ty = .45 + ((e.clientY - r.top) / r.height - .5) * .14; }, { passive: true });
+  window.setHeroBg = m => { mode = m; cv.dataset.bg = m; if (m === "none" || reduce) { run = false; draw(4000); } else start(); };
+  start();
+})();
+
+(() => {
+  // opening screen: plays once per visit, any click or key skips it
+  const intro = document.getElementById("intro"); if (intro.classList.contains("skip")) return;
+  let timer;
+  const close = () => { clearTimeout(timer); intro.classList.add("out"); document.body.classList.remove("intro-on"); try { sessionStorage.setItem("introSeen", "1"); } catch (e) {} };
+  document.body.classList.add("intro-on");
+  setTimeout(() => intro.classList.add("sub-in"), 1900);
+  timer = setTimeout(close, 4200);
+  intro.addEventListener("click", close);
+  addEventListener("keydown", close, { once: true });
+})();
+</script>
+</body>
+</html>
