@@ -1,4 +1,4 @@
-import { expect, type BrowserContext, type Page, type TestInfo } from "@playwright/test";
+import { expect, type BrowserContext, type Locator, type Page, type TestInfo } from "@playwright/test";
 
 /** What the feature backend seeded (tests/support/feature-seed.mjs): who exists and the ids tests need. */
 export type Who = {
@@ -68,3 +68,19 @@ export async function expectNotFound(page: Page) {
 
 /** On a phone the header links can be behind a menu; this returns true when the viewport is phone-sized. */
 export const isPhone = (page: Page) => (page.viewportSize()?.width ?? 1440) < 768;
+
+/**
+ * Waits until React has attached to an element (it has its __reactProps key). A click before that does nothing,
+ * so a test that clicks right after page.goto() on a busy machine would leave a client-side toggle closed.
+ */
+export async function hydrated(locator: Locator) {
+  await expect.poll(() => locator.evaluate((el) => Object.keys(el).some((k) => k.startsWith("__reactProps$"))), { message: "waiting for the page to hydrate", timeout: 30_000 }).toBe(true);
+}
+
+/** Opens the personal-area profile editor (the "edit" button folds it away) once the button is live. */
+export async function openProfileEditor(page: Page) {
+  const toggle = page.getByTestId("profile-edit-toggle");
+  await hydrated(toggle);
+  if ((await toggle.getAttribute("aria-expanded")) !== "true") await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+}
