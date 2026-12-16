@@ -428,6 +428,23 @@ export async function runM2Checks(db, check) {
     check(empty(await as("member2", "select * from public.profiles")), "a removed member reads 0 profiles");
   }
 
+  // ---- 10b. certificates: one code reveals one certificate, the list stays closed ----
+  {
+    await db.exec(`insert into public.certificates (code, full_name, course_title, issued_on, revoked) values
+      ('TAUAI-TEST-0001', 'Test Holder', 'Test Course', '2026-12-16', false),
+      ('TAUAI-TEST-0002', 'Revoked Holder', 'Test Course', '2026-12-16', true)`);
+    for (const who of ALL) {
+      check(denied(await as(who, "select * from public.certificates")) || empty(await as(who, "select * from public.certificates")), `[${who}] cannot list certificates`);
+    }
+    const hit = await as("guest", "select * from public.verify_certificate($1)", ["tauai-test-0001 "]);
+    check(!hit.error && hit.rows.length === 1 && hit.rows[0].full_name === "Test Holder", "[guest] a valid code returns its one certificate");
+    check(empty(await as("guest", "select * from public.verify_certificate($1)", ["TAUAI-TEST-0002"])), "[guest] a revoked code returns nothing");
+    check(empty(await as("guest", "select * from public.verify_certificate($1)", ["TAUAI-NOPE-0000"])), "[guest] an unknown code returns nothing");
+    check(empty(await as("guest", "select * from public.verify_certificate($1)", ["%"])), "[guest] a wildcard returns nothing");
+    check(denied(await as("guest", "insert into public.certificates (code, full_name, course_title, issued_on) values ('TAUAI-HACK-0001','x','y','2026-12-16')")), "[guest] cannot add a certificate");
+    await db.exec("delete from public.certificates where code like 'TAUAI-TEST-%'");
+  }
+
   // ---- 11. schema hygiene ------------------------------------------------------
   {
     const noRls = await db.query(
@@ -438,7 +455,7 @@ export async function runM2Checks(db, check) {
       select p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
       where n.nspname = 'public' and has_function_privilege('anon', p.oid, 'execute')
       order by 1`);
-    const allowed = ["current_member_id", "is_admin", "is_member", "public_speaker_links", "speaker_form_info", "submit_speaker_contact"];
+    const allowed = ["current_member_id", "is_admin", "is_member", "public_speaker_links", "speaker_form_info", "submit_speaker_contact", "verify_certificate"];
     const extra = anonFns.rows.map((r) => r.proname).filter((n) => !allowed.includes(n) && n !== "set_updated_at");
     check(extra.length === 0, `anon can execute only the intended functions${extra.length ? ` (extra: ${extra.join(", ")})` : ""}`);
     const definer = await db.query(`

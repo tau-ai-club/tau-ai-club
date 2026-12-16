@@ -2047,5 +2047,20 @@
     "errorGeneric": "Something went wrong. Try again.",
     "reportErrorReason": "Choose a reason for the report.",
     "reportSent": "Thanks, the report was sent."
+  },
+  "verify": {
+    "title": "Verify a certificate",
+    "lead": "Enter the Credential ID printed on the certificate, for example TAUAI-XXXX-XXXX.",
+    "codeLabel": "Credential ID",
+    "submit": "Verify",
+    "eyebrow": "TAU AI Club · Credential verification",
+    "verified": "Verified",
+    "completed": "successfully completed",
+    "issuer": "Issued by",
+    "date": "Issue date",
+    "notFoundTitle": "Certificate not found",
+    "notFoundBody": "No certificate matches",
+    "another": "Verify another certificate",
+    "metaTitle": "{name} · {course}"
   }
 }
