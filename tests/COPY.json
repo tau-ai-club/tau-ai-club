@@ -20,6 +20,8 @@
     { "path": "/workshops/zero-to-hero-2", "kind": "info" },
     { "path": "/events/zero-to-hero-3", "kind": "info" },
     { "path": "/learn", "kind": "info" },
+    { "path": "/verify", "as": "guest", "kind": "info" },
+    { "path": "/verify/TAUAI-NOPE-0000", "as": "guest", "kind": "info" },
     { "path": "/whats-new", "kind": "info" },
     { "path": "/welcome", "kind": "info" },
     { "path": "/coming-soon", "as": "guest", "kind": "info" },
