@@ -30,3 +30,4 @@
 20261210120000_profile_interests.sql
 20261213120000_attendance_editor.sql
 20261214120000_attendance_manual.sql
+20261216120000_certificates.sql
