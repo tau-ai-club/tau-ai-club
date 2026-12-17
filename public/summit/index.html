@@ -82,6 +82,8 @@ section{padding-block:clamp(48px,6vw,88px);position:relative}
 .hero .txt{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
 .hero .sub{font:700 clamp(.85rem,1.6vw,1.15rem) var(--en);font-stretch:125%;letter-spacing:.14em;text-transform:uppercase;color:var(--on-blue);direction:ltr;margin-top:clamp(26px,3.4vw,40px)}
 .hero .by{color:var(--lime);font-weight:500;font-size:.95rem;margin-top:6px}
+.hero .slogan{font:800 clamp(1.05rem,1.8vw,1.35rem)/1.3 var(--he);color:var(--lime);direction:ltr;margin-top:20px}
+.hero .theme{color:var(--on-blue-2);max-width:52ch;margin-top:6px;font-size:1.02rem}
 .hero .when{margin-top:28px;display:flex;flex-direction:column;gap:4px;border-top:1px solid var(--blue-line);padding-top:20px;align-self:stretch}
 .hero .when b{font:700 clamp(1.2rem,2.2vw,1.55rem) var(--en);font-stretch:125%;letter-spacing:.04em;direction:ltr;text-align:right;color:var(--lime)}
 .hero .when b em{font-style:normal;color:var(--on-blue-3);margin-inline:10px}
@@ -135,6 +137,7 @@ section{padding-block:clamp(48px,6vw,88px);position:relative}
 .topic .n{display:inline-block;background:var(--lime);color:var(--midnight);font:700 12px var(--en);font-stretch:125%;letter-spacing:.1em;padding:4px 9px;border-radius:var(--r-sm);direction:ltr;margin-bottom:10px}
 .topic h3{font-size:1.55rem;font-weight:800;color:var(--blue);line-height:1.2}
 .topic p{color:var(--ink-2);margin-top:4px}
+.topic .en{display:block;font:600 .82rem var(--en);color:var(--ink-3);direction:ltr;margin-top:8px}
 /* phones: keep all three in one row, smaller */
 @media (max-width:760px){
   .tgrid{gap:8px}
@@ -144,6 +147,7 @@ section{padding-block:clamp(48px,6vw,88px);position:relative}
   .topic .n{font-size:11px;letter-spacing:.04em;padding:3px 6px;margin-bottom:6px}
   .topic h3{font-size:1.05rem}
   .topic p{font-size:.78rem;margin-top:3px;line-height:1.3}
+  .topic .en{display:none}
 }
 
 /* agenda: blue grain panel, like the waiting screen */
@@ -292,13 +296,16 @@ footer .slogan{flex-basis:100%;font:700 12px var(--en);font-stretch:125%;letter-
 <main id="top">
 
 <section class="hero">
-  <div class="meta ltr"><span class="label">03.01.27 · 18:00</span><span class="label">AI Clubs Conference · 2027</span></div>
+  <div class="meta ltr"><span class="label">03.01.27 · 17:30</span><span class="label">AI Clubs Conference · 2027</span></div>
   <div class="panel grain">
     <div class="txt">
       <h1 class="ttl" aria-label="The Builders Generation"><span>The Builders</span><span>Generation</span></h1>
       <p class="sub">National AI Clubs Summit</p>
+      <p class="by">בהובלת מועדון ה-AI של אוניברסיטת תל אביב</p>
+      <p class="slogan">Students of today. Builders of tomorrow.</p>
+      <p class="theme">הסטודנטים של היום הם הדור הראשון שיכול לבנות לבד, עם AI, את מה שפעם דרש צוות פיתוח שלם.</p>
       <div class="when">
-        <b>03.01.27<em>|</em>18:00–20:00</b>
+        <b>03.01.27<em>|</em>17:30</b>
         <span>יום ראשון · אולם בר שירה, אוניברסיטת תל אביב</span>
         <span>כ-400 משתתפים מ-5 מועדוני AI</span>
       </div>
@@ -324,9 +331,9 @@ footer .slogan{flex-basis:100%;font:700 12px var(--en);font-stretch:125%;letter-
   <div class="wrap">
     <div class="sec-head rv"><span class="eyebrow">Three parts</span><h2>על מה נדבר?</h2></div>
     <div class="tgrid">
-      <article class="topic rv"><span class="ic"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></span><span class="n">PART 01</span><h3>למידה</h3><p>הרצאות קצרות</p></article>
-      <article class="topic rv" style="--d:90ms"><span class="ic"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="8" r="2.3"/><circle cx="12" cy="7" r="2.3"/><circle cx="18" cy="8" r="2.3"/><path d="M2.5 19.5h19M4 16.5a2.5 2.5 0 0 1 4-1.6M10 16a2.5 2.5 0 0 1 4 0M16 14.9a2.5 2.5 0 0 1 4 1.6"/></svg></span><span class="n">PART 02</span><h3>הכשרה</h3><p>פאנל</p></article>
-      <article class="topic rv" style="--d:180ms"><span class="ic"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 5.5h11a1.5 1.5 0 0 1 1.5 1.5v6a1.5 1.5 0 0 1-1.5 1.5H8l-3.5 3v-3H3.5A1.5 1.5 0 0 1 2 13V7a1.5 1.5 0 0 1 1.5-1.5z"/><path d="M16 9h4.5A1.5 1.5 0 0 1 22 10.5v5.5a1.5 1.5 0 0 1-1.5 1.5H20v2.5L17 17.5h-3.5"/></svg></span><span class="n">PART 03</span><h3>בנייה</h3><p>ראיון 1:1</p></article>
+      <article class="topic rv"><span class="ic"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></span><span class="n">PART 01</span><h3>למידה</h3><p>הרצאות קצרות</p><small class="en">How builders build</small></article>
+      <article class="topic rv" style="--d:90ms"><span class="ic"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="8" r="2.3"/><circle cx="12" cy="7" r="2.3"/><circle cx="18" cy="8" r="2.3"/><path d="M2.5 19.5h19M4 16.5a2.5 2.5 0 0 1 4-1.6M10 16a2.5 2.5 0 0 1 4 0M16 14.9a2.5 2.5 0 0 1 4 1.6"/></svg></span><span class="n">PART 02</span><h3>הכשרה</h3><p>פאנל</p><small class="en">Who builds the builders?</small></article>
+      <article class="topic rv" style="--d:180ms"><span class="ic"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 5.5h11a1.5 1.5 0 0 1 1.5 1.5v6a1.5 1.5 0 0 1-1.5 1.5H8l-3.5 3v-3H3.5A1.5 1.5 0 0 1 2 13V7a1.5 1.5 0 0 1 1.5-1.5z"/><path d="M16 9h4.5A1.5 1.5 0 0 1 22 10.5v5.5a1.5 1.5 0 0 1-1.5 1.5H20v2.5L17 17.5h-3.5"/></svg></span><span class="n">PART 03</span><h3>בנייה</h3><p>ראיון 1:1</p><small class="en">What builders become</small></article>
     </div>
   </div>
 </section>
@@ -337,39 +344,39 @@ footer .slogan{flex-basis:100%;font:700 12px var(--en);font-stretch:125%;letter-
       <div class="sec-head" style="margin:0"><span class="eyebrow">Run of show</span><h2>תוכנית הכנס</h2></div>
       <div class="host">
         <img src="img/galia-samson.jpg" alt="Galia Samson" width="320" height="320" loading="lazy">
-        <div><small>מנחת הכנס</small><b>Galia Samson</b><span>Founder, Stealth · Impact Accelerator Manager</span></div>
+        <div><small>מנחת הכנס</small><b>Galia Samson</b><span>Co-Founder @ DeployTLV | Accelerator Manager</span></div>
       </div>
     </aside>
     <ol class="tl">
-      <li class="rv"><time>18:00</time><h3>התכנסות ונטוורקינג</h3></li>
+      <li class="rv"><time>17:30</time><h3>התכנסות, כיבוד ונטוורקינג</h3></li>
       <li class="rv"><time>18:20</time><h3>פתיחה ודברי ברכה</h3></li>
       <li class="part rv"><time>18:30</time><span class="tag">PART 01 · 3 × 10 MIN</span>
-        <h3>הרצאות קצרות</h3>
+        <h3>הרצאות קצרות · <span class="ltr" style="display:inline">How builders build</span></h3>
         <ul class="items">
-          <li><img src="img/jonathan-harel.jpg" alt="" loading="lazy"><div><b>מרעיון למוצר בסוף שבוע</b><span><i class="ltr">Jonathan Harel</i> · <span class="ltr" style="display:inline">Co-Founder, Fine.dev</span></span></div></li>
+          <li><img src="img/jonathan-harel.jpg" alt="" loading="lazy"><div><b>הדרך מרעיון לאקזיט</b><span><i class="ltr">Jonathan Harel</i> · <span class="ltr" style="display:inline">Co-Founder, Fine.dev</span></span></div></li>
           <li><img src="img/roei-elba.jpg" alt="" loading="lazy"><div><b>כשהקוד כבר לא צוואר הבקבוק</b><span><i class="ltr">Roei Elba</i> · <span class="ltr" style="display:inline">Official Partner, Base44</span></span></div></li>
           <li><img src="img/eden-katz.jpg" alt="" loading="lazy"><div><b>רגע לפני ה-Deploy</b><span><i class="ltr">Eden Katz</i> · <span class="ltr" style="display:inline">GenAI Security Tech Lead, Alice</span></span></div></li>
         </ul>
       </li>
-      <li class="part rv"><time>19:05</time><span class="tag">PART 02</span>
-        <h3>פאנל: מי מכשיר את דור הבונים?</h3>
+      <li class="part rv"><time>19:15</time><span class="tag">PART 02</span>
+        <h3>פאנל: <span class="ltr" style="display:inline">Who builds the builders?</span></h3>
         <ul class="items">
           <li><img src="img/jessica-yakim.jpg" alt="" loading="lazy"><div><b>Jessica Yakim</b><span><i>מנחת הפאנל</i> · <span class="ltr" style="display:inline">VP Marketing, Entrée Capital</span></span></div></li>
           <li><img src="img/arnon-hershkovitz.jpg" alt="" loading="lazy"><div><b>Prof. Arnon Hershkovitz</b><span><i>אקדמיה</i> · <span class="ltr" style="display:inline">Tel Aviv University</span></span></div></li>
-          <li><span class="q" aria-hidden="true">?</span><div><b>יוכרז בקרוב</b><span><i>תעשייה</i></span></div></li>
-          <li><img src="img/amit-assaraf.jpg" alt="" loading="lazy"><div><b>Amit Assaraf</b><span><i>בונה</i> · <span class="ltr" style="display:inline">Co-Founder &amp; CEO, Koi</span></span></div></li>
+          <li><img src="img/orly-stern-izhaki.jpg" alt="" loading="lazy"><div><b>Orly Stern Izhaki</b><span><i>תעשייה</i> · <span class="ltr" style="display:inline">VP AI Work Platform &amp; Growth, Ex-monday.com</span></span></div></li>
+          <li><img src="img/amit-assaraf.jpg" alt="" loading="lazy"><div><b>Amit Assaraf</b><span><i>בילדר</i> · <span class="ltr" style="display:inline">Co-Founder &amp; CEO, Koi</span></span></div></li>
           <li><img src="img/tal-ben-nissan-ziv.jpg" alt="" loading="lazy"><div><b>Tal Ben-Nissan Ziv</b><span><i>קהילה ויזמות</i> · <span class="ltr" style="display:inline">Managing Director, 8200 EISP</span></span></div></li>
         </ul>
       </li>
-      <li class="part rv"><time>19:35</time><span class="tag">PART 03</span>
-        <h3>ראיון 1:1: לבנות חברת AI מישראל</h3>
+      <li class="part rv"><time>19:50</time><span class="tag">PART 03</span>
+        <h3>ראיון 1:1 · <span class="ltr" style="display:inline">What builders become</span></h3>
         <ul class="items">
           <li><img src="img/ori-goshen.jpg" alt="" loading="lazy"><div><b>Ori Goshen</b><span><i>מרואיין</i> · <span class="ltr" style="display:inline">Co-Founder &amp; CEO, AI21 Labs</span></span></div></li>
           <li><img src="img/chen-zvi.jpg" alt="" loading="lazy"><div><b>Chen Zvi</b><span><i>מראיינת</i> · <span class="ltr" style="display:inline">Investor, Hetz Ventures</span></span></div></li>
         </ul>
       </li>
-      <li class="rv"><time>19:55</time><h3>סיכום ותמונה קבוצתית</h3></li>
-      <li class="rv"><time>20:00</time><h3>נטוורקינג חופשי</h3></li>
+      <li class="rv"><time>20:10</time><h3>סיכום ותמונה קבוצתית</h3></li>
+      <li class="rv"><time>20:15</time><h3>נטוורקינג חופשי</h3></li>
     </ol>
   </div>
 </section>
@@ -385,10 +392,10 @@ footer .slogan{flex-basis:100%;font:700 12px var(--en);font-stretch:125%;letter-
       <article class="sp rv"><div class="av"><div class="ph"><img src="img/eden-katz.jpg" alt="Eden Katz" loading="lazy"></div><span class="co bleed" aria-hidden="true"><img src="img/co/alice.png" alt="" loading="lazy"></span></div><span class="role">הרצאה</span><b>Eden Katz</b><span class="job">GenAI Security Tech Lead, Alice</span><a class="li" href="https://www.linkedin.com/in/edenkatz5/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn – Eden Katz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg></a></article>
       <article class="sp rv"><div class="av"><div class="ph"><img src="img/jessica-yakim.jpg" alt="Jessica Yakim" loading="lazy"></div><span class="co" aria-hidden="true"><img src="img/co/entree.png" alt="" loading="lazy"></span></div><span class="role">מנחת הפאנל</span><b>Jessica Yakim</b><span class="job">VP Marketing, Entrée Capital</span><a class="li" href="https://www.linkedin.com/in/jessica-yakim/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn – Jessica Yakim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg></a></article>
       <article class="sp rv"><div class="av"><div class="ph"><img src="img/arnon-hershkovitz.jpg" alt="Prof. Arnon Hershkovitz" loading="lazy"></div><span class="co" aria-hidden="true"><img src="img/uni/tau.png" alt="" loading="lazy"></span></div><span class="role">פאנל · אקדמיה</span><b>Prof. Arnon Hershkovitz</b><span class="job">Tel Aviv University</span><a class="li" href="https://www.linkedin.com/in/arnon-hershkovitz-44ba144/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn – Prof. Arnon Hershkovitz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg></a></article>
-      <article class="sp rv"><div class="av"><div class="ph"><img src="img/amit-assaraf.jpg" alt="Amit Assaraf" loading="lazy"></div><span class="co" aria-hidden="true"><img src="img/co/koi.png" alt="" loading="lazy"></span></div><span class="role">פאנל · בונה</span><b>Amit Assaraf</b><span class="job">Co-Founder &amp; CEO, Koi</span><a class="li" href="https://www.linkedin.com/in/amitassaraf/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn – Amit Assaraf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg></a></article>
+      <article class="sp rv"><div class="av"><div class="ph"><img src="img/amit-assaraf.jpg" alt="Amit Assaraf" loading="lazy"></div><span class="co" aria-hidden="true"><img src="img/co/koi.png" alt="" loading="lazy"></span></div><span class="role">פאנל · בילדר</span><b>Amit Assaraf</b><span class="job">Co-Founder &amp; CEO, Koi</span><a class="li" href="https://www.linkedin.com/in/amitassaraf/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn – Amit Assaraf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg></a></article>
       <article class="sp rv"><div class="av"><div class="ph"><img src="img/tal-ben-nissan-ziv.jpg" alt="Tal Ben-Nissan Ziv" loading="lazy"></div><span class="co" aria-hidden="true"><img src="img/co/eisp.png" alt="" loading="lazy"></span></div><span class="role">פאנל · קהילה ויזמות</span><b>Tal Ben-Nissan Ziv</b><span class="job">Managing Director, 8200 EISP</span><a class="li" href="https://www.linkedin.com/in/tal-ben-nissan-ziv/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn – Tal Ben-Nissan Ziv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg></a></article>
-      <article class="sp tba rv"><div class="ph" aria-hidden="true">?</div><span class="role">פאנל · תעשייה</span><b>יוכרז בקרוב</b></article>
-      <article class="sp rv"><div class="av"><div class="ph"><img src="img/galia-samson.jpg" alt="Galia Samson" loading="lazy"></div><span class="co stealth" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="16" r="1"/><rect x="3" y="10" width="18" height="12" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3"/></svg></span></div><span class="role">מנחת הכנס</span><b>Galia Samson</b><span class="job">Founder, Stealth · Impact Accelerator Manager</span><a class="li" href="https://www.linkedin.com/in/galia-samson/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn – Galia Samson"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg></a></article>
+      <article class="sp rv"><div class="av"><div class="ph"><img src="img/orly-stern-izhaki.jpg" alt="Orly Stern Izhaki" loading="lazy"></div></div><span class="role">פאנל · תעשייה</span><b>Orly Stern Izhaki</b><span class="job">VP AI Work Platform &amp; Growth, Ex-monday.com</span></article>
+      <article class="sp rv"><div class="av"><div class="ph"><img src="img/galia-samson.jpg" alt="Galia Samson" loading="lazy"></div></div><span class="role">מנחת הכנס</span><b>Galia Samson</b><span class="job">Co-Founder @ DeployTLV | Accelerator Manager</span><a class="li" href="https://www.linkedin.com/in/galia-samson/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn – Galia Samson"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg></a></article>
     </div>
   </div>
 </section>
@@ -426,14 +433,14 @@ footer .slogan{flex-basis:100%;font:700 12px var(--en);font-stretch:125%;letter-
 <script>
 /* ---- settings: paste the sign-up link here when it exists ---- */
 const REG_URL = "";
-const EVENT_START = new Date("2027-01-03T18:00:00+02:00");
+const EVENT_START = new Date("2027-01-03T17:30:00+02:00");
 
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* links */
 const cal = "https://calendar.google.com/calendar/render?action=TEMPLATE"
   + "&text=" + encodeURIComponent("The Builders Generation · National AI Clubs Summit")
-  + "&dates=20270103T160000Z/20270103T180000Z"
+  + "&dates=20270103T153000Z/20270103T183000Z"
   + "&location=" + encodeURIComponent("אולם בר שירה, אוניברסיטת תל אביב");
 document.querySelectorAll("[data-cal]").forEach(a => { a.href = cal; a.target = "_blank"; a.rel = "noopener"; });
 const maps = document.getElementById("maps");
