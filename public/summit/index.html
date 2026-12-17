@@ -274,8 +274,12 @@ footer .slogan{flex-basis:100%;font:700 12px var(--en);font-stretch:125%;letter-
       <canvas id="build" role="img" aria-label="LET'S BUILD"></canvas>
     </div>
   <p class="intro-sub">National AI Clubs Summit</p>
+  <div class="io io-b"><div class="io-b-art"><svg class="fr2" viewBox="-10 -10 232 170" aria-hidden="true"><g transform="rotate(4 100 75)"><rect class="f2" x="64" y="10" width="120" height="84" rx="7"/><rect class="f2" x="50" y="22" width="120" height="84" rx="7"/><rect class="f2" x="36" y="34" width="120" height="84" rx="7"/><rect class="f2" x="22" y="46" width="120" height="84" rx="7"/><rect class="f2" x="8" y="58" width="120" height="84" rx="7"/><rect class="dot2" x="14" y="124" width="13" height="13" rx="1.5"/><text class="t2 lime" x="132" y="141">TAU</text><text class="t2" x="146" y="129">REICHMAN</text><text class="t2" x="160" y="117">BGU</text><text class="t2" x="174" y="105">TECHNION</text><text class="t2" x="188" y="93">HUJI</text></g></svg></div><h2 class="ttl"><span>The Builders</span><span>Generation</span></h2><p class="io-lbl">National AI Clubs Summit · 03.01.27</p></div>
+  <div class="io io-c"><svg class="fr2" viewBox="-10 -10 232 170" aria-hidden="true"><g transform="rotate(4 100 75)"><rect class="f2" x="64" y="10" width="120" height="84" rx="7"/><rect class="f2" x="50" y="22" width="120" height="84" rx="7"/><rect class="f2" x="36" y="34" width="120" height="84" rx="7"/><rect class="f2" x="22" y="46" width="120" height="84" rx="7"/><rect class="f2" x="8" y="58" width="120" height="84" rx="7"/><rect class="dot2" x="14" y="124" width="13" height="13" rx="1.5"/><text class="t2 lime" x="132" y="141">TAU</text><text class="t2" x="146" y="129">REICHMAN</text><text class="t2" x="160" y="117">BGU</text><text class="t2" x="174" y="105">TECHNION</text><text class="t2" x="188" y="93">HUJI</text></g></svg><p class="io-lbl">The Builders Generation</p><p class="io-lbl small">National AI Clubs Summit · 03.01.27</p></div>
 </div>
-<script>try { if (sessionStorage.getItem("introSeen") || matchMedia("(prefers-reduced-motion: reduce)").matches) document.getElementById("intro").classList.add("skip"); } catch (e) {}</script>
+<script>try { const it = document.getElementById("intro"), q = new URLSearchParams(location.search).get("intro"), v = /^[abc]$/.test(q || "") ? q : "b";
+  it.dataset.v = v; if (v === "b") it.querySelector("#bgfx").dataset.bg = "none"; if (v === "c") it.querySelector("#bgfx").dataset.bg = "frames";
+  if ((!q && sessionStorage.getItem("introSeen")) || matchMedia("(prefers-reduced-motion: reduce)").matches) it.classList.add("skip"); } catch (e) {}</script>
 <header class="nav" id="nav">
   <div class="wrap">
     <a class="logo" href="#top" aria-label="TAU AI Club"><img src="img/kit/tau.png" alt="TAU AI Club" width="240" height="224"></a>
@@ -653,6 +657,41 @@ addEventListener("pointerdown", e => {
 #intro.sub-in .intro-sub{opacity:1;transform:none}
 #intro.out{opacity:0;transform:scale(1.25);visibility:hidden;pointer-events:none}
 body.intro-on{overflow:hidden}
+
+/* opening screen options B and C (A = LET'S BUILD blocks) */
+#intro .io{display:none;position:relative;flex-direction:column;align-items:center}
+#intro[data-v=b] .io-b,#intro[data-v=c] .io-c{display:flex}
+#intro[data-v=b] .stage,#intro[data-v=b] .intro-sub,#intro[data-v=c] .stage,#intro[data-v=c] .intro-sub{display:none}
+.io .fr2 rect.f2{fill:none;stroke:var(--ice);stroke-width:1.5}
+.io .fr2 .dot2,.io .fr2 .t2.lime{fill:var(--lime)}
+.io .fr2 .t2{font:700 5.6px var(--en);letter-spacing:.35px;fill:var(--ice)}
+.io-lbl{margin:0;direction:ltr;text-align:center;max-width:90vw;font:700 clamp(.85rem,1.8vw,1.25rem) var(--en);font-stretch:125%;letter-spacing:.14em;text-transform:uppercase;color:var(--ice)}
+.io-lbl.small{font-size:clamp(.7rem,1.2vw,.9rem);color:var(--lime);margin-top:8px}
+/* B: the poster builds itself: frames draw in, title boxes stamp down, label */
+.io-b{gap:clamp(22px,3vw,36px)}
+.io-b-art{position:absolute;inset:50% auto auto 50%;width:min(900px,120vw);translate:-58% -52%;opacity:.38;pointer-events:none}
+.io-b .fr2 rect.f2{stroke-dasharray:420;stroke-dashoffset:420;animation:io-draw 1.3s var(--ease) both}
+.io-b .fr2 rect.f2:nth-child(2){animation-delay:.12s}.io-b .fr2 rect.f2:nth-child(3){animation-delay:.24s}.io-b .fr2 rect.f2:nth-child(4){animation-delay:.36s}.io-b .fr2 rect.f2:nth-child(5){animation-delay:.48s}
+.io-b .fr2 .t2,.io-b .fr2 .dot2{display:none}
+.io-b .fr2 .dot2{animation:io-pop .5s var(--ease) 1.2s both;transform-box:fill-box;transform-origin:center}
+.io-b .ttl{position:relative;transform:rotate(-3deg)}
+.io-b .ttl>span{font-size:clamp(2.4rem,8.4vw,7.2rem);animation:io-stamp .55s cubic-bezier(.2,1.4,.4,1) .55s both}
+.io-b .ttl>span:nth-child(2){animation-delay:.85s}
+.io-b .io-lbl{animation:io-up .6s var(--ease) 1.5s both}
+/* C: flight through the five club frames, they land as the brand mark */
+.io-c .fr2{width:min(620px,86vw);overflow:visible}
+.io-c .fr2 rect.f2{transform-box:fill-box;transform-origin:center;animation:io-fly .9s var(--ease) both}
+.io-c .fr2 rect.f2:nth-child(1){animation-delay:.2s}.io-c .fr2 rect.f2:nth-child(2){animation-delay:.38s}.io-c .fr2 rect.f2:nth-child(3){animation-delay:.56s}.io-c .fr2 rect.f2:nth-child(4){animation-delay:.74s}.io-c .fr2 rect.f2:nth-child(5){animation-delay:.92s}
+.io-c .fr2 .dot2{transform-box:fill-box;transform-origin:center;animation:io-pop .5s var(--ease) 1.5s both}
+.io-c .fr2 .t2{animation:io-fade .5s var(--ease) 1.7s both}
+.io-c .io-lbl{margin-top:clamp(18px,3vw,30px);animation:io-up .6s var(--ease) 1.9s both}
+.io-c .io-lbl.small{margin-top:8px;animation-delay:2.1s}
+@keyframes io-draw{to{stroke-dashoffset:0}}
+@keyframes io-pop{from{opacity:0;transform:scale(0)}to{opacity:1;transform:none}}
+@keyframes io-stamp{from{opacity:0;transform:scale(1.5) rotate(-5deg)}to{opacity:1;transform:none}}
+@keyframes io-up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes io-fade{from{opacity:0}to{opacity:1}}
+@keyframes io-fly{from{opacity:0;transform:scale(3.2)}to{opacity:1;transform:none}}
 </style>
 <script>
 /* hero background: a slow flight into a tunnel. Modes: pixels | frames | waves | warp | none */
@@ -728,7 +767,7 @@ body.intro-on{overflow:hidden}
   const close = () => { clearTimeout(timer); intro.classList.add("out"); document.body.classList.remove("intro-on"); try { sessionStorage.setItem("introSeen", "1"); } catch (e) {} };
   document.body.classList.add("intro-on");
   setTimeout(() => intro.classList.add("sub-in"), 1900);
-  timer = setTimeout(close, 4200);
+  timer = setTimeout(close, intro.dataset.v === "a" ? 4200 : 4600);
   intro.addEventListener("click", close);
   addEventListener("keydown", close, { once: true });
 })();
