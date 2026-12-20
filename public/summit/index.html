@@ -232,10 +232,11 @@ section{padding-block:clamp(48px,6vw,88px);position:relative}
 .sp b{display:block;font-size:1.1rem;font-weight:800;line-height:1.3;margin-top:8px}
 .sp .en{display:block;font:600 .84rem var(--en);color:var(--blue);direction:ltr;margin-top:2px}
 .sp .job{display:block;color:var(--ink-2);font-size:.82rem;line-height:1.4;margin-top:3px;direction:ltr;max-width:24ch}
-.sp .li{margin-top:6px;display:grid;place-items:center;width:36px;height:36px;border-radius:var(--r-md);color:var(--ink-3);transition:background .15s,color .15s}
+.sp .li{margin-top:auto;padding-top:6px;box-sizing:content-box;display:grid;place-items:center;width:36px;height:36px;border-radius:var(--r-md);color:var(--ink-3);transition:background .15s,color .15s}
 .sp .li:hover{background:rgba(23,70,255,.08);color:var(--blue)}
 .sp .li svg{width:17px;height:17px}
-@media (max-width:980px){.sgrid{--n:3}}
+@media (max-width:900px){.sgrid{--n:5}.sp .av,.sp .ph{width:112px}.sp .ph{height:112px}.sp .job{font-size:.78rem}}
+@media (max-width:760px){.sgrid{--n:2}}
 @media (max-width:620px){.sgrid{--n:2;--g:24px 12px}.sgrid .sp{flex-basis:calc((100% - 12px) / 2)}.sp .av,.sp .ph{width:104px}.sp .ph{height:104px}.sp .co{width:30px;height:30px}}
 
 /* clubs: white logo tiles, TAU first with a blue ring */
@@ -387,7 +388,7 @@ footer .slogan{flex-basis:100%;font:700 12px var(--en);font-stretch:125%;letter-
         <div><dt>מועדוני AI</dt><dd>5</dd></div>
         <div><dt>משתתפים</dt><dd>~400</dd></div>
         <div><dt>חלקים</dt><dd>3</dd></div>
-        <div><dt>דוברים.ות</dt><dd>11</dd></div>
+        <div><dt>דוברים.ות</dt><dd>10</dd></div>
       </dl>
     </div>
   </div>
@@ -430,7 +431,7 @@ footer .slogan{flex-basis:100%;font:700 12px var(--en);font-stretch:125%;letter-
 
 <section class="speakers" id="speakers">
   <div class="wrap">
-    <div class="lineup-head rv"><span class="eyebrow">The lineup</span><i></i><span class="eyebrow">11 builders</span></div>
+    <div class="lineup-head rv"><span class="eyebrow">The lineup</span><i></i><span class="eyebrow">10 builders</span></div>
     <div class="sec-head rv"><h2>דוברים.ות</h2><p class="sec-sub">לפי סדר העלייה לבמה</p></div>
     <div class="sgrid" id="sgrid">
       <article class="sp rv"><div class="av"><div class="ph"><img src="img/jonathan-harel.jpg" alt="Jonathan Harel" loading="lazy"></div><span class="co bleed" aria-hidden="true"><img src="img/co/honeybook.png" alt="" loading="lazy"></span></div><span class="role">הרצאה</span><b>יונתן הראל</b><span class="en">Jonathan Harel</span><span class="job">Co-Founder, Fine.dev</span><a class="li" href="https://www.linkedin.com/in/jonathan-harel/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn – Jonathan Harel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg></a></article>
@@ -443,7 +444,6 @@ footer .slogan{flex-basis:100%;font:700 12px var(--en);font-stretch:125%;letter-
       <article class="sp rv"><div class="av"><div class="ph"><img src="img/tal-ben-nissan-ziv.jpg" alt="Tal Ben-Nissan Ziv" loading="lazy"></div><span class="co" aria-hidden="true"><img src="img/co/eisp.png" alt="" loading="lazy"></span></div><span class="role">פאנל · קהילה ויזמות</span><b>טל בן-ניסן זיו</b><span class="en">Tal Ben-Nissan Ziv</span><span class="job">Managing Director, 8200 EISP</span><a class="li" href="https://www.linkedin.com/in/tal-ben-nissan-ziv/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn – Tal Ben-Nissan Ziv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg></a></article>
       <article class="sp rv"><div class="av"><div class="ph"><img src="img/ori-goshen.jpg" alt="Ori Goshen" loading="lazy"></div><span class="co bleed" aria-hidden="true"><img src="img/co/ai21.png" alt="" loading="lazy"></span></div><span class="role">ראיון 1:1 · מרואיין</span><b>אורי גושן</b><span class="en">Ori Goshen</span><span class="job">Co-Founder &amp; CEO, AI21 Labs</span><a class="li" href="https://www.linkedin.com/in/ori-goshen/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn – Ori Goshen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg></a></article>
       <article class="sp rv"><div class="av"><div class="ph"><img src="img/chen-zvi.jpg" alt="Chen Zvi" loading="lazy"></div><span class="co bleed" aria-hidden="true"><img src="img/co/hetz.png" alt="" loading="lazy"></span></div><span class="role">ראיון 1:1 · מראיינת</span><b>חן צבי</b><span class="en">Chen Zvi</span><span class="job">Investor, Hetz Ventures</span><a class="li" href="https://www.linkedin.com/in/chen-zvi-8a64a854/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn – Chen Zvi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg></a></article>
-      <article class="sp rv"><div class="av"><div class="ph"><img src="img/galia-samson.jpg" alt="Galia Samson" loading="lazy"></div></div><span class="role">מנחת הכנס</span><b>גליה סמסון</b><span class="en">Galia Samson</span><span class="job">Co-Founder @ DeployTLV | Accelerator Manager</span><a class="li" href="https://www.linkedin.com/in/galia-samson/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn – Galia Samson"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg></a></article>
     </div>
   </div>
 </section>
