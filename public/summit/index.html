@@ -82,7 +82,9 @@ section{padding-block:clamp(48px,6vw,88px);position:relative}
 .cb-rest{display:flex;align-items:center;gap:8px}
 .cb-rest{gap:6px}
 .cb-rest img{width:40px;height:40px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:6px;padding:3px;transition:transform .2s var(--ease),border-color .2s}
-.clubbar:hover .cb-rest img{border-color:var(--line-2)}
+.cb-host{text-decoration:none}
+.cb-rest a{display:block;border-radius:6px}
+.cb-rest a:hover img{border-color:var(--blue)}
 .cb-rest img:hover{transform:translateY(-2px)}
 .soc{display:flex;align-items:center;gap:4px}
 .soc a{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:var(--r-md);color:var(--ink-2);transition:background-color .15s,color .15s}
@@ -255,6 +257,10 @@ section{padding-block:clamp(48px,6vw,88px);position:relative}
 .ugrid img{max-height:96px;max-width:min(130px,100%);width:auto;height:auto;object-fit:contain}
 .ugrid b{font-weight:500;font-size:.95rem;line-height:1.3;color:var(--ink-2)}
 .ugrid li.host-uni{border:2px solid var(--blue)}
+.ugrid .cl{display:flex;gap:2px;margin-top:auto}
+.ugrid .cl a{display:grid;place-items:center;width:36px;height:36px;border-radius:var(--r-md);color:var(--ink-3);transition:background .15s,color .15s}
+.ugrid .cl a:hover{background:rgba(23,70,255,.08);color:var(--blue)}
+.ugrid .cl svg{width:18px;height:18px}
 .ugrid .hosttag{position:absolute;top:-12px;inset-inline-start:14px;background:var(--lime);color:var(--midnight);font-size:.75rem;font-weight:700;padding:1px 10px;border-radius:var(--r-sm)}
 @media (max-width:900px){.ugrid{grid-template-columns:repeat(3,1fr)}}
 @media (max-width:560px){.ugrid{grid-template-columns:repeat(2,1fr);gap:12px}.ugrid li.host-uni{grid-column:1/-1}.ugrid .lg{height:80px}.ugrid img{max-height:80px}}
@@ -321,15 +327,15 @@ footer .slogan{flex-basis:100%;font:700 12px var(--en);font-stretch:125%;letter-
 
 <header class="nav" id="nav">
   <div class="wrap">
-    <a class="clubbar" href="#clubs" aria-label="חמשת המועדונים המשתתפים">
-      <span class="cb-host"><img src="img/kit/tau.png" alt="TAU AI Club" width="240" height="224"><small>מארחים</small></span>
-      <span class="cb-rest" aria-hidden="true">
-        <img src="img/kit/reichman.png" alt="" width="240" height="219">
-        <img src="img/kit/bgu.png" alt="" width="167" height="240">
-        <img src="img/kit/technion.png" alt="" width="206" height="240">
-        <img src="img/kit/huji.png" alt="" width="240" height="240">
+    <div class="clubbar">
+      <a class="cb-host" href="https://www.instagram.com/tau.ai.club/" target="_blank" rel="noopener noreferrer" aria-label="TAU AI Club באינסטגרם"><img src="img/kit/tau.png" alt="TAU AI Club" width="240" height="224"><small>מארחים</small></a>
+      <span class="cb-rest">
+        <a href="https://www.instagram.com/aiclub.ru/" target="_blank" rel="noopener noreferrer" aria-label="Reichman AI Club באינסטגרם"><img src="img/kit/reichman.png" alt="Reichman AI Club" width="240" height="219"></a>
+        <a href="https://www.instagram.com/bgu_ai_club/" target="_blank" rel="noopener noreferrer" aria-label="BGU AI Club באינסטגרם"><img src="img/kit/bgu.png" alt="BGU AI Club" width="167" height="240"></a>
+        <a href="https://www.instagram.com/technion.ai/" target="_blank" rel="noopener noreferrer" aria-label="Technion AI Club באינסטגרם"><img src="img/kit/technion.png" alt="Technion AI Club" width="206" height="240"></a>
+        <a href="#clubs" aria-label="HUJI AI Club"><img src="img/kit/huji.png" alt="HUJI AI Club" width="240" height="240"></a>
       </span>
-    </a>
+    </div>
     <ul>
       <li><a href="#about">אודות</a></li>
       <li><a href="#topics">על מה נדבר</a></li>
@@ -457,10 +463,10 @@ footer .slogan{flex-basis:100%;font:700 12px var(--en);font-stretch:125%;letter-
   <div class="wrap">
     <div class="sec-head rv"><span class="eyebrow">Participating clubs</span><h2>המועדונים המשתתפים</h2></div>
     <ul class="ugrid">
-      <li class="host-uni rv"><span class="hosttag">מארחים</span><span class="lg"><img src="img/kit/tau.png" alt="" loading="lazy"></span><b>אוניברסיטת תל אביב</b></li>
-      <li class="rv" style="--d:70ms"><span class="lg"><img src="img/kit/technion.png" alt="" loading="lazy"></span><b>הטכניון</b></li>
-      <li class="rv" style="--d:140ms"><span class="lg"><img src="img/kit/reichman.png" alt="" loading="lazy"></span><b>אוניברסיטת רייכמן</b></li>
-      <li class="rv" style="--d:210ms"><span class="lg"><img src="img/kit/bgu.png" alt="" loading="lazy"></span><b>אוניברסיטת בן-גוריון</b></li>
+      <li class="host-uni rv"><span class="hosttag">מארחים</span><span class="lg"><img src="img/kit/tau.png" alt="" loading="lazy"></span><b>אוניברסיטת תל אביב</b><span class="cl"><a href="https://tauaiclub.com/" target="_blank" rel="noopener noreferrer" aria-label="האתר של TAU AI Club"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg></a><a href="https://www.instagram.com/tau.ai.club/" target="_blank" rel="noopener noreferrer" aria-label="TAU AI Club באינסטגרם"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="20" x="2" y="2" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><path d="M17.5 6.5h.01"/></svg></a></span></li>
+      <li class="rv" style="--d:70ms"><span class="lg"><img src="img/kit/technion.png" alt="" loading="lazy"></span><b>הטכניון</b><span class="cl"><a href="https://technion-aiclub.com/" target="_blank" rel="noopener noreferrer" aria-label="האתר של Technion AI Club"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg></a><a href="https://www.instagram.com/technion.ai/" target="_blank" rel="noopener noreferrer" aria-label="Technion AI Club באינסטגרם"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="20" x="2" y="2" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><path d="M17.5 6.5h.01"/></svg></a></span></li>
+      <li class="rv" style="--d:140ms"><span class="lg"><img src="img/kit/reichman.png" alt="" loading="lazy"></span><b>אוניברסיטת רייכמן</b><span class="cl"><a href="https://reichman-ai-club.vercel.app/" target="_blank" rel="noopener noreferrer" aria-label="האתר של Reichman AI Club"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg></a><a href="https://www.instagram.com/aiclub.ru/" target="_blank" rel="noopener noreferrer" aria-label="Reichman AI Club באינסטגרם"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="20" x="2" y="2" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><path d="M17.5 6.5h.01"/></svg></a></span></li>
+      <li class="rv" style="--d:210ms"><span class="lg"><img src="img/kit/bgu.png" alt="" loading="lazy"></span><b>אוניברסיטת בן-גוריון</b><span class="cl"><a href="https://bgu-ai-club.vercel.app/" target="_blank" rel="noopener noreferrer" aria-label="האתר של BGU AI Club"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg></a><a href="https://www.instagram.com/bgu_ai_club/" target="_blank" rel="noopener noreferrer" aria-label="BGU AI Club באינסטגרם"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="20" x="2" y="2" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><path d="M17.5 6.5h.01"/></svg></a></span></li>
       <li class="rv" style="--d:280ms"><span class="lg"><img src="img/kit/huji.png" alt="" loading="lazy"></span><b>האוניברסיטה העברית</b></li>
     </ul>
   </div>
