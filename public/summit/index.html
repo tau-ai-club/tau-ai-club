@@ -142,8 +142,11 @@ section{padding-block:clamp(48px,6vw,88px);position:relative}
 .segbar i{flex:1;height:7px;border:1.5px solid var(--on-blue-3)}
 .segbar i.on{background:var(--lime);border-color:var(--lime)}
 .built{font:700 11px var(--en);font-stretch:125%;letter-spacing:.12em;color:var(--on-blue-2)}
+.hero .spon{position:absolute;left:clamp(28px,5vw,64px);bottom:clamp(28px,5vw,64px);display:flex;align-items:center;gap:12px;color:var(--on-blue);font-weight:700;font-size:1.05rem}
+.hero .spon img{height:48px;width:auto;border-radius:var(--r-sm)}
 @media (max-width:900px){
   .hero{padding-top:76px}
+  .hero .spon{position:static;justify-self:end}
   .hero .panel{grid-template-columns:1fr}
   .mark{padding:56px 0 0 18px}
 }
@@ -380,6 +383,7 @@ footer .slogan{flex-basis:100%;font:700 12px var(--en);font-stretch:125%;letter-
         <p class="built ltr">75% BUILT</p>
       </div>
     </div>
+    <div class="spon"><span>בחסות</span><img src="img/kit/kotama.png" alt="kotama" width="539" height="156"></div>
   </div>
 </section>
 
