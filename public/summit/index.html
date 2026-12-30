@@ -142,15 +142,15 @@ section{padding-block:clamp(48px,6vw,88px);position:relative}
 .segbar i{flex:1;height:7px;border:1.5px solid var(--on-blue-3)}
 .segbar i.on{background:var(--lime);border-color:var(--lime)}
 .built{font:700 11px var(--en);font-stretch:125%;letter-spacing:.12em;color:var(--on-blue-2)}
-.hero .spon{position:absolute;left:clamp(28px,5vw,64px);bottom:clamp(28px,5vw,64px);display:flex;align-items:center;gap:12px;color:var(--on-blue);font-weight:700;font-size:1.05rem}
-.hero .spon img{height:48px;width:auto;border-radius:var(--r-sm)}
+.hero .spon{position:absolute;left:clamp(28px,5vw,64px);bottom:clamp(28px,5vw,64px);max-width:40%;display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;color:var(--on-blue);font-weight:700;font-size:1.05rem}
+.hero .spon span{flex-basis:100%}
+.hero .spon img{height:40px;width:auto;border-radius:var(--r-sm)}
 @media (max-width:900px){
   .hero{padding-top:76px}
-  .hero .spon{position:static;justify-self:end}
+  .hero .spon{position:static;max-width:none}
   .hero .panel{grid-template-columns:1fr}
   .mark{padding:56px 0 0 18px}
 }
-@media (max-width:560px){.hero .spon img{height:min(36px,9vw)}}
 @media (max-width:520px){
   .hero{padding-inline:12px}
   .hero .panel{padding:26px 20px 28px}
@@ -282,6 +282,21 @@ section{padding-block:clamp(48px,6vw,88px);position:relative}
 @media (max-width:900px){.cta-band .panel{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:520px){.cta-band{padding-inline:12px}.cta-band .ttl-sm>span{font-size:clamp(1.3rem,7vw,1.9rem)}}
 
+/* team: three cards in view, moves one card at a time and loops */
+.team .sec-head{align-items:center;text-align:center}
+.tcar{--n:3;--gx:28px;position:relative;padding-inline:60px}
+.tview{overflow:hidden}
+.ttrack{display:flex;gap:var(--gx);list-style:none;margin:0;padding:0}
+.ttrack.go{transition:transform .7s var(--ease)}
+.ttrack .sp{flex:0 0 calc((100% - (var(--n) - 1)*var(--gx))/var(--n));min-width:0}
+.team .sp .av{width:min(100%,260px)}
+.tnav{position:absolute;top:110px;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line-2);background:#fff;color:var(--blue);display:grid;place-items:center;cursor:pointer;padding:0}
+.tnav:hover{border-color:var(--blue)}
+.tnav svg{width:20px;height:20px}
+.tprev{right:0}.tnext{left:0}
+@media (max-width:860px){.tcar{--n:2;--gx:16px;padding-inline:52px}}
+@media (max-width:560px){.tcar{--n:1}}
+
 /* footer: midnight */
 footer{background:var(--midnight);color:var(--on-blue);padding-block:40px 48px}
 footer .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:24px 40px;direction:ltr}
@@ -293,6 +308,9 @@ footer .soc a{color:var(--on-blue-2)}
 footer .soc a:hover{background:rgba(245,246,250,.08);color:var(--lime)}
 footer .handle{font:700 12px var(--en);font-stretch:125%;letter-spacing:.14em;color:var(--on-blue-2);text-decoration:none;direction:ltr}
 footer .handle:hover{color:var(--lime)}
+footer .credit{flex-basis:100%;margin:0;direction:rtl;text-align:center;font-size:.86rem;color:var(--on-blue-2)}
+footer .credit a{color:inherit;text-underline-offset:3px}
+footer .credit a:hover{color:var(--lime)}
 footer .slogan{flex-basis:100%;font:700 12px var(--en);font-stretch:125%;letter-spacing:.12em;color:var(--lime);text-transform:uppercase}
 
 /* card light: a thin light runs once along the card's border on hover or tap (same effect as tauaiclub.com) */
@@ -384,7 +402,7 @@ footer .slogan{flex-basis:100%;font:700 12px var(--en);font-stretch:125%;letter-
         <p class="built ltr">75% BUILT</p>
       </div>
     </div>
-    <div class="spon"><span>בחסות</span><img src="img/kit/kotama.png" alt="kotama" width="539" height="156"><img src="img/kit/coller.png" alt="Coller Startup Competition" width="704" height="240"></div>
+    <div class="spon"><span>בחסות</span><img src="img/kit/entree-capital.png" alt="Entrée Capital" width="335" height="147"><img src="img/kit/tau-innovation.png" alt="מרכז היזמות, אוניברסיטת תל אביב" width="284" height="155"><img src="img/kit/kotama.png" alt="kotama" width="539" height="156"><img src="img/kit/coller.png" alt="Coller Startup Competition" width="704" height="240"></div>
   </div>
 </section>
 
@@ -477,6 +495,26 @@ footer .slogan{flex-basis:100%;font:700 12px var(--en);font-stretch:125%;letter-
   </div>
 </section>
 
+<section class="team" id="team">
+  <div class="wrap">
+    <div class="sec-head rv"><span class="eyebrow">The team</span><h2>הצוות שלנו</h2></div>
+    <div class="tcar rv" id="tcar" role="group" aria-label="הצוות שלנו">
+      <button class="tnav tprev" type="button" aria-label="הקודם"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+      <div class="tview">
+        <ul class="ttrack">
+          <li class="sp"><div class="av"><div class="ph"><img src="img/team/yoav-shpin.jpg" alt="Yoav Shpin" width="640" height="640" loading="lazy"></div></div><span class="role">שיווק ומיתוג</span><b>יואב שפין</b><span class="en">Yoav Shpin</span><a class="li" href="https://www.linkedin.com/in/yoav-shpin-8210381b0/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn – Yoav Shpin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg></a></li>
+          <li class="sp"><div class="av"><div class="ph"><img src="img/team/gefen-gabriel.jpg" alt="Gefen Gabriel" width="640" height="640" loading="lazy"></div></div><span class="role">שיווק ומיתוג</span><b>גפן גבריאל</b><span class="en">Gefen Gabriel</span><a class="li" href="https://www.linkedin.com/in/gefen-gabriel/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn – Gefen Gabriel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg></a></li>
+          <li class="sp"><div class="av"><div class="ph"><img src="img/team/ido-perry.jpg" alt="Ido Perry" width="640" height="640" loading="lazy"></div></div><span class="role">תוכן ודוברים</span><b>עידו פרי</b><span class="en">Ido Perry</span><a class="li" href="https://www.linkedin.com/in/idoperryprofile/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn – Ido Perry"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg></a></li>
+          <li class="sp"><div class="av"><div class="ph"><img src="img/team/aviv-valyevich.jpg" alt="Aviv Valyevich" width="640" height="640" loading="lazy"></div></div><span class="role">אופרציה</span><b>אביב ולואיביץ</b><span class="en">Aviv Valyevich</span><a class="li" href="https://www.linkedin.com/in/aviv-valyevich/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn – Aviv Valyevich"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg></a></li>
+          <li class="sp"><div class="av"><div class="ph"><img src="img/team/noga-sasson.jpg" alt="Noga Sasson" width="640" height="640" loading="lazy"></div></div><span class="role">אופרציה</span><b>נוגה ששון</b><span class="en">Noga Sasson</span><a class="li" href="https://www.linkedin.com/in/noga-sasson1/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn – Noga Sasson"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg></a></li>
+          <li class="sp"><div class="av"><div class="ph"><img src="img/team/eric-berezin.jpg" alt="Eric Berezin" width="640" height="640" loading="lazy"></div></div><span class="role">שותפויות וקהילה</span><b>אריק ברזין</b><span class="en">Eric Berezin</span><a class="li" href="https://www.linkedin.com/in/eric-berezin-648867338/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn – Eric Berezin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg></a></li>
+        </ul>
+      </div>
+      <button class="tnav tnext" type="button" aria-label="הבא"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+    </div>
+  </div>
+</section>
+
 <section class="cta-band" id="register">
   <div class="panel grain rv"><span class="glow" aria-hidden="true"></span>
     <div>
@@ -506,6 +544,7 @@ footer .slogan{flex-basis:100%;font:700 12px var(--en);font-stretch:125%;letter-
       <a href="https://www.linkedin.com/company/tau-ai-club/" target="_blank" rel="noopener noreferrer" aria-label="TAU AI Club בלינקדאין"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg></a>
     </div>
     <a class="handle" href="https://tauaiclub.com">@TAU.AI.CLUB</a>
+    <p class="credit">צילום: <a href="https://rotem-visuals.vercel.app/" target="_blank" rel="noopener noreferrer">רותם מסה</a> · ניצן חן הורוביץ</p>
   </div>
 </footer>
 
@@ -527,6 +566,46 @@ maps.target = "_blank"; maps.rel = "noopener";
 const nav = document.getElementById("nav");
 const onScroll = () => nav.classList.toggle("stuck", scrollY > 12);
 addEventListener("scroll", onScroll, { passive: true }); onScroll();
+
+/* team carousel */
+{
+  const car = document.getElementById("tcar"), track = car.querySelector(".ttrack");
+  let busy = false, hold = false, seen = false, x0 = null;
+  const shown = () => +getComputedStyle(car).getPropertyValue("--n");
+  const sync = () => [...track.children].forEach((c, i) => { c.inert = i >= shown(); });
+  const step = () => track.children[0].offsetWidth + parseFloat(getComputedStyle(track).columnGap);
+  const move = dir => {
+    if (busy) return;
+    const px = step();
+    const next = () => track.append(track.firstElementChild);
+    if (dir < 0) track.prepend(track.lastElementChild);
+    if (reduce) { if (dir > 0) next(); sync(); return; }
+    busy = true;
+    [...track.children].forEach(c => { c.inert = false; });
+    if (dir < 0) { track.style.transform = `translateX(${px}px)`; track.offsetWidth; }
+    track.classList.add("go");
+    track.style.transform = dir > 0 ? `translateX(${px}px)` : "none";
+    setTimeout(() => {
+      track.classList.remove("go");
+      if (dir > 0) next();
+      track.style.transform = "none";
+      sync(); busy = false;
+    }, 720);
+  };
+  car.querySelector(".tnext").onclick = () => move(1);
+  car.querySelector(".tprev").onclick = () => move(-1);
+  car.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") hold = true; });
+  car.addEventListener("pointerleave", () => { hold = false; });
+  car.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; }, { passive: true });
+  car.addEventListener("touchend", e => {
+    const dx = e.changedTouches[0].clientX - x0;
+    if (Math.abs(dx) > 40) move(dx > 0 ? 1 : -1);
+  }, { passive: true });
+  new IntersectionObserver(es => { seen = es[0].isIntersecting; }).observe(car);
+  addEventListener("resize", sync);
+  sync();
+  if (!reduce) setInterval(() => { if (seen && !hold && !document.hidden && !car.matches(":focus-within")) move(1); }, 4000);
+}
 
 /* countdown */
 const cnt = document.getElementById("count");
